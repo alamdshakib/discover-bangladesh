@@ -32,3 +32,5 @@ export { EditorialStatement } from './EditorialStatement.jsx';
 export { IndexView } from './IndexView.jsx';
 export { TripFinderModal } from './TripFinderModal.jsx';
 export { CommandPalette } from './CommandPalette.jsx';
+export { CinemaScrollStage } from './CinemaScrollStage.jsx';
+export { DualRealmReveal } from './DualRealmReveal.jsx';
