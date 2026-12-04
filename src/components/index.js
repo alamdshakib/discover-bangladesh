@@ -34,3 +34,4 @@ export { TripFinderModal } from './TripFinderModal.jsx';
 export { CommandPalette } from './CommandPalette.jsx';
 export { CinemaScrollStage } from './CinemaScrollStage.jsx';
 export { DualRealmReveal } from './DualRealmReveal.jsx';
+export { CinemaTimelineBar } from './CinemaTimelineBar.jsx';

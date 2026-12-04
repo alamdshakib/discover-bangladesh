@@ -1,6 +1,7 @@
 import {
   ChapterAtmosphere,
   CinemaLightbox,
+  CinemaTimelineBar,
   CinematicIntro,
   CommandPalette,
   Footer,
@@ -37,6 +38,7 @@ export default function App() {
         </main>
         <Footer />
         <ScrollCompassHUD />
+        <CinemaTimelineBar />
         <JourneyDrawer />
         <TripFinderModal />
         <CommandPalette />

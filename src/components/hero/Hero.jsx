@@ -36,9 +36,10 @@ export function Hero() {
   const scopeRef = useRef(null);
   const frameRef = useRef(null);
 
-  // Calm 2-plane cinema-gimbal parallax refs
+  // Calm 2-plane cinema-gimbal parallax & cursor spotlight refs
   const photoPlaneRef = useRef(null);
   const typePlaneRef = useRef(null);
+  const spotlightRef = useRef(null);
 
   // Carousel refs
   const slideRefs = useRef([]);
@@ -464,27 +465,52 @@ export function Hero() {
           );
         });
 
-        // 3. Calm Cinema-Gimbal Desktop Mouse Parallax (`gsap.quickTo`, ±10px photo / ±6px text, zero tilt)
+        // 3. Calm Cinema-Gimbal Desktop Mouse Parallax + Subtle Spotlight Glaze (`gsap.quickTo`, zero tilt)
         let cleanupMouse = null;
         if (isDesktop && finePointer && frame) {
           const photoEl = photoPlaneRef.current;
           const typeEl = typePlaneRef.current;
+          const spotlightEl = spotlightRef.current;
 
           const photoX = photoEl ? gsap.quickTo(photoEl, 'x', { duration: 0.95, ease: 'power3.out' }) : null;
           const photoY = photoEl ? gsap.quickTo(photoEl, 'y', { duration: 0.95, ease: 'power3.out' }) : null;
           const typeX = typeEl ? gsap.quickTo(typeEl, 'x', { duration: 0.8, ease: 'power3.out' }) : null;
           const typeY = typeEl ? gsap.quickTo(typeEl, 'y', { duration: 0.8, ease: 'power3.out' }) : null;
 
+          const glow = { x: 0, y: 0, o: 0 };
+          const paintGlow = () => {
+            if (!spotlightEl) return;
+            spotlightEl.style.background = `radial-gradient(280px circle at ${glow.x.toFixed(1)}px ${glow.y.toFixed(1)}px, rgba(255,255,255,0.09) 0%, rgba(16,185,129,0.05) 38%, transparent 72%)`;
+            spotlightEl.style.opacity = glow.o.toFixed(3);
+          };
+          const glowX = gsap.quickTo(glow, 'x', { duration: 0.35, ease: 'power3.out', onUpdate: paintGlow });
+          const glowY = gsap.quickTo(glow, 'y', { duration: 0.35, ease: 'power3.out', onUpdate: paintGlow });
+
+          const onPointerEnter = (e) => {
+            const rect = frame.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            glow.x = e.clientX - rect.left;
+            glow.y = e.clientY - rect.top;
+            gsap.to(glow, { o: 1, duration: 0.45, ease: 'power3.out', overwrite: 'auto', onUpdate: paintGlow });
+          };
+
           const onPointerMove = (e) => {
             const rect = frame.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
-            const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-            const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const nx = (px / rect.width - 0.5) * 2;
+            const ny = (py / rect.height - 0.5) * 2;
 
             photoX?.(-nx * 10);
             photoY?.(-ny * 10);
             typeX?.(nx * 6);
             typeY?.(ny * 6);
+            glowX(px);
+            glowY(py);
+            if (glow.o < 0.95) {
+              gsap.to(glow, { o: 1, duration: 0.45, ease: 'power3.out', overwrite: 'auto', onUpdate: paintGlow });
+            }
           };
 
           const onPointerLeave = () => {
@@ -492,11 +518,14 @@ export function Hero() {
             photoY?.(0);
             typeX?.(0);
             typeY?.(0);
+            gsap.to(glow, { o: 0, duration: 0.45, ease: 'power3.out', overwrite: 'auto', onUpdate: paintGlow });
           };
 
+          frame.addEventListener('pointerenter', onPointerEnter, { passive: true });
           frame.addEventListener('pointermove', onPointerMove, { passive: true });
           frame.addEventListener('pointerleave', onPointerLeave, { passive: true });
           cleanupMouse = () => {
+            frame.removeEventListener('pointerenter', onPointerEnter);
             frame.removeEventListener('pointermove', onPointerMove);
             frame.removeEventListener('pointerleave', onPointerLeave);
           };
@@ -540,7 +569,7 @@ export function Hero() {
         <div
           ref={frameRef}
           data-hero-frame
-          className="relative flex min-h-[78svh] w-full flex-col justify-between overflow-hidden rounded-[28px] bg-[#06090f] shadow-[0_34px_95px_-34px_rgba(15,23,42,0.5)] ring-1 ring-slate-900/10 [container-type:inline-size] will-change-transform lg:h-[84vh] lg:min-h-[620px] dark:shadow-[0_36px_100px_-30px_rgba(0,0,0,0.9)] dark:ring-white/12"
+          className="relative flex min-h-[78svh] w-full flex-col justify-between overflow-hidden rounded-[28px] bg-[#06090f] shadow-[0_34px_95px_-34px_rgba(15,23,42,0.5)] ring-1 ring-slate-900/10 [container-type:inline-size] will-change-transform lg:h-[84vh] lg:min-h-[620px] dark:shadow-[0_36px_100px_-30px_rgba(0,0,0,0.9)] dark:ring-white/[0.08]"
         >
           {/* Semantic H1 for accessibility & SEO */}
           <h1 className="sr-only">Discover Bangladesh</h1>
@@ -620,6 +649,14 @@ export function Hero() {
               background:
                 'linear-gradient(to top, rgba(6, 9, 15, 0.9) 0%, rgba(6, 9, 15, 0.48) 46%, rgba(6, 9, 15, 0) 100%)',
             }}
+          />
+
+          {/* Subtle Desktop Cursor Spotlight Glaze */}
+          <div
+            ref={spotlightRef}
+            data-hero-spotlight-lens
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[17] opacity-0 mix-blend-screen"
           />
 
           {/* =========================================================
@@ -707,8 +744,17 @@ export function Hero() {
             <div
               ref={typePlaneRef}
               data-hero-plane-type
-              className="flex w-full max-w-[1440px] flex-col items-center will-change-transform"
+              className="relative flex w-full max-w-[1440px] flex-col items-center will-change-transform"
             >
+              <div
+                data-hero-type-aura
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[140%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 65% 55% at 50% 50%, rgba(16, 185, 129, 0.16) 0%, rgba(56, 189, 248, 0.08) 45%, transparent 74%)',
+                }}
+              />
               <div
                 className="flex w-full items-end justify-between leading-[0.86] font-black tracking-tight"
                 style={{
@@ -745,7 +791,7 @@ export function Hero() {
                   style={{
                     fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
                     fontSize: 'clamp(0.68rem, 1.3cqw, 1.2rem)',
-                    textShadow: '0 4px 22px rgba(6, 9, 15, 0.75)',
+                    textShadow: '0 4px 22px rgba(6, 9, 15, 0.78), 0 0 28px rgba(52, 211, 153, 0.28)',
                   }}
                 >
                   <span className="h-px w-6 bg-gradient-to-r from-transparent to-white/70 sm:w-12" />

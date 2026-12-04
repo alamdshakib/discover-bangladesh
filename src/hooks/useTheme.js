@@ -2,7 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { gsap, MEDIA } from '@animations';
 
 const STORAGE_KEY = 'discover-bd-theme';
-const DARK_THEME_COLOR = '#0B111E';
+const DARK_THEME_COLOR = '#050507';
 const LIGHT_THEME_COLOR = '#F4F6F8';
 
 const listeners = new Set();

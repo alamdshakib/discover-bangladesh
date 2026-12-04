@@ -40,6 +40,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       const contours = scope.querySelectorAll('[data-chapter-contour]');
       const rule = scope.querySelector('[data-chapter-rule]');
       const headlineMasks = scope.querySelectorAll('[data-chapter-number], [data-chapter-title], [data-chapter-word]');
+      const hudPill = scope.querySelector('[data-chapter-hud-pill]');
 
       if (!banner) return;
 
@@ -136,6 +137,15 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
           { y: 22, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.78, ease: 'power3.out', immediateRender: false },
           0.16
+        );
+      }
+
+      if (hudPill) {
+        detailsTl.fromTo(
+          hudPill,
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.72, ease: 'power3.out', immediateRender: false },
+          0.24
         );
       }
     });
