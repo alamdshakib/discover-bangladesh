@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CalendarDays, ChevronDown, MapPin } from 'lucide-react';
 import { gsap, MEDIA } from '@animations';
 import { useMagnetic } from '@hooks';
-import { getImageSrc, getSeasonShort, getSpotImages } from '@utils';
+import { getImageSrc, getSeasonShort, getSpotImages, handleCardPointerLeave, handleCardPointerMove } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
 import { MetaPill } from '../ui/MetaPill.jsx';
 import { LiveWeatherPill } from '../ui/WeatherBadge.jsx';
@@ -54,8 +54,12 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
     <div data-spot-card-wrap className={SPAN_CLASS[span] ?? SPAN_CLASS[6]}>
       <article
         data-spot-card
-        className="group relative flex h-full flex-col rounded-4xl border border-line bg-card transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:border-slate-300/95 hover:shadow-[0_28px_60px_-24px_rgba(15,23,42,0.22)] dark:border-white/10 dark:bg-[#131C2E] dark:hover:border-white/25 dark:hover:shadow-[0_30px_64px_-22px_rgba(0,0,0,0.75)]"
+        onPointerMove={handleCardPointerMove}
+        onPointerLeave={handleCardPointerLeave}
+        className="group relative flex h-full flex-col rounded-4xl border border-line bg-card transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:border-slate-300/95 hover:shadow-[0_28px_60px_-24px_rgba(15,23,42,0.22)] dark:border-white/[0.08] dark:bg-[#090c12] dark:hover:border-white/25 dark:hover:shadow-[0_30px_64px_-22px_rgba(0,0,0,0.85)]"
       >
+        <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
+        <span aria-hidden="true" data-card-luminous-sheen className="luminous-card-sheen" />
         {/* Media region */}
         <div className={`relative ${wide ? 'h-64 sm:h-80 lg:h-[420px]' : 'h-64 sm:h-72 lg:h-[340px]'}`}>
           <div data-card-shutter className="absolute inset-0 overflow-hidden rounded-t-4xl bg-line">

@@ -220,3 +220,59 @@ html.theme-transitioning *::after {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Linear / Raycast-style mouse-reactive 1px luminous border & subtle surface sheen (zero wobble) */
+.luminous-card-border {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  padding: 1.25px;
+  opacity: var(--card-glow, 0);
+  transition: opacity 280ms ease;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  background: radial-gradient(
+    250px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(16, 185, 129, 0.56),
+    rgba(15, 23, 42, 0.2) 44%,
+    transparent 72%
+  );
+}
+
+.dark .luminous-card-border {
+  background: radial-gradient(
+    260px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(52, 211, 153, 0.78),
+    rgba(226, 232, 240, 0.3) 42%,
+    transparent 72%
+  );
+}
+
+.luminous-card-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  opacity: var(--card-glow, 0);
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    340px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(255, 255, 255, 0.45),
+    rgba(16, 185, 129, 0.06) 44%,
+    transparent 72%
+  );
+}
+
+.dark .luminous-card-sheen {
+  background: radial-gradient(
+    340px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(52, 211, 153, 0.1),
+    rgba(255, 255, 255, 0.035) 42%,
+    transparent 72%
+  );
+}

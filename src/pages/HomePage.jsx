@@ -1,4 +1,5 @@
 import {
+  BengalPortal,
   DualNatureReveal,
   EditorialStatement,
   KineticMarquee,
@@ -19,6 +20,7 @@ export function HomePage() {
       <Showcase />
       <KineticMarquee className="mt-20 sm:mt-28" />
       <SpotAtlas />
+      <BengalPortal />
     </>
   );
 }

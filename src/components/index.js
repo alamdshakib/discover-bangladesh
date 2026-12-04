@@ -37,3 +37,5 @@ export { DualRealmReveal } from './DualRealmReveal.jsx';
 export { ReelCinemaStage } from './ReelCinemaStage.jsx';
 export { DualNatureReveal } from './DualNatureReveal.jsx';
 export { CinemaTimelineBar } from './CinemaTimelineBar.jsx';
+export { StudioCursor } from './StudioCursor.jsx';
+export { BengalPortal } from './BengalPortal.jsx';

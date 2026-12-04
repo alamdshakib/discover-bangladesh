@@ -266,7 +266,7 @@ export function Footer() {
   return (
     <footer
       ref={footerRef}
-      className={`relative z-0 mt-24 overflow-x-clip px-3 sm:mt-32 sm:px-5 ${
+      className={`relative z-0 mt-10 overflow-x-clip px-3 sm:mt-14 sm:px-5 ${
         hasJourneyDock ? 'pb-20 sm:pb-24 lg:pb-5' : 'pb-3 sm:pb-5'
       }`}
     >

@@ -10,6 +10,7 @@ import {
   Navbar,
   ScrollCompassHUD,
   SpotDetail,
+  StudioCursor,
   TripFinderModal,
 } from '@components';
 import { ShowcaseProvider } from '@context/ShowcaseProvider.jsx';
@@ -31,6 +32,7 @@ export default function App() {
       >
         <CinematicIntro />
         <GlobalMotion />
+        <StudioCursor />
         <ChapterAtmosphere />
         <Navbar />
         <main className="relative z-0">

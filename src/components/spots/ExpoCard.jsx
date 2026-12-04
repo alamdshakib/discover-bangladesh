@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { CHAPTERS } from '@data';
 import { useMagnetic } from '@hooks';
-import { getImageSrc } from '@utils';
+import { getImageSrc, handleCardPointerLeave, handleCardPointerMove } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
 import { LiveWeatherPill } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
@@ -22,8 +22,12 @@ export function ExpoCard({ spot, tileClass, onOpen }) {
     <article
       data-expo-card
       data-flip-id={spot.id}
-      className={`group relative isolate overflow-hidden rounded-3xl border border-slate-900/10 bg-ink text-white shadow-sm transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:border-slate-400/70 hover:shadow-[0_26px_54px_-22px_rgba(15,23,42,0.38)] active:scale-[0.98] dark:border-white/10 dark:hover:border-white/28 dark:hover:shadow-[0_28px_58px_-20px_rgba(0,0,0,0.78)] ${tileClass}`}
+      onPointerMove={handleCardPointerMove}
+      onPointerLeave={handleCardPointerLeave}
+      className={`group relative isolate overflow-hidden rounded-3xl border border-slate-900/10 bg-ink text-white shadow-sm transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:border-slate-400/70 hover:shadow-[0_26px_54px_-22px_rgba(15,23,42,0.38)] active:scale-[0.98] dark:border-white/[0.08] dark:hover:border-white/28 dark:hover:shadow-[0_28px_58px_-20px_rgba(0,0,0,0.85)] ${tileClass}`}
     >
+      <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
+      <span aria-hidden="true" data-card-luminous-sheen className="luminous-card-sheen" />
       <button
         type="button"
         data-cursor="explore"

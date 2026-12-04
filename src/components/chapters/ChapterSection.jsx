@@ -41,6 +41,8 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       const rule = scope.querySelector('[data-chapter-rule]');
       const headlineMasks = scope.querySelectorAll('[data-chapter-number], [data-chapter-title], [data-chapter-word]');
       const hudPill = scope.querySelector('[data-chapter-hud-pill]');
+      const watermark = scope.querySelector('[data-chapter-watermark]');
+      const gridEl = scope.querySelector('[data-chapter-grid]');
 
       if (!banner) return;
 
@@ -148,10 +150,29 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
           0.24
         );
       }
+
+      if (watermark && gridEl) {
+        const isEven = Number(chapter.number) % 2 === 0;
+        gsap.fromTo(
+          watermark,
+          { xPercent: isEven ? 8 : -8 },
+          {
+            xPercent: isEven ? -8 : 8,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: gridEl,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.2,
+            },
+          }
+        );
+      }
     });
 
     return () => mm.revert();
-  }, []);
+  }, [chapter.number]);
 
   // 2. Destination Cards — Bidirectional Level Entrance + Continuous Scrubbed Photo Parallax (first 6 / filtered)
   useLayoutEffect(() => {
@@ -315,19 +336,34 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       </span>
       <ChapterHeader chapter={chapter} count={spots.length} coverUrl={coverUrl} />
 
-      <div
-        data-chapter-grid
-        className="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5"
-      >
-        {visibleSpots.map((spot, i) => (
-          <SpotCard
-            key={spot.id}
-            spot={spot}
-            span={spans[i]}
-            label={`${chapter.number}.${String(i + 1).padStart(2, '0')} · ${chapter.title}`}
-            onOpen={onOpen}
-          />
-        ))}
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 flex -translate-y-1/2 justify-center overflow-hidden select-none"
+        >
+          <span
+            data-chapter-watermark={chapter.category.toLowerCase()}
+            className="font-display leading-none font-black tracking-[-0.04em] whitespace-nowrap text-transparent uppercase opacity-[0.04] will-change-transform [-webkit-text-stroke:1.75px_#0f172a] dark:opacity-[0.05] dark:[-webkit-text-stroke:1.75px_#ffffff]"
+            style={{ fontSize: 'clamp(6.5rem, 22vw, 22rem)' }}
+          >
+            {chapter.title}
+          </span>
+        </div>
+
+        <div
+          data-chapter-grid
+          className="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5"
+        >
+          {visibleSpots.map((spot, i) => (
+            <SpotCard
+              key={spot.id}
+              spot={spot}
+              span={spans[i]}
+              label={`${chapter.number}.${String(i + 1).padStart(2, '0')} · ${chapter.title}`}
+              onOpen={onOpen}
+            />
+          ))}
+        </div>
       </div>
 
       {hasOverflow && (

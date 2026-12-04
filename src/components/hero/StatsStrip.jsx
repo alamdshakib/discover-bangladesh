@@ -2,12 +2,13 @@ import { useLayoutEffect, useRef } from 'react';
 import { HOME_STATS, SPOT_CATEGORIES } from '@data';
 import { useShowcase } from '@hooks';
 import { gsap, MEDIA } from '@animations';
+import { handleCardPointerLeave, handleCardPointerMove } from '@utils';
 
 const CARD_TONES = [
-  'border-line bg-card text-ink dark:border-white/10 dark:bg-[#131C2E] dark:text-slate-50',
-  'border-slate-300/80 bg-slate-200/65 text-ink dark:border-white/10 dark:bg-[#182338] dark:text-slate-50',
-  'border-ink bg-ink text-white dark:border-white/15 dark:bg-[#1E293B] dark:text-white',
-  'border-line bg-card text-ink dark:border-white/10 dark:bg-[#131C2E] dark:text-slate-50',
+  'border-line bg-card text-ink dark:border-white/[0.08] dark:bg-[#090c12] dark:text-slate-50',
+  'border-slate-300/80 bg-slate-200/65 text-ink dark:border-white/[0.08] dark:bg-[#0c1018] dark:text-slate-50',
+  'border-ink bg-ink text-white dark:border-white/15 dark:bg-[#111622] dark:text-white',
+  'border-line bg-card text-ink dark:border-white/[0.08] dark:bg-[#090c12] dark:text-slate-50',
 ];
 
 /**
@@ -119,8 +120,12 @@ export function StatsStrip() {
             <div
               key={stat.key}
               data-stat-card
+              onPointerMove={handleCardPointerMove}
+              onPointerLeave={handleCardPointerLeave}
               className={`relative flex min-h-[148px] flex-col justify-between overflow-hidden rounded-3xl border p-5 transition-colors duration-300 will-change-transform sm:min-h-[180px] sm:p-7 ${CARD_TONES[index]}`}
             >
+              <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
+              <span aria-hidden="true" data-card-luminous-sheen className="luminous-card-sheen" />
               {/* Subtle luminous hairline sweep across the featured dark spots card (zero skew utility) */}
               {isFeatured && (
                 <>
