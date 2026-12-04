@@ -37,6 +37,7 @@ export function CinemaTimelineBar() {
   const jumpTimerRef = useRef(null);
 
   const hasJourneyDock = journeySpots.length > 0 && !journeyDrawerOpen;
+  const inOpeningCinema = activeSection.label === 'TOP';
 
   // Entrance micro-reveal respecting prefers-reduced-motion
   useLayoutEffect(() => {
@@ -46,8 +47,8 @@ export function CinemaTimelineBar() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         pill,
-        { y: 10, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.55, delay: 0.2, ease: 'power3.out', clearProps: 'transform,opacity' }
+        { y: 10 },
+        { y: 0, duration: 0.55, delay: 0.2, ease: 'power3.out', clearProps: 'transform' }
       );
     }, rootRef);
 
@@ -159,11 +160,13 @@ export function CinemaTimelineBar() {
   };
 
   return (
-    <div ref={rootRef} data-cinema-timeline-bar>
+    <div ref={rootRef} data-cinema-timeline-bar data-hidden={inOpeningCinema ? 'true' : 'false'}>
       {/* Razor-thin full-width bottom timeline progress rail */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[2px] w-full bg-ink/10 dark:bg-white/[0.08]"
+        className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[2px] w-full bg-ink/10 transition-opacity duration-300 dark:bg-white/[0.08] ${
+          inOpeningCinema ? 'opacity-0' : 'opacity-100'
+        }`}
       >
         <div
           ref={fillRef}
@@ -189,10 +192,11 @@ export function CinemaTimelineBar() {
       <nav
         ref={pillRef}
         aria-label="Chapter timeline scrubber"
+        aria-hidden={inOpeningCinema}
         data-cinema-timeline-pill
-        className={`glass pointer-events-auto fixed left-3 z-40 inline-flex items-center gap-2 rounded-full border border-slate-900/12 px-2.5 py-1.5 text-[10px] font-medium text-ink shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] transition-[bottom,border-color,background-color] duration-300 dark:border-white/[0.1] dark:bg-[#090c12]/88 dark:text-slate-100 dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.9)] sm:left-6 ${
-          hasJourneyDock ? 'bottom-[74px] sm:bottom-4' : 'bottom-3 sm:bottom-4'
-        }`}
+        className={`glass fixed left-3 z-40 inline-flex items-center gap-2 rounded-full border border-slate-900/12 px-2.5 py-1.5 text-[10px] font-medium text-ink shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] transition-[bottom,border-color,background-color,opacity] duration-300 dark:border-white/[0.1] dark:bg-[#090c12]/88 dark:text-slate-100 dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.9)] sm:left-6 ${
+          inOpeningCinema ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
+        } ${hasJourneyDock ? 'bottom-[74px] sm:bottom-4' : 'bottom-3 sm:bottom-4'}`}
       >
         <span
           className="h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-500"

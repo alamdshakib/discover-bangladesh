@@ -52,19 +52,26 @@ export function scrollToTarget(target, { offset = NAV_OFFSET, immediate = false 
   const element =
     typeof target === 'string' ? document.querySelector(target) : target;
 
+  // Resolve numeric scroll position against native window.scrollY so programmatic jumps remain exact
+  // even after native browser scrolls (Home/End, find-in-page, or anchor navigation)
+  const resolvedY =
+    typeof target === 'number'
+      ? Math.max(0, target)
+      : element
+        ? Math.max(0, Math.round(element.getBoundingClientRect().top + window.scrollY + offset))
+        : null;
+
   if (lenisInstance) {
-    lenisInstance.scrollTo(element ?? target, { offset, immediate, duration: 1.3 });
+    if (resolvedY !== null) {
+      lenisInstance.scrollTo(resolvedY, { immediate, duration: 1.3 });
+    } else {
+      lenisInstance.scrollTo(target, { offset, immediate, duration: 1.3 });
+    }
     return;
   }
 
-  if (typeof target === 'number') {
-    window.scrollTo({ top: target, behavior: immediate ? 'auto' : 'smooth' });
-    return;
-  }
-
-  if (element) {
-    const top = element.getBoundingClientRect().top + window.scrollY + offset;
-    window.scrollTo({ top, behavior: immediate ? 'auto' : 'smooth' });
+  if (resolvedY !== null) {
+    window.scrollTo({ top: resolvedY, behavior: immediate ? 'auto' : 'smooth' });
   }
 }
 

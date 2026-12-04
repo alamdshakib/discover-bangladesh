@@ -1,9 +1,8 @@
 import {
-  CinemaScrollStage,
-  DualRealmReveal,
+  DualNatureReveal,
   EditorialStatement,
-  Hero,
   KineticMarquee,
+  ReelCinemaStage,
   Showcase,
   SpotAtlas,
   StatsStrip,
@@ -12,11 +11,10 @@ import {
 export function HomePage() {
   return (
     <>
-      <Hero />
+      <ReelCinemaStage />
+      <DualNatureReveal />
       <StatsStrip />
       <KineticMarquee />
-      <CinemaScrollStage />
-      <DualRealmReveal />
       <EditorialStatement />
       <Showcase />
       <KineticMarquee className="mt-20 sm:mt-28" />
