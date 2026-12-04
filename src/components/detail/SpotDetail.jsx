@@ -31,6 +31,7 @@ import { SmartImage } from '../ui/SmartImage.jsx';
 import { MetaPill } from '../ui/MetaPill.jsx';
 import { WeatherConditionIcon } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
+import { GoldenHourArc } from '../GoldenHourArc.jsx';
 
 const chapterByCategory = Object.fromEntries(CHAPTERS.map((c) => [c.category, c]));
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -380,6 +381,8 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
             )}
           </div>
         </InfoCard>
+
+        <GoldenHourArc spot={spot} className="sm:col-span-2" />
 
         <InfoCard icon={Route} title="Route Guide" className="sm:col-span-2">
           <p className="text-sm leading-relaxed text-ink-soft dark:text-slate-400">{spot.howToGo}</p>

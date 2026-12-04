@@ -39,3 +39,4 @@ export { DualNatureReveal } from './DualNatureReveal.jsx';
 export { CinemaTimelineBar } from './CinemaTimelineBar.jsx';
 export { StudioCursor } from './StudioCursor.jsx';
 export { BengalPortal } from './BengalPortal.jsx';
+export { GoldenHourArc } from './GoldenHourArc.jsx';

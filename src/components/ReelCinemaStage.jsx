@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUpRight, Compass, Sparkles } from 'lucide-react';
 import { SECTION_IDS } from '@data';
 import { useBangladeshTime, useLiveWeather, useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
-import { formatCoordinates, getImageSrc } from '@utils';
+import { formatCoordinates, getImageSrc, getSolarTimes } from '@utils';
 import { WeatherConditionIcon } from './ui/WeatherBadge.jsx';
 
 const TOTAL_FRAMES = 240;
@@ -187,6 +187,12 @@ export function ReelCinemaStage({ mediaSequence = null }) {
 
   const activeSpot = acts[activeActIdx]?.spot ?? acts[0]?.spot ?? null;
   const { weather, loading: weatherLoading } = useLiveWeather(activeSpot);
+  const solar = useMemo(() => {
+    void bstTime;
+    const coords = activeSpot?.coordinates;
+    if (!coords) return null;
+    return getSolarTimes(coords.lat, coords.lng, new Date());
+  }, [activeSpot, bstTime]);
   const hasJourneyDock = journeySpots.length > 0;
 
   const resolvedVideoSrc = useMemo(() => {
@@ -906,6 +912,27 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                   <span className="hidden text-emerald-300/90 lg:inline">· {bstTime}</span>
                 </span>
               )}
+              {solar && (
+                <span
+                  data-hero-solar-badge
+                  data-golden-active={solar.isGoldenHour ? 'true' : 'false'}
+                  className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase backdrop-blur-md lg:inline-flex ${
+                    solar.isGoldenHour
+                      ? 'border-amber-400/50 bg-amber-400/15 text-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.28)]'
+                      : 'border-white/15 bg-white/[0.06] text-amber-200/90'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      solar.isGoldenHour
+                        ? 'animate-pulse bg-amber-300 shadow-[0_0_8px_#fbbf24]'
+                        : 'bg-amber-400/80'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{solar.statusBadge}</span>
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -1217,6 +1244,28 @@ export function ReelCinemaStage({ mediaSequence = null }) {
               {weather?.temperature ?? '--'}°C · {bstTime}
             </span>
           </div>
+
+          {solar && (
+            <div className="pointer-events-none relative z-10 mt-2.5 flex justify-end">
+              <span
+                data-hero-solar-badge
+                data-golden-active={solar.isGoldenHour ? 'true' : 'false'}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] uppercase backdrop-blur-md ${
+                  solar.isGoldenHour
+                    ? 'border-amber-400/50 bg-amber-400/15 text-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.28)]'
+                    : 'border-white/15 bg-white/[0.06] text-amber-200/90'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    solar.isGoldenHour ? 'animate-pulse bg-amber-300' : 'bg-amber-400/80'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{solar.statusBadge}</span>
+              </span>
+            </div>
+          )}
 
           <div className="relative z-10 my-auto py-8">
             <p className="font-mono text-[10px] font-bold tracking-[0.22em] text-amber-300 uppercase">
