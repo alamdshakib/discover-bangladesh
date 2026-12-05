@@ -194,9 +194,9 @@ export function CinemaTimelineBar() {
         aria-label="Chapter timeline scrubber"
         aria-hidden={inOpeningCinema}
         data-cinema-timeline-pill
-        className={`glass fixed left-3 z-40 inline-flex items-center gap-2 rounded-full border border-slate-900/12 px-2.5 py-1.5 text-[10px] font-medium text-ink shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] transition-[bottom,border-color,background-color,opacity] duration-300 dark:border-white/[0.1] dark:bg-[#090c12]/88 dark:text-slate-100 dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.9)] sm:left-6 ${
+        className={`glass fixed left-3 z-40 items-center gap-2 rounded-full border border-slate-900/12 px-2.5 py-1.5 text-[10px] font-medium text-ink shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] transition-[bottom,border-color,background-color,opacity] duration-300 dark:border-white/[0.1] dark:bg-[#090c12]/88 dark:text-slate-100 dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.9)] sm:left-6 ${
           inOpeningCinema ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
-        } ${hasJourneyDock ? 'bottom-[74px] sm:bottom-4' : 'bottom-3 sm:bottom-4'}`}
+        } ${hasJourneyDock ? 'hidden sm:inline-flex sm:bottom-4' : 'inline-flex bottom-3 sm:bottom-4'}`}
       >
         <span
           className="h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-500"
