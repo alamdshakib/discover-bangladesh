@@ -8,6 +8,7 @@ import {
   Clock,
   CloudSun,
   ExternalLink,
+  Image as ImageIcon,
   MapPin,
   Maximize2,
   Navigation,
@@ -244,6 +245,7 @@ function InfoCard({ icon: Icon, title, children, className = '' }) {
 
 function DetailInfo({ spot, titleId, nextSpot, onNext }) {
   const chapter = chapterByCategory[spot.category];
+  const { openPosterStudio } = useShowcase();
   const { weather, loading: weatherLoading } = useLiveWeather(spot);
   const bstTime = useBangladeshTime();
   const weatherRowRef = useRef(null);
@@ -270,6 +272,15 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
         <MetaPill icon={MapPin}>{spot.division} Division</MetaPill>
         <MetaPill>{spot.district}</MetaPill>
         <JourneyBookmarkButton spotId={spot.id} spotName={spot.name} showLabel />
+        <button
+          type="button"
+          data-create-poster-btn
+          onClick={() => openPosterStudio(spot.id)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-emerald-500/45 hover:bg-emerald-500/[0.06] hover:text-emerald-700 active:scale-95 dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
+        >
+          <ImageIcon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+          <span>Create Poster</span>
+        </button>
       </div>
 
       <h2

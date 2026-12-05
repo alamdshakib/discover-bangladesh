@@ -58,6 +58,7 @@ export function ShowcaseProvider({ children }) {
   const [journeyDrawerOpen, setJourneyDrawerOpen] = useState(false);
   const [tripFinderOpen, setTripFinderOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [posterStudioState, setPosterStudioState] = useState({ open: false, spotId: null });
 
   // Sync journey to localStorage (`db_my_journey`) & shareable URL `?trip=...`
   useEffect(() => {
@@ -138,6 +139,13 @@ export function ShowcaseProvider({ children }) {
   const closeTripFinder = useCallback(() => setTripFinderOpen(false), []);
   const openCommandPalette = useCallback(() => setCommandPaletteOpen(true), []);
   const closeCommandPalette = useCallback(() => setCommandPaletteOpen(false), []);
+  const openPosterStudio = useCallback((spotId = null) => {
+    const validId = spotId && spotsById.has(spotId) ? spotId : null;
+    setPosterStudioState({ open: true, spotId: validId });
+  }, []);
+  const closePosterStudio = useCallback(() => {
+    setPosterStudioState((prev) => ({ ...prev, open: false }));
+  }, []);
 
   const moveJourneySpot = useCallback((index, direction) => {
     setJourneyIds((prev) => {
@@ -214,6 +222,10 @@ export function ShowcaseProvider({ children }) {
       setCommandPaletteOpen,
       openCommandPalette,
       closeCommandPalette,
+      posterStudioOpen: posterStudioState.open,
+      posterStudioSpotId: posterStudioState.spotId,
+      openPosterStudio,
+      closePosterStudio,
     };
   }, [
     viewMode,
@@ -243,6 +255,9 @@ export function ShowcaseProvider({ children }) {
     commandPaletteOpen,
     openCommandPalette,
     closeCommandPalette,
+    posterStudioState,
+    openPosterStudio,
+    closePosterStudio,
   ]);
 
   return <ShowcaseContext.Provider value={value}>{children}</ShowcaseContext.Provider>;

@@ -5,6 +5,7 @@ import {
   BookOpen,
   Compass,
   CornerDownLeft,
+  Image as ImageIcon,
   LayoutGrid,
   List,
   Map as MapIcon,
@@ -120,6 +121,7 @@ function CommandPaletteDialog({ onClose }) {
     setViewMode,
     openSpot,
     openTripFinder,
+    openPosterStudio,
   } = useShowcase();
   const { isDark, toggleTheme } = useTheme();
 
@@ -179,6 +181,16 @@ function CommandPaletteDialog({ onClose }) {
         keywords: 'find my trip quiz itinerary recommend smart finder',
         icon: Sparkles,
         onSelect: () => closeThenRun(() => openTripFinder()),
+      },
+      {
+        id: 'action-poster-studio',
+        kind: 'action',
+        label: 'Open Bengal Poster Studio',
+        subtitle: 'Create & download custom 1080×1350 or 1080×1920 editorial posters',
+        badge: '✦ Studio',
+        keywords: 'poster studio create download png story instagram print magazine editorial',
+        icon: ImageIcon,
+        onSelect: () => closeThenRun(() => openPosterStudio()),
       },
       {
         id: 'action-toggle-theme',
@@ -247,7 +259,7 @@ function CommandPaletteDialog({ onClose }) {
       },
       ...chapterActions,
     ];
-  }, [closeThenRun, isDark, openTripFinder, setViewMode, toggleTheme, viewMode]);
+  }, [closeThenRun, isDark, openPosterStudio, openTripFinder, setViewMode, toggleTheme, viewMode]);
 
   const hasQuery = query.trim().length > 0;
 

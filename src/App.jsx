@@ -8,6 +8,7 @@ import {
   GlobalMotion,
   JourneyDrawer,
   Navbar,
+  PosterStudioModal,
   ScrollCompassHUD,
   SpotDetail,
   StudioCursor,
@@ -45,6 +46,7 @@ export default function App() {
         <TripFinderModal />
         <CommandPalette />
         <SpotDetail />
+        <PosterStudioModal />
         <CinemaLightbox />
       </div>
     </ShowcaseProvider>

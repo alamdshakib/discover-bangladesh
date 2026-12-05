@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, Crosshair } from 'lucide-react';
+import { ArrowUp, Crosshair, Sparkles } from 'lucide-react';
 import { CHAPTERS, SITE_META } from '@data';
 import { useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
@@ -11,7 +11,7 @@ const BASE_GRADIENT = 'linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgb
 const GLOW_GRADIENT = 'linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(226, 248, 240, 0.72) 100%)';
 
 export function Footer() {
-  const { spots, viewMode, setViewMode, journeySpots } = useShowcase();
+  const { spots, viewMode, setViewMode, journeySpots, openPosterStudio } = useShowcase();
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const footerRef = useRef(null);
   const cardRef = useRef(null);
@@ -322,7 +322,17 @@ export function Footer() {
             </div>
           </div>
 
-          <div data-footer-reveal>
+          <div data-footer-reveal className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              data-footer-poster-studio
+              data-cursor="magnetic"
+              onClick={() => openPosterStudio()}
+              className="inline-flex h-12 w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-emerald-300/45 hover:bg-white/12 active:scale-95"
+            >
+              <Sparkles className="h-4 w-4 text-emerald-300" strokeWidth={2} aria-hidden="true" />
+              <span>Bengal Poster Studio</span>
+            </button>
             <button
               ref={backBtnRef}
               type="button"
