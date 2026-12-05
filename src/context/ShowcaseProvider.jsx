@@ -141,6 +141,7 @@ export function ShowcaseProvider({ children }) {
   const closeCommandPalette = useCallback(() => setCommandPaletteOpen(false), []);
   const openPosterStudio = useCallback((spotId = null) => {
     const validId = spotId && spotsById.has(spotId) ? spotId : null;
+    setActiveSpotId(null);
     setPosterStudioState({ open: true, spotId: validId });
   }, []);
   const closePosterStudio = useCallback(() => {
