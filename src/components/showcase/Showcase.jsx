@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, LayoutGrid, List, RotateCcw, Sparkles } from 'lucide-react';
+import { BookOpen, LayoutGrid, List, RotateCcw } from 'lucide-react';
 import { CHAPTERS, SECTION_IDS, SPOT_CATEGORIES } from '@data';
 import { useActiveSection, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
@@ -414,8 +414,6 @@ export function Showcase() {
               {SEASON_FILTER_OPTIONS.map((option) => {
                 const isSelected = seasonFilter === option.key;
                 const count = filterCounts[option.key] ?? 0;
-                const isBestNow = option.key === 'best-now';
-
                 return (
                   <button
                     key={option.key}
@@ -431,17 +429,6 @@ export function Showcase() {
                         : 'text-ink-soft hover:text-ink dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
-                    {isBestNow && (
-                      <Sparkles
-                        className={`h-3.5 w-3.5 ${
-                          isSelected
-                            ? 'text-emerald-300 dark:text-bd-green'
-                            : 'text-bd-green dark:text-emerald-400'
-                        }`}
-                        strokeWidth={2.2}
-                        aria-hidden="true"
-                      />
-                    )}
                     <span>{option.key === 'all' ? `${option.label} (${spots.length})` : option.label}</span>
                     {option.key !== 'all' && (
                       <span
@@ -466,14 +453,12 @@ export function Showcase() {
               data-open-trip-finder
               data-cursor="magnetic"
               onClick={openTripFinder}
-              className="group inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/[0.09] px-3.5 py-2 text-xs font-semibold text-ink shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-600/45 hover:bg-emerald-500/[0.15] active:scale-95 dark:border-emerald-400/30 dark:bg-emerald-400/[0.12] dark:text-emerald-200 dark:hover:border-emerald-400/55 dark:hover:bg-emerald-400/[0.2]"
+              className="group inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-haze active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-stone-100 dark:hover:border-white/25"
             >
-              <Sparkles
-                className="h-3.5 w-3.5 text-bd-green transition-transform duration-300 group-hover:rotate-12 dark:text-emerald-300"
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
-              <span>✦ Find My Trip</span>
+              <span>Find My Trip</span>
+              <span aria-hidden="true" className="text-ink-soft transition-transform group-hover:translate-x-0.5 dark:text-zinc-400">
+                →
+              </span>
             </button>
 
             <span

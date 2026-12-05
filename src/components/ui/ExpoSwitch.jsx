@@ -27,7 +27,7 @@ export function ExpoSwitch({ value, checked, onChange, className = '' }) {
       role="radiogroup"
       aria-label="Destination view mode"
       data-navbar-view-toggle
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line/90 bg-white/80 p-0.5 transition-colors duration-300 dark:border-white/12 dark:bg-white/[0.06] sm:p-1 ${className}`}
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-neutral-200/85 bg-white/85 p-0.5 transition-colors duration-300 dark:border-white/[0.1] dark:bg-white/[0.05] sm:p-1 ${className}`}
     >
       {VIEW_MODES.map(({ key, label, icon: Icon }) => {
         const selected = currentMode === key;
@@ -42,10 +42,10 @@ export function ExpoSwitch({ value, checked, onChange, className = '' }) {
             data-nav-view-btn={key}
             data-cursor="magnetic"
             onClick={() => handleSelect(key)}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 sm:px-2.5 lg:px-3 lg:text-xs ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 active:scale-95 sm:px-2.5 lg:px-3 lg:text-xs ${
               selected
-                ? 'bg-ink text-white shadow-xs dark:bg-white dark:text-[#0B111E]'
-                : 'text-ink-soft hover:text-ink dark:text-slate-300 dark:hover:text-white'
+                ? 'bg-ink text-[#FAF9F6] dark:bg-stone-100 dark:text-[#0A0A0B]'
+                : 'text-ink-soft hover:text-ink dark:text-zinc-400 dark:hover:text-stone-100'
             }`}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />

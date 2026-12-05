@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, Crosshair, Sparkles } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Crosshair } from 'lucide-react';
 import { CHAPTERS, SITE_META } from '@data';
 import { useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
@@ -282,7 +282,7 @@ export function Footer() {
           className="pointer-events-none absolute inset-0 z-0 will-change-transform"
           style={{
             background:
-              'radial-gradient(ellipse 68% 54% at 50% 76%, rgba(16, 185, 129, 0.17) 0%, rgba(148, 184, 218, 0.10) 40%, rgba(13, 21, 37, 0) 76%), radial-gradient(ellipse 46% 36% at 50% 82%, rgba(226, 242, 255, 0.09) 0%, rgba(13, 21, 37, 0) 72%)',
+              'radial-gradient(ellipse 68% 54% at 50% 76%, rgba(255, 255, 255, 0.05) 0%, rgba(161, 161, 170, 0.03) 42%, rgba(10, 10, 11, 0) 76%)',
           }}
         />
 
@@ -328,10 +328,10 @@ export function Footer() {
               data-footer-poster-studio
               data-cursor="magnetic"
               onClick={() => openPosterStudio()}
-              className="inline-flex h-12 w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-emerald-300/45 hover:bg-white/12 active:scale-95"
+              className="inline-flex h-11 w-fit items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-5 text-sm font-medium text-white transition-colors hover:border-white/35 hover:bg-white/[0.1] active:scale-95"
             >
-              <Sparkles className="h-4 w-4 text-emerald-300" strokeWidth={2} aria-hidden="true" />
               <span>Bengal Poster Studio</span>
+              <ArrowUpRight className="h-4 w-4 text-stone-300" strokeWidth={1.85} aria-hidden="true" />
             </button>
             <button
               ref={backBtnRef}
@@ -340,7 +340,7 @@ export function Footer() {
               data-cursor="magnetic"
               onPointerEnter={handleBackBtnEnter}
               onClick={() => scrollToTarget(0, { offset: 0 })}
-              className="group inline-flex h-12 w-fit items-center gap-2.5 rounded-full bg-white px-6 text-sm font-semibold text-ink shadow-[0_14px_34px_-12px_rgba(255,255,255,0.28)] transition-colors hover:bg-canvas active:scale-95"
+              className="group inline-flex h-11 w-fit items-center gap-2.5 rounded-xl bg-[#FAF9F6] px-5 text-sm font-semibold text-[#111111] transition-colors hover:bg-stone-200 active:scale-95"
             >
               <span className="relative inline-flex h-4 w-4 items-center justify-center overflow-hidden">
                 <ArrowUp

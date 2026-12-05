@@ -102,17 +102,17 @@ export function LiveWeatherPill({
     <span
       title={tooltip}
       aria-label={`Live weather: ${weather.temperature} degrees Celsius, ${weather.label}`}
-      className={`inline-flex items-center gap-1 rounded-full border border-emerald-600/20 bg-emerald-500/[0.08] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-ink whitespace-nowrap tabular-nums transition-colors duration-300 dark:border-emerald-400/25 dark:bg-emerald-400/[0.12] dark:text-emerald-100 ${className}`}
+      className={`inline-flex items-center gap-1 font-mono text-[11px] font-medium text-ink whitespace-nowrap tabular-nums transition-colors duration-300 dark:text-stone-200 ${className}`}
       {...rest}
     >
       <WeatherConditionIcon
         icon={weather.icon}
-        className="h-3 w-3 shrink-0 text-bd-green dark:text-emerald-300"
+        className="h-3 w-3 shrink-0 text-ink-soft dark:text-zinc-400"
       />
       <span>{weather.temperature}°C</span>
       {showLabel && (
         <>
-          <span className="text-mist dark:text-emerald-300/50" aria-hidden="true">
+          <span className="text-mist dark:text-zinc-500" aria-hidden="true">
             ·
           </span>
           <span>{weather.label}</span>

@@ -12,7 +12,6 @@ import {
   Plus,
   RotateCcw,
   Route,
-  Sparkles,
   Trees,
   Waves,
   X,
@@ -83,7 +82,8 @@ const QUIZ_STEPS = [
         value: 'surprise',
         label: 'Surprise Mix',
         desc: 'A curated contrast spanning three distinct chapters of Bangladesh.',
-        icon: Sparkles,
+        badge: 'Explore',
+        icon: Compass,
       },
     ],
   },
@@ -486,7 +486,7 @@ function TripFinderDialog({ onClose }) {
                 </button>
               )}
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-[0.2em] text-mist uppercase">
-                <Sparkles className="h-3.5 w-3.5 text-bd-green dark:text-emerald-400" strokeWidth={2.2} />
+                <Compass className="h-3.5 w-3.5 text-ink-soft dark:text-zinc-400" strokeWidth={2} />
                 {currentStep ? currentStep.stepLabel : 'Curated Matches · 48 Spots Scored'}
               </span>
             </div>
@@ -633,9 +633,8 @@ function TripFinderDialog({ onClose }) {
                           {/* Match % Badge */}
                           <span
                             data-trip-match-badge
-                            className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full border border-emerald-300/40 bg-emerald-500/90 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm backdrop-blur-sm tabular-nums"
+                            className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-lg border border-white/25 bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm tabular-nums"
                           >
-                            <Sparkles className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
                             {matchPct}% Match
                           </span>
 

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { ArrowUp, BookOpen, LayoutGrid, List, Map, Sparkles, X } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, BookOpen, LayoutGrid, List, Map, X } from 'lucide-react';
 import { CHAPTERS, SECTION_IDS } from '@data';
 import { useScrollLock, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
@@ -114,13 +114,13 @@ export function MobileMenu({ open, onClose }) {
             onClose();
             window.setTimeout(() => openTripFinder(), 100);
           }}
-          className="mt-2.5 flex w-full items-center justify-between rounded-3xl border border-emerald-600/25 bg-emerald-500/[0.08] px-4 py-3 text-left transition-colors will-change-transform active:scale-[0.99] dark:border-emerald-400/30 dark:bg-emerald-400/[0.12]"
+          className="mt-2.5 flex w-full items-center justify-between rounded-2xl border border-neutral-200/90 bg-white px-4 py-3 text-left transition-colors will-change-transform active:scale-[0.99] dark:border-white/[0.1] dark:bg-[#111113]"
         >
-          <span className="flex items-center gap-2 text-sm font-bold text-ink dark:text-emerald-100">
-            <Sparkles className="h-4 w-4 text-bd-green dark:text-emerald-300" strokeWidth={2.2} />
-            <span>✦ Find My Trip Quiz</span>
+          <span className="flex items-center gap-2 text-sm font-semibold text-ink dark:text-stone-100">
+            <ArrowUpRight className="h-4 w-4 text-ink-soft dark:text-zinc-400" strokeWidth={1.9} />
+            <span>Find My Trip</span>
           </span>
-          <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-ink-soft dark:bg-white/10 dark:text-emerald-200">
+          <span className="rounded-lg bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink-soft dark:bg-white/[0.07] dark:text-zinc-300">
             3 Steps
           </span>
         </button>

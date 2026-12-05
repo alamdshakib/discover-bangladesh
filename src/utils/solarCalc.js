@@ -150,7 +150,7 @@ export function getSolarTimes(lat, lng, date = new Date()) {
   let phaseLabel = 'Night';
   if (isGoldenHour) {
     phase = 'golden';
-    phaseLabel = 'Golden Hour Now ✨';
+    phaseLabel = 'Golden Hour';
   } else if (isBlueHour) {
     phase = 'blue';
     phaseLabel = 'Blue Hour';
@@ -159,7 +159,7 @@ export function getSolarTimes(lat, lng, date = new Date()) {
     phaseLabel = 'Daylight';
   }
 
-  let statusBadge = '✦ Golden Hour Active';
+  let statusBadge = 'Golden Hour Active';
   let nextEventMinutes = 0;
 
   if (!isGoldenHour) {

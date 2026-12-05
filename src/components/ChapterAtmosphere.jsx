@@ -4,34 +4,34 @@ import { useShowcase } from '@hooks';
 
 const DEFAULT_PALETTE = {
   id: 'default',
-  accent: '#10b981',
-  glow: 'rgba(16, 185, 129, 0.16)',
+  accent: '#14532d',
+  glow: 'rgba(20, 83, 45, 0.12)',
 };
 
 const CHAPTER_PALETTES = [
   {
     id: 'chapter-hills',
     label: 'Hills',
-    accent: '#10b981', // Emerald Green
-    glow: 'rgba(16, 185, 129, 0.2)',
+    accent: '#14532d', // Deep forest green
+    glow: 'rgba(20, 83, 45, 0.12)',
   },
   {
     id: 'chapter-sea',
     label: 'Sea',
-    accent: '#0ea5e9', // Deep Ocean Blue
-    glow: 'rgba(14, 165, 233, 0.2)',
+    accent: '#0369a1', // Deep ocean slate
+    glow: 'rgba(3, 105, 161, 0.12)',
   },
   {
     id: 'chapter-forest',
     label: 'Forest',
-    accent: '#22c55e', // Moss / Rainforest Green
-    glow: 'rgba(34, 197, 94, 0.2)',
+    accent: '#15803d', // Deep moss
+    glow: 'rgba(21, 128, 61, 0.12)',
   },
   {
     id: 'chapter-heritage',
     label: 'Heritage',
-    accent: '#d97706', // Warm Terracotta Gold
-    glow: 'rgba(217, 119, 6, 0.2)',
+    accent: '#9a3412', // Warm terracotta earth
+    glow: 'rgba(154, 52, 18, 0.12)',
   },
 ];
 
@@ -124,35 +124,11 @@ export function ChapterAtmosphere() {
     };
   }, [viewMode]);
 
-  const isActive = Boolean(activeId);
-
   return (
     <div
       aria-hidden="true"
       data-chapter-atmosphere={activeId ?? 'none'}
-      className="pointer-events-none fixed inset-0 -z-20 overflow-hidden"
-    >
-      {/* Light Mode: ultra-refined whisper radial glow preserving crisp #1e293b slate ink contrast */}
-      <div
-        className={`absolute inset-0 transition-opacity duration-700 ease-out dark:opacity-0 ${
-          isActive ? 'opacity-85' : 'opacity-40'
-        }`}
-        style={{
-          backgroundImage:
-            'radial-gradient(58% 52% at 18% 22%, var(--chapter-glow, rgba(16, 185, 129, 0.16)), transparent 72%), radial-gradient(48% 44% at 84% 78%, var(--chapter-glow, rgba(16, 185, 129, 0.16)), transparent 72%)',
-        }}
-      />
-
-      {/* Dark Mode: luminous Midnight Atlas radial aura */}
-      <div
-        className={`absolute inset-0 opacity-0 transition-opacity duration-700 ease-out ${
-          isActive ? 'dark:opacity-100' : 'dark:opacity-50'
-        }`}
-        style={{
-          backgroundImage:
-            'radial-gradient(60% 54% at 18% 22%, var(--chapter-glow, rgba(16, 185, 129, 0.2)), transparent 74%), radial-gradient(48% 44% at 84% 78%, var(--chapter-glow, rgba(16, 185, 129, 0.2)), transparent 74%)',
-        }}
-      />
-    </div>
+      className="hidden"
+    />
   );
 }

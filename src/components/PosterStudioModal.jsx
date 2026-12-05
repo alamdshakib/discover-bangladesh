@@ -11,7 +11,6 @@ import {
   Layers,
   Loader2,
   MapPin,
-  Sparkles,
   Type,
   X,
 } from 'lucide-react';
@@ -350,8 +349,8 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
         {/* Top Studio Bar */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-white/80 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-[#0e1525]/90 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
-              <Sparkles className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100">
+              <Layers className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <h2
@@ -658,7 +657,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                 className={`flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold shadow-lg transition active:scale-[0.98] disabled:opacity-60 ${
                   downloaded
                     ? 'bg-emerald-600 text-white shadow-emerald-600/25 dark:bg-emerald-400 dark:text-[#040507]'
-                    : 'bg-ink text-white hover:bg-ink/90 dark:bg-white dark:text-[#040507] dark:hover:bg-amber-200'
+                    : 'bg-ink text-white hover:bg-neutral-800 dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200'
                 }`}
               >
                 {exporting ? (

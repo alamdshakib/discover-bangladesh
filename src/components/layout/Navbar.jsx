@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Map, Menu } from 'lucide-react';
 import { SITE_META, SECTION_IDS } from '@data';
 import { useMagnetic, useShowcase } from '@hooks';
-import { gsap, MEDIA, scrollToTarget } from '@animations';
+import { scrollToTarget } from '@animations';
 import { SearchBar } from '../search/SearchBar.jsx';
 import { ExpoSwitch } from '../ui/ExpoSwitch.jsx';
 import { ThemeToggle } from '../ui/ThemeToggle.jsx';
@@ -13,9 +13,8 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
-  const logoRef = useMagnetic({ strengthX: 10, strengthY: 8 });
-  const mapBtnRef = useMagnetic({ strengthX: 12, strengthY: 9 });
-  const pulseDotRef = useRef(null);
+  const logoRef = useMagnetic({ strengthX: 8, strengthY: 6 });
+  const mapBtnRef = useMagnetic({ strengthX: 10, strengthY: 7 });
 
   useEffect(() => {
     const onScroll = () => {
@@ -35,54 +34,27 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Subtle elastic spring bounce on hover over the DISCOVER BD red pulse dot
-  const handleLogoEnter = () => {
-    if (!pulseDotRef.current || window.matchMedia(MEDIA.reduceMotion).matches) return;
-    const tl = gsap.timeline({ defaults: { overwrite: 'auto' } });
-    tl.to(pulseDotRef.current, {
-      scale: 1.7,
-      y: -2,
-      duration: 0.16,
-      ease: 'power2.out',
-    });
-    tl.to(pulseDotRef.current, {
-      scale: 1,
-      y: 0,
-      duration: 0.62,
-      ease: 'elastic.out(1.25, 0.32)',
-      clearProps: 'transform',
-    });
-  };
-
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 isolate px-2.5 pt-2.5 sm:px-5 sm:pt-3">
+      <header className="fixed inset-x-0 top-0 z-50 isolate px-3 pt-2.5 sm:px-5 sm:pt-3">
         <div
           data-navbar-pill
           data-past-hero={pastHero ? 'true' : 'false'}
-          className={`glass mx-auto flex items-center gap-1.5 rounded-full border transition-[max-width,height,padding,background-color,border-color,box-shadow,backdrop-filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-2.5 ${
+          className={`glass mx-auto flex items-center gap-2 rounded-2xl border transition-[max-width,height,padding,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-3 ${
             pastHero
-              ? 'h-12 max-w-[1600px] border-white/90 bg-white/86 pr-1.5 pl-2.5 shadow-[0_20px_46px_-20px_rgba(15,23,42,0.52)] backdrop-blur-2xl dark:border-white/20 dark:bg-[#131C2E]/92 dark:shadow-[0_20px_50px_-18px_rgba(0,0,0,0.88)] sm:h-[52px] sm:pl-4 md:max-w-[1220px] lg:max-w-[1340px]'
+              ? 'h-12 max-w-[1600px] border-neutral-200/85 bg-[#FAF9F6]/92 px-3 shadow-[0_12px_32px_-16px_rgba(17,17,17,0.14)] dark:border-white/[0.1] dark:bg-[#0A0A0B]/92 dark:shadow-[0_16px_38px_-16px_rgba(0,0,0,0.75)] sm:h-[52px] sm:px-4 md:max-w-[1240px] lg:max-w-[1360px]'
               : scrolled
-                ? 'h-14 max-w-[1600px] border-white/75 pr-1.5 pl-3 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] dark:border-white/12 dark:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] sm:pl-5'
-                : 'h-14 max-w-[1600px] border-white/70 pr-1.5 pl-3 shadow-none dark:border-white/10 sm:pl-5'
+                ? 'h-13 max-w-[1600px] border-neutral-200/80 bg-[#FAF9F6]/88 px-3 shadow-[0_10px_28px_-18px_rgba(17,17,17,0.12)] dark:border-white/[0.09] dark:bg-[#0A0A0B]/84 sm:px-4'
+                : 'h-13 max-w-[1600px] border-neutral-200/75 bg-[#FAF9F6]/85 px-3 shadow-none dark:border-white/[0.09] dark:bg-[#0A0A0B]/78 sm:px-4'
           }`}
-          style={
-            pastHero
-              ? {
-                  boxShadow:
-                    '0 20px 46px -20px rgba(15, 23, 42, 0.48), 0 0 0 1px var(--chapter-glow, rgba(16, 185, 129, 0.16))',
-                }
-              : undefined
-          }
         >
+          {/* Timeless editorial brand mark — zero pill badges, zero pulsing dots */}
           <button
             ref={logoRef}
             type="button"
             data-cursor="magnetic"
-            onPointerEnter={handleLogoEnter}
             onClick={() => scrollToTarget(0, { offset: 0 })}
-            className="group flex shrink-0 items-center gap-1.5 transition active:scale-95"
+            className="group flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80 active:scale-[0.98]"
             aria-label={`${SITE_META.name} — back to top`}
           >
             <img
@@ -91,23 +63,25 @@ export function Navbar() {
               width="20"
               height="20"
               aria-hidden="true"
-              className="h-5 w-5 shrink-0 rounded-[5px] shadow-xs"
+              className="h-5 w-5 shrink-0 rounded-[5px]"
             />
-            <span className="relative font-display text-[0.9rem] font-black tracking-[-0.04em] text-ink transition-colors duration-300 dark:text-slate-50 sm:text-[1.05rem]">
-              DISCOVER
-            </span>
-            <span className="flex items-center gap-1 rounded-full bg-ink px-1.5 py-0.5 font-display text-[0.65rem] font-bold tracking-[0.12em] text-white transition-colors duration-300 dark:bg-white dark:text-[#0B111E] sm:px-2 sm:text-[0.7rem]">
-              <span className="relative flex h-1.5 w-1.5 items-center justify-center" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-bd-red opacity-65" />
-                <span ref={pulseDotRef} data-brand-dot className="relative h-1.5 w-1.5 rounded-full bg-bd-red" />
+            <span className="flex items-center gap-2">
+              <span className="font-display text-[0.82rem] font-bold tracking-[0.16em] text-ink uppercase dark:text-stone-100 sm:text-[0.88rem]">
+                DISCOVER
               </span>
-              BD
+              <span aria-hidden="true" className="h-3.5 w-px bg-neutral-300 dark:bg-white/15" />
+              <span className="hidden font-sans text-[0.72rem] font-medium tracking-[0.18em] text-ink-soft uppercase dark:text-zinc-400 sm:inline">
+                BANGLADESH
+              </span>
+              <span className="font-mono text-[0.68rem] font-medium tracking-[0.14em] text-ink-soft uppercase dark:text-zinc-400 sm:hidden">
+                BD
+              </span>
             </span>
           </button>
 
           <SearchBar className="mx-auto hidden w-full max-w-xs md:block lg:max-w-sm xl:max-w-md" />
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
             <ExpoSwitch
               value={viewMode}
               onChange={(nextMode) => {
@@ -124,12 +98,10 @@ export function Navbar() {
               type="button"
               data-cursor="magnetic"
               onClick={() => scrollToTarget(`#${SECTION_IDS.atlas}`)}
-              className={`hidden shrink-0 items-center gap-2 rounded-full bg-ink font-semibold whitespace-nowrap text-white transition-all duration-300 hover:bg-ink-soft active:scale-95 dark:bg-white dark:text-[#0B111E] dark:hover:bg-slate-200 md:inline-flex ${
-                pastHero ? 'h-10 px-4 text-xs' : 'h-11 px-5 text-sm'
-              }`}
+              className="hidden h-9 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-xs font-medium whitespace-nowrap text-[#FAF9F6] transition-colors duration-200 hover:bg-neutral-800 active:scale-[0.98] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200 md:inline-flex"
             >
-              <Map className="h-4 w-4" strokeWidth={2} />
-              Explore Map
+              <Map className="h-3.5 w-3.5" strokeWidth={1.85} />
+              <span>Atlas</span>
             </button>
             <button
               type="button"
@@ -137,9 +109,9 @@ export function Navbar() {
               aria-label="Open menu"
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors duration-300 active:scale-95 dark:bg-white dark:text-[#0B111E] sm:h-10 sm:w-10 md:hidden"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-ink transition-colors hover:bg-neutral-100 active:scale-95 dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100 md:hidden"
             >
-              <Menu className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2} />
+              <Menu className="h-4 w-4" strokeWidth={1.9} />
             </button>
           </div>
         </div>

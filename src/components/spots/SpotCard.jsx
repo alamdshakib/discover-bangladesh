@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, CalendarDays, ChevronDown, MapPin } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { gsap, MEDIA } from '@animations';
-import { useMagnetic } from '@hooks';
+import { useMagnetic, useShowcase } from '@hooks';
 import { getImageSrc, getSeasonShort, getSpotImages, handleCardPointerLeave, handleCardPointerMove } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
-import { MetaPill } from '../ui/MetaPill.jsx';
 import { LiveWeatherPill } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
 import { TravelNotes } from './TravelNotes.jsx';
@@ -24,6 +23,8 @@ const SPAN_CLASS = {
  * smooth 1.05 inner cover photo zoom, shutter entrance, thumbnail switcher, and magnetic ↗ button.
  */
 export function SpotCard({ spot, span = 6, label, onOpen }) {
+  const { isInJourney } = useShowcase();
+  const bookmarked = isInJourney(spot.id);
   const images = getSpotImages(spot);
   const [active, setActive] = useState(0);
   const [notesOpen, setNotesOpen] = useState(false);
@@ -56,13 +57,13 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
         data-spot-card
         onPointerMove={handleCardPointerMove}
         onPointerLeave={handleCardPointerLeave}
-        className="group relative flex h-full flex-col rounded-4xl border border-line bg-card transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:border-slate-300/95 hover:shadow-[0_28px_60px_-24px_rgba(15,23,42,0.22)] dark:border-white/[0.08] dark:bg-[#090c12] dark:hover:border-white/25 dark:hover:shadow-[0_30px_64px_-22px_rgba(0,0,0,0.85)]"
+        className="group relative flex h-full flex-col rounded-2xl border border-neutral-200/85 bg-card transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-neutral-300 hover:shadow-[0_22px_50px_-24px_rgba(17,17,17,0.16)] dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/20 dark:hover:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.85)]"
       >
         <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
         <span aria-hidden="true" data-card-luminous-sheen className="luminous-card-sheen" />
-        {/* Media region */}
+        {/* Media region — clean editorial frame with at most 1 quiet index mark at rest */}
         <div className={`relative ${wide ? 'h-64 sm:h-80 lg:h-[420px]' : 'h-64 sm:h-72 lg:h-[340px]'}`}>
-          <div data-card-shutter className="absolute inset-0 overflow-hidden rounded-t-4xl bg-line">
+          <div data-card-shutter className="absolute inset-0 overflow-hidden rounded-t-2xl bg-line">
             <button
               type="button"
               data-cursor="explore"
@@ -78,31 +79,30 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
                       fallbackSrc={images[active]}
                       alt={`${spot.name} — photo ${active + 1} of ${images.length}`}
                       className="h-full w-full"
-                      imgClassName="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+                      imgClassName="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
                   </div>
                 </div>
               </div>
               <span
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-ink/10"
+                className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"
               />
             </button>
           </div>
 
-          {/* Top metadata pills */}
-          <div className="pointer-events-none absolute top-3 right-3 left-3 z-10 flex items-start justify-between gap-2 sm:top-4 sm:right-4 sm:left-4">
-            <MetaPill tone="glass">{label}</MetaPill>
-            <MetaPill tone="dark" icon={CalendarDays} className="shrink-0">
-              {getSeasonShort(spot)}
-            </MetaPill>
+          {/* Single quiet index mark over the photo */}
+          <div className="pointer-events-none absolute top-3 left-3 z-10 sm:top-4 sm:left-4">
+            <span className="inline-flex items-center rounded-lg border border-white/20 bg-black/50 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.14em] text-white/95 uppercase backdrop-blur-sm">
+              {label}
+            </span>
           </div>
 
-          {/* Circular thumbnail dock */}
+          {/* Thumbnail switcher appears quietly on hover / focus so photography breathes at rest */}
           <div
             role="group"
             aria-label={`${spot.name} photos`}
-            className="glass absolute bottom-3 left-3 z-10 flex gap-1 rounded-full border border-white/60 p-1 shadow-sm dark:border-white/15 sm:bottom-4 sm:left-4"
+            className="glass absolute bottom-3 left-3 z-10 flex gap-1 rounded-xl border border-white/50 p-1 opacity-90 shadow-sm transition-opacity duration-300 dark:border-white/15 sm:bottom-4 sm:left-4 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
           >
             {images.map((img, i) => (
               <button
@@ -114,9 +114,9 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
                 onClick={() => setActive(i)}
                 aria-label={`Show photo ${i + 1} of ${spot.name}`}
                 aria-pressed={i === active}
-                className={`h-8 w-8 overflow-hidden rounded-full transition active:scale-95 sm:h-10 sm:w-10 ${
+                className={`h-7 w-7 overflow-hidden rounded-lg transition active:scale-95 sm:h-9 sm:w-9 ${
                   i === active
-                    ? 'ring-2 ring-ink ring-offset-1 ring-offset-white dark:ring-white dark:ring-offset-[#131C2E]'
+                    ? 'ring-2 ring-ink ring-offset-1 ring-offset-white dark:ring-white dark:ring-offset-[#111113]'
                     : 'opacity-75 hover:opacity-100'
                 }`}
               >
@@ -133,29 +133,30 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
           </div>
         </div>
 
-        {/* Card copy & interactive footer */}
+        {/* Clean editorial caption block below the photo */}
         <div
           className={`flex flex-1 flex-col p-5 sm:p-6 ${
             wide ? 'lg:flex-row lg:items-start lg:gap-10 lg:p-8' : ''
           }`}
         >
           <div className={wide ? 'lg:flex-1' : ''}>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <MetaPill icon={MapPin}>{spot.division}</MetaPill>
-              <MetaPill>{spot.district}</MetaPill>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-medium text-ink-soft dark:text-zinc-400">
+              <span className="truncate">
+                {spot.division} · {spot.district} · <span className="whitespace-nowrap">{getSeasonShort(spot)}</span>
+              </span>
               <LiveWeatherPill spot={spot} data-card-weather={spot.id} />
             </div>
-            <h3 className="mt-3 font-display text-[1.6rem] leading-[1.08] font-bold tracking-[-0.03em] text-ink transition-colors duration-300 dark:text-slate-50 sm:text-[1.8rem]">
+            <h3 className="mt-2.5 font-display text-[1.55rem] leading-[1.12] font-bold tracking-[-0.03em] text-ink transition-colors duration-300 dark:text-stone-100 sm:text-[1.75rem]">
               <button
                 type="button"
                 data-cursor="explore"
                 onClick={open}
-                className="text-left transition hover:text-ink-soft dark:hover:text-slate-300"
+                className="text-left transition hover:text-ink-soft dark:hover:text-zinc-300"
               >
                 {spot.name}
               </button>
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft transition-colors duration-300 dark:text-slate-400">
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft transition-colors duration-300 dark:text-zinc-400">
               {spot.tagline}
             </p>
           </div>
@@ -167,21 +168,27 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
                 data-cursor="magnetic"
                 onClick={() => setNotesOpen((v) => !v)}
                 aria-expanded={notesOpen}
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas py-2 pr-2.5 pl-3.5 text-xs font-semibold text-ink transition-colors duration-300 hover:border-haze active:scale-95 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:border-white/25"
+                className="inline-flex items-center gap-2 rounded-xl border border-line bg-canvas py-2 pr-2.5 pl-3.5 text-xs font-medium text-ink transition-colors duration-300 hover:border-haze active:scale-95 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-200 dark:hover:border-white/25"
               >
                 Travel Notes
                 <span className="text-mist" aria-hidden="true">
                   ·
                 </span>
-                <span className="font-display text-mist tabular-nums">2</span>
+                <span className="font-mono text-mist tabular-nums">2</span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform duration-300 ${notesOpen ? 'rotate-180' : ''}`}
-                  strokeWidth={2.2}
+                  strokeWidth={2}
                 />
               </button>
 
               <div className="flex items-center gap-2">
-                <JourneyBookmarkButton spotId={spot.id} spotName={spot.name} />
+                <JourneyBookmarkButton
+                  spotId={spot.id}
+                  spotName={spot.name}
+                  className={`transition-opacity duration-200 ${
+                    bookmarked ? 'opacity-100' : 'opacity-65 group-hover:opacity-100 focus-visible:opacity-100'
+                  }`}
+                />
 
                 <button
                   ref={actionBtnRef}
@@ -189,11 +196,11 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
                   data-cursor="magnetic"
                   onClick={open}
                   aria-label={`Explore ${spot.name}`}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-white shadow-md transition-[background-color,color] duration-300 active:scale-95 dark:bg-white dark:text-[#0B111E]"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink text-[#FAF9F6] transition-colors duration-200 hover:bg-neutral-800 active:scale-95 dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
                 >
                   <ArrowUpRight
-                    className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45"
-                    strokeWidth={2.2}
+                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    strokeWidth={2}
                   />
                 </button>
               </div>

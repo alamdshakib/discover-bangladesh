@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { Compass, Map, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Map } from 'lucide-react';
 import { SECTION_IDS } from '@data';
 import { useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
@@ -159,10 +159,9 @@ export function BengalPortal() {
         <div className="relative z-20 mx-auto max-w-4xl px-5 py-16 text-center">
           <p
             data-portal-copy
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/40 px-4 py-1.5 font-mono text-[10px] font-semibold tracking-[0.24em] text-amber-200/95 uppercase backdrop-blur-md will-change-transform sm:text-[11px]"
+            className="font-mono text-[10px] font-medium tracking-[0.24em] text-stone-300 uppercase will-change-transform sm:text-[11px]"
           >
-            <Compass className="h-3.5 w-3.5 text-emerald-300" strokeWidth={2} aria-hidden="true" />
-            <span>Portal to Bengal · 23.6850° N</span>
+            48 Places Across Eight Divisions · 23.6850° N
           </p>
 
           <h2
@@ -177,7 +176,7 @@ export function BengalPortal() {
             <span
               className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent"
               style={{
-                backgroundImage: 'linear-gradient(120deg, #fef08a 0%, #fbbf24 48%, #34d399 100%)',
+                backgroundImage: 'linear-gradient(180deg, #faf9f6 0%, #d6d3d1 100%)',
                 WebkitBackgroundClip: 'text',
               }}
             >
@@ -195,10 +194,10 @@ export function BengalPortal() {
               data-portal-cta="escape"
               data-cursor="magnetic"
               onClick={openTripFinder}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#040507] shadow-[0_16px_38px_-12px_rgba(255,255,255,0.45)] transition hover:bg-amber-200 active:scale-95"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FAF9F6] px-6 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
             >
-              <Sparkles className="h-4 w-4 text-emerald-700" strokeWidth={2.2} />
               <span>Plan Your Escape</span>
+              <ArrowUpRight className="h-4 w-4 text-neutral-700" strokeWidth={1.9} />
             </button>
 
             <button
@@ -207,9 +206,9 @@ export function BengalPortal() {
               data-portal-cta="map"
               data-cursor="magnetic"
               onClick={() => scrollToTarget(`#${SECTION_IDS.atlas}`, { offset: -88 })}
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-black/45 px-5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-white/55 hover:bg-white/15 active:scale-95"
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-black/50 px-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:border-white/45 hover:bg-black/70 active:scale-95"
             >
-              <Map className="h-4 w-4 text-amber-300" strokeWidth={2} />
+              <Map className="h-4 w-4 text-stone-300" strokeWidth={1.85} />
               <span>Open Map ↑</span>
             </button>
           </div>

@@ -232,7 +232,7 @@ function InfoCard({ icon: Icon, title, children, className = '' }) {
   return (
     <div
       data-detail-stagger
-      className={`rounded-3xl border border-line bg-white p-4 transition-colors duration-300 dark:border-white/10 dark:bg-[#131C2E] sm:p-5 ${className}`}
+      className={`rounded-2xl border border-line bg-white p-4 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111113] sm:p-5 ${className}`}
     >
       <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-mist uppercase">
         <Icon className="h-3.5 w-3.5 text-ink dark:text-slate-200" strokeWidth={2.2} aria-hidden="true" />
@@ -364,14 +364,10 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
                   </span>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                      </span>
-                      <span className="font-display text-lg font-bold tracking-tight text-ink tabular-nums dark:text-slate-50">
+                      <span className="font-display text-lg font-bold tracking-tight text-ink tabular-nums dark:text-stone-50">
                         {weather?.temperature ?? '--'}°C
                       </span>
-                      <span className="text-sm font-medium text-ink-soft dark:text-slate-300">
+                      <span className="text-sm font-medium text-ink-soft dark:text-zinc-300">
                         {weather?.label ?? 'Clear'}
                       </span>
                     </div>

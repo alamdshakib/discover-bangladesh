@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { ArrowUpRight, Compass, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Compass } from 'lucide-react';
 import { useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger } from '@animations';
 import { getImageSrc } from '@utils';
@@ -575,8 +575,7 @@ export function CinemaScrollStage({ mediaSequence = null }) {
         {/* Top Studio Reel Header (generous pt-24 clearance below fixed z-50 Navbar) */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 mx-auto flex max-w-[1600px] items-center justify-between px-6 pt-24 sm:px-10">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/45 px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.24em] text-white/80 uppercase backdrop-blur-md">
-            <Sparkles className="h-3 w-3 text-amber-300" strokeWidth={2.2} aria-hidden="true" />
-            <span>Cinematic Reel · Scroll to Direct</span>
+            <span>Visual Archive · Scroll to Explore</span>
           </span>
           <span className="font-mono text-[10px] font-semibold tracking-[0.24em] text-white/50 uppercase">
             Hills → Sea → Forest → Heritage
@@ -739,9 +738,8 @@ export function CinemaScrollStage({ mediaSequence = null }) {
         className="mx-auto max-w-[1600px] px-3 py-14 sm:px-5 md:hidden motion-reduce:block"
       >
         <div className="mb-8 px-1">
-          <p className="inline-flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.24em] text-amber-300/90 uppercase">
-            <Sparkles className="h-3 w-3" strokeWidth={2.2} aria-hidden="true" />
-            <span>Cinematic Scrollytelling · 04 Acts</span>
+          <p className="inline-flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.24em] text-stone-300 uppercase">
+            <span>Visual Archive · Four Chapters</span>
           </p>
           <h2 className="mt-2 font-display text-3xl leading-tight font-black tracking-[-0.04em] text-white">
             Four landscapes in motion.

@@ -19,8 +19,8 @@ export function ThemeToggle({ className = '', showLabel = false }) {
       aria-pressed={isDark}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className={`group inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-line bg-white/90 text-xs font-semibold tracking-wide text-ink transition-colors duration-300 hover:bg-white active:scale-95 dark:border-white/15 dark:bg-white/10 dark:text-amber-300 dark:hover:bg-white/15 ${
-        showLabel ? 'h-10 px-3.5' : 'h-9 w-9 px-0 sm:h-10 sm:w-auto sm:px-3.5'
+      className={`group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-neutral-200/85 bg-white/85 text-xs font-medium tracking-wide text-ink transition-colors duration-300 hover:bg-white active:scale-95 dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-stone-200 dark:hover:bg-white/[0.1] ${
+        showLabel ? 'h-9 px-3.5' : 'h-9 w-9 px-0 sm:w-auto sm:px-3'
       } ${className}`}
     >
       <span className="relative flex h-4 w-4 items-center justify-center">

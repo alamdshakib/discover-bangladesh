@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Compass, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Compass } from 'lucide-react';
 import { SECTION_IDS } from '@data';
 import { useBangladeshTime, useLiveWeather, useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
@@ -12,30 +12,30 @@ const ACTS_SPEC = [
   {
     key: 'impact',
     num: '01',
-    shortNav: 'IMPACT',
-    chapter: 'ACT 01 · OPENING IMPACT',
+    shortNav: 'INTRO',
+    chapter: '01 — VISUAL ARCHIVE',
     spotId: 'sajek-valley',
     imagePick: 'gallery1',
     align: 'left',
     headlineLead: 'Discover',
     headlineAccent: 'Bangladesh',
-    accentGradient: 'linear-gradient(120deg, #fef08a 0%, #f59e0b 52%, #fb923c 100%)',
-    dotColor: '#f59e0b',
+    accentGradient: 'linear-gradient(180deg, #faf9f6 0%, #d6d3d1 100%)',
+    dotColor: '#d6d3d1',
     quote: 'Rivers, ridges, mangroves & a thousand years of living heritage.',
-    meta: 'ATLAS // 2026',
+    meta: 'Visual Archive · 2026',
   },
   {
     key: 'hills',
     num: '02',
     shortNav: 'HILLS',
-    chapter: 'ACT 02 · THE HIGHLANDS',
+    chapter: '02 — THE HIGHLANDS',
     spotId: 'sajek-valley',
     imagePick: 'gallery0',
     align: 'right',
     headlineLead: 'Above the',
     headlineAccent: 'Clouds.',
-    accentGradient: 'linear-gradient(120deg, #fef08a 0%, #f59e0b 50%, #fb923c 100%)',
-    dotColor: '#fbbf24',
+    accentGradient: 'linear-gradient(180deg, #faf9f6 0%, #d6d3d1 100%)',
+    dotColor: '#d6d3d1',
     quote: 'Where the morning mist swallows the valleys before the sun wakes.',
     meta: 'Sajek · 1,800 ft',
   },
@@ -43,29 +43,29 @@ const ACTS_SPEC = [
     key: 'sea',
     num: '03',
     shortNav: 'SEA',
-    chapter: 'ACT 03 · BAY OF BENGAL',
+    chapter: '03 — BAY OF BENGAL',
     spotId: 'coxs-bazar',
     imagePick: 'cover',
     align: 'left',
     headlineLead: 'Endless',
     headlineAccent: 'Horizon.',
-    accentGradient: 'linear-gradient(120deg, #e0f2fe 0%, #38bdf8 48%, #0284c7 100%)',
-    dotColor: '#38bdf8',
+    accentGradient: 'linear-gradient(180deg, #faf9f6 0%, #cbd5e1 100%)',
+    dotColor: '#cbd5e1',
     quote: '120 kilometers of unbroken tide meeting the Bay of Bengal.',
     meta: "Cox's Bazar",
   },
   {
     key: 'bengal',
     num: '04',
-    shortNav: 'BENGAL',
-    chapter: 'ACT 04 · FOREST & HERITAGE',
+    shortNav: 'HERITAGE',
+    chapter: '04 — DELTA & HERITAGE',
     spotId: 'sundarbans',
     imagePick: 'cover',
     align: 'center',
-    headlineLead: 'WILD HEART.',
-    headlineAccent: 'TIMELESS BENGAL.',
-    accentGradient: 'linear-gradient(120deg, #a7f3d0 0%, #34d399 45%, #fbbf24 100%)',
-    dotColor: '#34d399',
+    headlineLead: 'Wild Heart.',
+    headlineAccent: 'Timeless Bengal.',
+    accentGradient: 'linear-gradient(180deg, #faf9f6 0%, #d6d3d1 100%)',
+    dotColor: '#d6d3d1',
     quote: 'Where tidal emerald canopies guard a thousand years of living Bengal.',
     meta: 'Sundarbans · UNESCO',
   },
@@ -459,7 +459,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
           }
           if (frameCounterRef.current) {
             const frm = Math.max(1, Math.min(TOTAL_FRAMES, Math.round(clamped * (TOTAL_FRAMES - 1)) + 1));
-            frameCounterRef.current.textContent = `FRM ${String(frm).padStart(3, '0')} / ${TOTAL_FRAMES}`;
+            frameCounterRef.current.textContent = `${String(frm).padStart(3, '0')} / ${TOTAL_FRAMES}`;
           }
           if (readoutRef.current) {
             const pct = String(Math.round(clamped * 100)).padStart(2, '0');
@@ -880,14 +880,11 @@ export function ReelCinemaStage({ mediaSequence = null }) {
             className="absolute right-0 bottom-0 h-5 w-5 border-r border-b border-white/25"
           />
 
-          {/* Top-Left & Top-Right Viewfinder Monospace Telemetry */}
+          {/* Top-Left & Top-Right Quiet Archival Coordinate Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 pt-2.5 sm:px-4 sm:pt-3">
-            <div className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.2em] text-white/75 uppercase tabular-nums sm:text-[11px]">
-              <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-              </span>
-              <span className="text-white/95">ATLAS // 2026</span>
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] font-medium tracking-[0.18em] text-white/75 uppercase tabular-nums sm:text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-stone-300" aria-hidden="true" />
+              <span className="text-white/90">Visual Archive · 2026</span>
               <span className="text-white/30" aria-hidden="true">
                 ·
               </span>
@@ -896,37 +893,35 @@ export function ReelCinemaStage({ mediaSequence = null }) {
               </span>
             </div>
 
-            <div className="inline-flex items-center gap-3 font-mono text-[10px] font-semibold tracking-[0.18em] text-white/75 uppercase tabular-nums sm:text-[11px]">
-              <span ref={frameCounterRef} data-reel-frame-counter className="text-white/85">
-                FRM 001 / {TOTAL_FRAMES}
+            <div className="inline-flex items-center gap-3 font-mono text-[10px] font-medium tracking-[0.16em] text-white/75 uppercase tabular-nums sm:text-[11px]">
+              <span ref={frameCounterRef} data-reel-frame-counter className="text-white/70">
+                001 / {TOTAL_FRAMES}
               </span>
               <span className="text-white/25" aria-hidden="true">
                 |
               </span>
               {weatherLoading && !weather ? (
-                <span className="inline-block h-3 w-16 animate-pulse rounded-full bg-white/15" aria-hidden="true" />
+                <span className="inline-block h-3 w-16 rounded-md bg-white/10" aria-hidden="true" />
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-white/80">
-                  <WeatherConditionIcon icon={weather?.icon} className="h-3.5 w-3.5 text-amber-300" />
+                <span className="inline-flex items-center gap-1.5 text-white/85">
+                  <WeatherConditionIcon icon={weather?.icon} className="h-3.5 w-3.5 text-stone-200" />
                   <span>{weather?.temperature ?? '--'}°C</span>
-                  <span className="hidden text-emerald-300/90 lg:inline">· {bstTime}</span>
+                  <span className="hidden text-white/60 lg:inline">· {bstTime}</span>
                 </span>
               )}
               {solar && (
                 <span
                   data-hero-solar-badge
                   data-golden-active={solar.isGoldenHour ? 'true' : 'false'}
-                  className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase backdrop-blur-md lg:inline-flex ${
+                  className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.14em] uppercase lg:inline-flex ${
                     solar.isGoldenHour
-                      ? 'border-amber-400/50 bg-amber-400/15 text-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.28)]'
-                      : 'border-white/15 bg-white/[0.06] text-amber-200/90'
+                      ? 'border-amber-300/45 bg-black/50 text-amber-200'
+                      : 'border-white/15 bg-black/40 text-stone-300'
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      solar.isGoldenHour
-                        ? 'animate-pulse bg-amber-300 shadow-[0_0_8px_#fbbf24]'
-                        : 'bg-amber-400/80'
+                      solar.isGoldenHour ? 'bg-amber-300' : 'bg-stone-400'
                     }`}
                     aria-hidden="true"
                   />
@@ -949,9 +944,8 @@ export function ReelCinemaStage({ mediaSequence = null }) {
               <div className="overflow-hidden py-0.5">
                 <p
                   data-reel-line="0"
-                  className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.26em] text-amber-300/95 uppercase will-change-transform"
+                  className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.22em] text-stone-300 uppercase will-change-transform"
                 >
-                  <Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                   <span>{acts[0].chapter}</span>
                 </p>
               </div>
@@ -993,10 +987,10 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                   data-reel-cta="atlas"
                   data-cursor="magnetic"
                   onClick={() => scrollToTarget(`#${SECTION_IDS.showcase}`, { offset: -88 })}
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#040507] shadow-[0_14px_34px_-12px_rgba(255,255,255,0.35)] transition hover:bg-amber-200 active:scale-95"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FAF9F6] px-6 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
                 >
                   <span>Enter Atlas</span>
-                  <ArrowDown className="h-4 w-4" strokeWidth={2.2} />
+                  <ArrowDown className="h-4 w-4" strokeWidth={2} />
                 </button>
 
                 <button
@@ -1005,14 +999,14 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                   data-reel-cta="finder"
                   data-cursor="magnetic"
                   onClick={openTripFinder}
-                  className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/[0.06] px-5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-white/50 hover:bg-white/15 active:scale-95"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-black/45 px-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:border-white/45 hover:bg-black/65 active:scale-95"
                 >
-                  <Sparkles className="h-4 w-4 text-amber-300" strokeWidth={2} />
                   <span>Find My Trip</span>
+                  <ArrowUpRight className="h-4 w-4 text-stone-300" strokeWidth={1.85} />
                 </button>
 
-                <span className="ml-1 hidden font-mono text-[10px] font-semibold tracking-[0.22em] text-white/45 uppercase lg:inline">
-                  Scroll to Direct ↓
+                <span className="ml-1 hidden font-mono text-[10px] font-medium tracking-[0.2em] text-white/50 uppercase lg:inline">
+                  Scroll to explore ↓
                 </span>
               </div>
             </div>
@@ -1234,11 +1228,11 @@ export function ReelCinemaStage({ mediaSequence = null }) {
             />
           </div>
 
-          {/* 4-corner Viewfinder Brackets */}
-          <div className="pointer-events-none relative z-10 flex items-center justify-between border-t border-white/15 pt-3 font-mono text-[10px] font-semibold tracking-[0.16em] text-white/75 uppercase tabular-nums">
+          {/* Quiet Editorial Location Stamp */}
+          <div className="pointer-events-none relative z-10 flex items-center justify-between border-t border-white/15 pt-3 font-mono text-[10px] font-medium tracking-[0.15em] text-white/75 uppercase tabular-nums">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-              <span>ATLAS // 2026</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-stone-300" aria-hidden="true" />
+              <span>Visual Archive · 2026</span>
             </span>
             <span>
               {weather?.temperature ?? '--'}°C · {bstTime}
@@ -1250,15 +1244,15 @@ export function ReelCinemaStage({ mediaSequence = null }) {
               <span
                 data-hero-solar-badge
                 data-golden-active={solar.isGoldenHour ? 'true' : 'false'}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] uppercase backdrop-blur-md ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] uppercase ${
                   solar.isGoldenHour
-                    ? 'border-amber-400/50 bg-amber-400/15 text-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.28)]'
-                    : 'border-white/15 bg-white/[0.06] text-amber-200/90'
+                    ? 'border-amber-300/45 bg-black/50 text-amber-200'
+                    : 'border-white/15 bg-black/40 text-stone-300'
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    solar.isGoldenHour ? 'animate-pulse bg-amber-300' : 'bg-amber-400/80'
+                    solar.isGoldenHour ? 'bg-amber-300' : 'bg-stone-400'
                   }`}
                   aria-hidden="true"
                 />
@@ -1268,7 +1262,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
           )}
 
           <div className="relative z-10 my-auto py-8">
-            <p className="font-mono text-[10px] font-bold tracking-[0.22em] text-amber-300 uppercase">
+            <p className="font-mono text-[10px] font-semibold tracking-[0.2em] text-stone-300 uppercase">
               {acts[0].chapter}
             </p>
             <div
@@ -1290,18 +1284,18 @@ export function ReelCinemaStage({ mediaSequence = null }) {
               <button
                 type="button"
                 onClick={() => scrollToTarget(`#${SECTION_IDS.showcase}`, { offset: -80 })}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-xs font-semibold text-[#040507] active:scale-95"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FAF9F6] px-5 text-xs font-semibold text-[#0A0A0B] active:scale-95"
               >
                 <span>Enter Atlas</span>
-                <ArrowDown className="h-3.5 w-3.5" strokeWidth={2.2} />
+                <ArrowDown className="h-3.5 w-3.5" strokeWidth={2} />
               </button>
               <button
                 type="button"
                 onClick={openTripFinder}
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-xs font-semibold text-white active:scale-95"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-black/45 px-4 text-xs font-medium text-white active:scale-95"
               >
-                <Sparkles className="h-3.5 w-3.5 text-amber-300" strokeWidth={2} />
                 <span>Find My Trip</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-stone-300" strokeWidth={1.85} />
               </button>
             </div>
           </div>

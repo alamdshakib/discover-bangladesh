@@ -273,11 +273,6 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
 
       <div className="relative mt-7 flex flex-col gap-6 lg:mt-10 lg:flex-row lg:items-end lg:justify-between">
         <div className="relative">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 -left-8 -z-10 h-44 w-72 -translate-y-1/2 rounded-full opacity-75 blur-3xl dark:opacity-100"
-            style={{ background: contour.titleAura }}
-          />
           <h2 className="flex items-end gap-2.5 font-display sm:gap-5">
             <span data-chapter-number-scrub className="inline-block will-change-transform">
               <span className="inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">

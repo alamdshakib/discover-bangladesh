@@ -138,7 +138,7 @@ export function KineticMarquee({
             }
             aria-hidden="true"
           >
-            {variant === 'top' ? '·' : '✦'}
+            {variant === 'top' ? '·' : '—'}
           </span>
         </div>
       ))}

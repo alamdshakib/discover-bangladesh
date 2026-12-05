@@ -490,7 +490,7 @@ export function DualNatureReveal() {
               <span
                 className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent"
                 style={{
-                  backgroundImage: 'linear-gradient(120deg, #fef08a 0%, #f59e0b 52%, #fb923c 100%)',
+                  backgroundImage: 'linear-gradient(180deg, #faf9f6 0%, #a8a29e 100%)',
                   WebkitBackgroundClip: 'text',
                 }}
               >
@@ -531,7 +531,7 @@ export function DualNatureReveal() {
                 data-dual-nature-cta
                 data-cursor="magnetic"
                 onClick={() => scrollToTarget(`#${SECTION_IDS.showcase}`, { offset: -88 })}
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#000000] shadow-[0_14px_34px_-12px_rgba(255,255,255,0.35)] transition hover:bg-amber-200 active:scale-95"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FAF9F6] px-6 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
               >
                 <span>Enter the {spots.length}-Spot Atlas</span>
                 <ArrowDown className="h-4 w-4" strokeWidth={2.2} />

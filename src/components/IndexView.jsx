@@ -346,7 +346,7 @@ export function IndexView({
         <div
           onPointerMove={handleListPointerMove}
           onPointerLeave={handleListLeave}
-          className="mt-4 overflow-hidden rounded-4xl border border-line bg-card transition-colors duration-300 dark:border-white/10 dark:bg-[#131C2E] sm:mt-5"
+          className="mt-4 overflow-hidden rounded-2xl border border-line bg-card transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111113] sm:mt-5"
         >
           {/* Desktop Column Header Row */}
           <div
@@ -415,7 +415,7 @@ export function IndexView({
 
                       {/* 2. Destination Name + District / Tagline */}
                       <div className="min-w-0 flex-1 transition-transform duration-300 ease-out lg:group-hover:translate-x-1.5">
-                        <p className="truncate font-display text-base font-bold tracking-[-0.02em] text-ink transition-colors duration-200 dark:text-slate-50 sm:text-lg">
+                        <p className="truncate font-display text-base leading-[1.2] font-bold tracking-[-0.02em] text-ink transition-colors duration-200 dark:text-stone-100 sm:text-lg">
                           {spot.name}
                         </p>
                         <p className="truncate text-xs text-mist lg:hidden">

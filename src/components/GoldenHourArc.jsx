@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Moon, Sparkles, Sun, Sunrise, Sunset } from 'lucide-react';
+import { Moon, Sun, Sunrise, Sunset } from 'lucide-react';
 import { gsap, MEDIA } from '@animations';
 import { getSolarTimes } from '@utils';
 
@@ -113,13 +113,13 @@ export function GoldenHourArc({ spot, className = '' }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span
             data-solar-status-badge
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase tabular-nums ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase tabular-nums ${
               solar.isGoldenHour
-                ? 'border-amber-400/55 bg-amber-500/15 text-amber-700 shadow-[0_0_16px_-4px_rgba(245,158,11,0.5)] dark:border-amber-400/45 dark:bg-amber-400/15 dark:text-amber-300'
-                : 'border-amber-500/25 bg-amber-500/[0.07] text-amber-800 dark:border-amber-400/25 dark:bg-amber-400/[0.08] dark:text-amber-200'
+                ? 'border-amber-700/30 bg-amber-500/10 text-amber-800 dark:border-amber-300/30 dark:bg-amber-400/10 dark:text-amber-200'
+                : 'border-line bg-canvas text-ink-soft dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300'
             }`}
           >
-            <Sparkles className="h-3 w-3 shrink-0 text-amber-500 dark:text-amber-300" strokeWidth={2.2} aria-hidden="true" />
+            <Sun className="h-3 w-3 shrink-0 text-amber-700 dark:text-amber-300" strokeWidth={2} aria-hidden="true" />
             <span>{solar.statusBadge}</span>
           </span>
 
@@ -279,9 +279,9 @@ export function GoldenHourArc({ spot, className = '' }) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/[0.09] px-3 py-2.5 dark:border-amber-400/30 dark:bg-amber-400/[0.1]">
-          <p className="flex items-center gap-1 font-mono text-[9.5px] font-semibold tracking-[0.14em] text-amber-700 uppercase dark:text-amber-300">
-            <Sparkles className="h-3 w-3" strokeWidth={2.2} aria-hidden="true" />
+        <div className="rounded-xl border border-amber-700/25 bg-amber-500/[0.06] px-3 py-2.5 dark:border-amber-300/25 dark:bg-amber-400/[0.06]">
+          <p className="flex items-center gap-1 font-mono text-[9.5px] font-semibold tracking-[0.14em] text-amber-800 uppercase dark:text-amber-200">
+            <Sun className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
             <span>Golden Hour</span>
           </p>
           <p

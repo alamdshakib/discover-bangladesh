@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownRight, Compass, Map, MapPin, Sparkles } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Compass, Map, MapPin } from 'lucide-react';
 import { SECTION_IDS, SITE_META } from '@data';
 import { useBangladeshTime, useLiveWeather, useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
@@ -669,10 +669,7 @@ export function Hero() {
               data-hero-coord-badge
               className="glass-dark hidden items-center gap-2 rounded-full border border-white/20 px-3.5 py-2 font-mono text-[11px] font-semibold tracking-wider text-white/95 tabular-nums shadow-lg sm:inline-flex"
             >
-              <span className="relative flex h-2 w-2 shrink-0 items-center justify-center" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-              </span>
+              <span className="h-2 w-2 shrink-0 rounded-full bg-stone-300" aria-hidden="true" />
               <Compass className="h-3.5 w-3.5 text-white/75" strokeWidth={2} aria-hidden="true" />
               <span ref={coordTextRef} data-hero-coord-text>
                 {formatCoordinates(activeSpot.coordinates)}
@@ -749,11 +746,7 @@ export function Hero() {
               <div
                 data-hero-type-aura
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[140%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 65% 55% at 50% 50%, rgba(16, 185, 129, 0.16) 0%, rgba(56, 189, 248, 0.08) 45%, transparent 74%)',
-                }}
+                className="hidden"
               />
               <div
                 className="flex w-full items-end justify-between leading-[1.08] font-black tracking-tight"
@@ -847,24 +840,20 @@ export function Hero() {
                   />
                 </button>
 
-                {/* Frosted Glass Interactive Map CTA with Pulsing Emerald Radar Dot */}
+                {/* Interactive Map CTA */}
                 <button
                   ref={atlasBtnRef}
                   type="button"
                   data-hero-cta
                   data-cursor="magnetic"
                   onClick={() => scrollToTarget(`#${SECTION_IDS.atlas}`)}
-                  className="glass-dark group inline-flex h-10 items-center gap-2 rounded-full border border-white/25 px-4 text-xs font-semibold text-white transition hover:border-emerald-300/50 hover:bg-ink/90 active:scale-95 sm:h-11 sm:px-5 sm:text-sm"
+                  className="glass-dark group inline-flex h-10 items-center gap-2 rounded-xl border border-white/20 px-4 text-xs font-semibold text-white transition hover:border-white/45 hover:bg-black/80 active:scale-95 sm:h-11 sm:px-5 sm:text-sm"
                 >
-                  <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                  </span>
                   <Map className="h-3.5 w-3.5 text-white/85 sm:h-4 sm:w-4" strokeWidth={2} />
                   <span>Interactive Map</span>
                 </button>
 
-                {/* Subtle Secondary Smart Trip Finder Pill */}
+                {/* Subtle Secondary Trip Finder Button */}
                 <button
                   ref={finderBtnRef}
                   type="button"
@@ -872,13 +861,13 @@ export function Hero() {
                   data-hero-trip-finder
                   data-cursor="magnetic"
                   onClick={openTripFinder}
-                  className="glass-dark group inline-flex h-10 items-center gap-1.5 rounded-full border border-emerald-300/35 px-3.5 text-xs font-semibold text-white transition hover:border-emerald-300/70 hover:bg-emerald-500/20 active:scale-95 sm:h-11 sm:px-4.5 sm:text-sm"
+                  className="glass-dark group inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/20 px-3.5 text-xs font-semibold text-white transition hover:border-white/45 hover:bg-black/80 active:scale-95 sm:h-11 sm:px-4.5 sm:text-sm"
                 >
-                  <Sparkles
-                    className="h-3.5 w-3.5 text-emerald-300 transition-transform duration-300 group-hover:rotate-12"
-                    strokeWidth={2.2}
-                  />
                   <span>Find My Trip</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-stone-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    strokeWidth={2}
+                  />
                 </button>
               </div>
             </div>

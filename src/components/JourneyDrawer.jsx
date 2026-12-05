@@ -406,10 +406,7 @@ export function JourneyDrawer() {
             onClick={() => setJourneyDrawerOpen(true)}
             className="glass pointer-events-auto inline-flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border border-white/80 py-2.5 pr-4 pl-3.5 text-xs font-semibold text-ink shadow-[0_22px_48px_-14px_rgba(15,23,42,0.45),0_0_0_1px_rgba(16,185,129,0.2)] backdrop-blur-2xl transition-colors duration-300 will-change-transform hover:border-emerald-500/50 active:scale-95 dark:border-emerald-400/30 dark:bg-[#131C2E]/92 dark:text-slate-50 dark:shadow-[0_22px_50px_-14px_rgba(0,0,0,0.88),0_0_24px_-8px_rgba(16,185,129,0.28)] sm:gap-3 sm:py-3 sm:pr-5 sm:pl-4 sm:text-sm"
           >
-            <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-bd-green opacity-65 dark:bg-emerald-400" />
-              <span className="relative h-2 w-2 rounded-full bg-bd-green dark:bg-emerald-400" />
-            </span>
+            <span className="h-2 w-2 shrink-0 rounded-full bg-bd-green dark:bg-emerald-400" aria-hidden="true" />
 
             <span className="truncate whitespace-nowrap tabular-nums">
               <span className="font-bold">My Journey</span>

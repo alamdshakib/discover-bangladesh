@@ -140,8 +140,8 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
             {effectiveMode === 'expo' && (
               <span className="relative z-10 flex shrink-0 snap-start items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-xs font-semibold tracking-wide text-white dark:bg-white dark:text-[#0B111E]">
                 <span
-                  className="h-1.5 w-1.5 animate-pulse rounded-full"
-                  style={{ backgroundColor: 'var(--chapter-accent, #10b981)' }}
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: 'var(--chapter-accent, #14532d)' }}
                   aria-hidden="true"
                 />
                 Expo Bento
@@ -151,8 +151,8 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
             {effectiveMode === 'index' && (
               <span className="relative z-10 flex shrink-0 snap-start items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-xs font-semibold tracking-wide text-white dark:bg-white dark:text-[#0B111E]">
                 <span
-                  className="h-1.5 w-1.5 animate-pulse rounded-full"
-                  style={{ backgroundColor: 'var(--chapter-accent, #10b981)' }}
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: 'var(--chapter-accent, #14532d)' }}
                   aria-hidden="true"
                 />
                 Index

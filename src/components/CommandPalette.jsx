@@ -11,7 +11,6 @@ import {
   Map as MapIcon,
   Moon,
   Search,
-  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -177,9 +176,9 @@ function CommandPaletteDialog({ onClose }) {
         kind: 'action',
         label: 'Launch Smart Trip Finder',
         subtitle: '3-step interactive quiz to match your top 3 destinations',
-        badge: '✦ Quiz',
+        badge: 'Guide',
         keywords: 'find my trip quiz itinerary recommend smart finder',
-        icon: Sparkles,
+        icon: Compass,
         onSelect: () => closeThenRun(() => openTripFinder()),
       },
       {
@@ -187,7 +186,7 @@ function CommandPaletteDialog({ onClose }) {
         kind: 'action',
         label: 'Open Bengal Poster Studio',
         subtitle: 'Create & download custom 1080×1350 or 1080×1920 editorial posters',
-        badge: '✦ Studio',
+        badge: 'Studio',
         keywords: 'poster studio create download png story instagram print magazine editorial',
         icon: ImageIcon,
         onSelect: () => closeThenRun(() => openPosterStudio()),
