@@ -74,7 +74,7 @@ export function ExpoCard({ spot, tileClass, onOpen }) {
         {/* Title & tags */}
         <span className="absolute inset-x-0 bottom-0 z-20 p-3 pr-14 sm:p-4 sm:pr-16">
           <span
-            className={`block font-display leading-[1.05] font-bold tracking-[-0.02em] ${
+            className={`block font-display leading-[1.12] font-bold tracking-[-0.02em] pb-[0.04em] ${
               large ? 'text-2xl sm:text-3xl lg:text-4xl' : 'text-base sm:text-lg'
             }`}
           >

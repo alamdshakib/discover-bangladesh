@@ -483,12 +483,12 @@ export function DualNatureReveal() {
           <div className="lg:col-span-6">
             <h2
               data-dual-nature-reveal
-              className="font-display leading-[0.9] font-black tracking-[-0.045em] uppercase"
+              className="font-display leading-[1.08] font-black tracking-[-0.045em] uppercase"
               style={{ fontSize: 'clamp(3rem, 6.2vw, 5.6rem)' }}
             >
               <span className="block text-white">THE DUAL</span>
               <span
-                className="block bg-clip-text text-transparent"
+                className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent"
                 style={{
                   backgroundImage: 'linear-gradient(120deg, #fef08a 0%, #f59e0b 52%, #fb923c 100%)',
                   WebkitBackgroundClip: 'text',

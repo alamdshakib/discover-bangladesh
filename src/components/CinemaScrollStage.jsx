@@ -615,18 +615,18 @@ export function CinemaScrollStage({ mediaSequence = null }) {
                   </div>
 
                   <h2
-                    className="mt-3 font-display leading-[0.94] font-black tracking-[-0.045em] text-white"
+                    className="mt-3 font-display leading-[1.08] font-black tracking-[-0.045em] text-white"
                     style={{ fontSize: 'clamp(2.65rem, 5.8vw, 5.4rem)' }}
                   >
-                    <span className="block overflow-hidden py-0.5">
+                    <span className="block overflow-hidden pt-[0.04em] pb-[0.15em] -mb-[0.15em]">
                       <span data-cinema-line={i} className="block will-change-transform">
                         {act.headlineLead}
                       </span>
                     </span>
-                    <span className="block overflow-hidden py-1">
+                    <span className="block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
                       <span
                         data-cinema-line={i}
-                        className="block bg-clip-text text-transparent will-change-transform"
+                        className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent will-change-transform"
                         style={{
                           backgroundImage: act.accentGradient,
                           WebkitBackgroundClip: 'text',

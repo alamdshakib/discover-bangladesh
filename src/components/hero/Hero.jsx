@@ -756,7 +756,7 @@ export function Hero() {
                 }}
               />
               <div
-                className="flex w-full items-end justify-between leading-[0.86] font-black tracking-tight"
+                className="flex w-full items-end justify-between leading-[1.08] font-black tracking-tight"
                 style={{
                   fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
                   fontSize: 'clamp(2.35rem, 12.8cqw, 13rem)',
@@ -767,11 +767,11 @@ export function Hero() {
                   <span
                     key={`${char}-${idx}`}
                     data-hero-discover-spread
-                    className="inline-block overflow-hidden py-[0.04em] will-change-transform"
+                    className="inline-block overflow-hidden pt-[0.04em] pb-[0.14em] -mb-[0.14em] will-change-transform"
                   >
                     <span
                       data-hero-discover-char
-                      className="inline-block bg-clip-text px-[0.02em] pb-[0.04em] text-transparent will-change-transform"
+                      className="inline-block bg-clip-text px-[0.03em] pb-[0.12em] -mb-[0.12em] text-transparent will-change-transform"
                       style={{
                         backgroundImage:
                           'linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(241, 245, 249, 0.94) 56%, rgba(203, 221, 238, 0.74) 100%)',

@@ -336,11 +336,14 @@ export function Showcase() {
             </p>
             <h2
               data-showcase-title
-              className="mt-2 font-display leading-[0.94] font-black tracking-[-0.055em] text-ink transition-colors duration-300 will-change-transform dark:text-slate-50"
+              className="mt-2 font-display leading-[1.08] font-black tracking-[-0.055em] text-ink transition-colors duration-300 will-change-transform dark:text-slate-50"
               style={{ fontSize: 'clamp(2.4rem, 6vw, 5.5rem)' }}
             >
               {titleWords.map((word, idx) => (
-                <span key={`${word}-${idx}`} className="inline-block overflow-hidden py-0.5 align-bottom">
+                <span
+                  key={`${word}-${idx}`}
+                  className="inline-block overflow-hidden pt-[0.04em] pb-[0.15em] -mb-[0.15em] align-bottom"
+                >
                   <span data-showcase-word className="inline-block will-change-transform">
                     {word}
                     {idx < titleWords.length - 1 ? '\u00A0' : ''}

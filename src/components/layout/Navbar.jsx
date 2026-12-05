@@ -85,6 +85,14 @@ export function Navbar() {
             className="group flex shrink-0 items-center gap-1.5 transition active:scale-95"
             aria-label={`${SITE_META.name} — back to top`}
           >
+            <img
+              src={`${import.meta.env.BASE_URL}favicon.svg`}
+              alt=""
+              width="20"
+              height="20"
+              aria-hidden="true"
+              className="h-5 w-5 shrink-0 rounded-[5px] shadow-xs"
+            />
             <span className="relative font-display text-[0.9rem] font-black tracking-[-0.04em] text-ink transition-colors duration-300 dark:text-slate-50 sm:text-[1.05rem]">
               DISCOVER
             </span>

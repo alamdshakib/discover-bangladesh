@@ -399,10 +399,10 @@ export function CinematicIntro() {
               data-cinema-lockup
               className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center px-3 text-center"
             >
-              <div className="overflow-hidden py-0.5">
+              <div className="overflow-hidden pt-[0.04em] pb-[0.14em] -mb-[0.14em]">
                 <span
                   data-cinema-discover
-                  className="block font-display leading-[0.95] font-black tracking-[-0.04em] text-white uppercase will-change-transform"
+                  className="block font-display leading-[1.08] font-black tracking-[-0.04em] text-white uppercase will-change-transform"
                   style={{
                     fontSize: 'clamp(2.1rem, 6.2vw, 4.35rem)',
                     textShadow: '0 10px 32px rgba(6, 9, 15, 0.72)',

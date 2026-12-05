@@ -280,10 +280,10 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
           />
           <h2 className="flex items-end gap-2.5 font-display sm:gap-5">
             <span data-chapter-number-scrub className="inline-block will-change-transform">
-              <span className="inline-block overflow-hidden py-1">
+              <span className="inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
                 <span
                   data-chapter-number
-                  className="block leading-[0.84] font-black tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.55)] will-change-transform"
+                  className="block leading-[1.08] font-black tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.55)] will-change-transform"
                   style={{ fontSize: 'clamp(2.5rem, 9.5vw, 9.5rem)' }}
                 >
                   {chapter.number}
@@ -294,10 +294,10 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
               data-chapter-title-scrub
               className="inline-block will-change-transform dark:[text-shadow:0_0_28px_rgba(255,255,255,0.14)]"
             >
-              <span className="inline-block overflow-hidden py-1">
+              <span className="inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
                 <span
                   data-chapter-title
-                  className="block leading-[0.84] font-black tracking-[-0.06em] will-change-transform"
+                  className="block leading-[1.08] font-black tracking-[-0.06em] will-change-transform"
                   style={{ fontSize: 'clamp(2.5rem, 9.5vw, 9.5rem)' }}
                 >
                   {chapter.title}

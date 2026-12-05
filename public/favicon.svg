@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071310" />
+      <stop offset="100%" stop-color="#0d261e" />
+    </linearGradient>
+    <linearGradient id="rim" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.32" />
+    </linearGradient>
+    <radialGradient id="sun" cx="0.4" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="55%" stop-color="#f43f5e" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </radialGradient>
+    <linearGradient id="ridge" x1="12" y1="34" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.88" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded obsidian-emerald container -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" stroke="url(#rim)" stroke-width="1.25" />
+
+  <!-- Refined crimson-coral sun disc -->
+  <circle cx="32" cy="24" r="10.5" fill="url(#sun)" />
+
+  <!-- Minimalist Bengal hills & delta river contour silhouette -->
+  <path
+    d="M11 47.5L23.5 34.5L32.5 42L42.5 31.5L53 47.5H11Z"
+    fill="url(#ridge)"
+  />
+  <path
+    d="M14 52.5C21.5 49.5 29 54.5 36.5 52C42 50.2 46.5 51 50.5 52.5"
+    stroke="#6ee7b7"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
+</svg>

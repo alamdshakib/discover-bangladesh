@@ -167,7 +167,7 @@ export function BengalPortal() {
 
           <h2
             data-portal-copy
-            className="mt-5 font-display leading-[0.94] font-black tracking-[-0.045em] text-white will-change-transform"
+            className="mt-5 font-display leading-[1.1] font-black tracking-[-0.045em] text-white will-change-transform"
             style={{
               fontSize: 'clamp(2.2rem, 5.5vw, 4.9rem)',
               textShadow: '0 12px 36px rgba(4, 5, 7, 0.72)',
@@ -175,7 +175,7 @@ export function BengalPortal() {
           >
             <span className="block">Forty-eight worlds.</span>
             <span
-              className="block bg-clip-text text-transparent"
+              className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent"
               style={{
                 backgroundImage: 'linear-gradient(120deg, #fef08a 0%, #fbbf24 48%, #34d399 100%)',
                 WebkitBackgroundClip: 'text',

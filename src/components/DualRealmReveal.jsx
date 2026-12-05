@@ -391,12 +391,12 @@ export function DualRealmReveal() {
 
             <h2
               data-dual-reveal
-              className="mt-3 font-display leading-[0.94] font-black tracking-[-0.045em] text-white"
+              className="mt-3 font-display leading-[1.08] font-black tracking-[-0.045em] text-white"
               style={{ fontSize: 'clamp(2.2rem, 4.4vw, 4.1rem)' }}
             >
               THE DUAL NATURE
               <span
-                className="mt-1 block bg-clip-text text-transparent"
+                className="mt-1 block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent"
                 style={{
                   backgroundImage: 'linear-gradient(120deg, #fde68a 0%, #f59e0b 48%, #34d399 100%)',
                   WebkitBackgroundClip: 'text',

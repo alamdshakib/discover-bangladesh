@@ -286,7 +286,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
       <h2
         id={titleId}
         data-detail-stagger
-        className="mt-4 font-display leading-[0.95] font-black tracking-[-0.045em] text-ink dark:text-slate-50"
+        className="mt-4 font-display leading-[1.08] font-black tracking-[-0.045em] text-ink pb-[0.06em] dark:text-slate-50"
         style={{ fontSize: 'clamp(2rem, 4vw, 3.4rem)' }}
       >
         {spot.name}
