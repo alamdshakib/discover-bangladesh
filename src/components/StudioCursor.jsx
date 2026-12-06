@@ -16,11 +16,6 @@ const INTERACTIVE_SELECTOR =
 function resolveCursorContext(target) {
   if (!(target instanceof Element)) return { mode: 'default', magnetEl: null };
 
-  // Over Dual Nature liquid canvas (outside overlay buttons): fade out cleanly so metaball lens is unobstructed
-  if (target.closest('[data-dual-nature-canvas]') && !target.closest('button')) {
-    return { mode: 'hidden', magnetEl: null };
-  }
-
   const explicit = target.closest('[data-cursor]');
   if (explicit) {
     const attr = explicit.getAttribute('data-cursor') || 'default';

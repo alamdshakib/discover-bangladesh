@@ -1,7 +1,7 @@
 import {
   BengalPortal,
-  DualNatureReveal,
   EditorialStatement,
+  FourRealmsShowcase,
   KineticMarquee,
   ReelCinemaStage,
   Showcase,
@@ -13,7 +13,7 @@ export function HomePage() {
   return (
     <>
       <ReelCinemaStage />
-      <DualNatureReveal />
+      <FourRealmsShowcase />
       <StatsStrip />
       <KineticMarquee />
       <EditorialStatement />

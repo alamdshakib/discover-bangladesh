@@ -35,7 +35,7 @@ export { CommandPalette } from './CommandPalette.jsx';
 export { CinemaScrollStage } from './CinemaScrollStage.jsx';
 export { DualRealmReveal } from './DualRealmReveal.jsx';
 export { ReelCinemaStage } from './ReelCinemaStage.jsx';
-export { DualNatureReveal } from './DualNatureReveal.jsx';
+export { FourRealmsShowcase } from './FourRealmsShowcase.jsx';
 export { CinemaTimelineBar } from './CinemaTimelineBar.jsx';
 export { StudioCursor } from './StudioCursor.jsx';
 export { BengalPortal } from './BengalPortal.jsx';
