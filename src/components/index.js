@@ -22,7 +22,7 @@ export { LiveWeatherPill, WeatherConditionIcon } from './ui/WeatherBadge.jsx';
 export { ThemeToggle } from './ui/ThemeToggle.jsx';
 export { JourneyBookmarkButton } from './ui/JourneyBookmarkButton.jsx';
 export { JourneyDrawer } from './JourneyDrawer.jsx';
-export { CinematicIntro } from './CinematicIntro.jsx';
+export { SeamlessIntro } from './SeamlessIntro.jsx';
 export { GlobalMotion } from './GlobalMotion.jsx';
 export { ScrollCompassHUD } from './ScrollCompassHUD.jsx';
 export { KineticMarquee } from './KineticMarquee.jsx';

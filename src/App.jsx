@@ -2,7 +2,6 @@ import {
   ChapterAtmosphere,
   CinemaLightbox,
   CinemaTimelineBar,
-  CinematicIntro,
   CommandPalette,
   Footer,
   GlobalMotion,
@@ -10,6 +9,7 @@ import {
   Navbar,
   PosterStudioModal,
   ScrollCompassHUD,
+  SeamlessIntro,
   SpotDetail,
   StudioCursor,
   TripFinderModal,
@@ -31,7 +31,7 @@ export default function App() {
           '--chapter-glow': 'rgba(16, 185, 129, 0.16)',
         }}
       >
-        <CinematicIntro />
+        <SeamlessIntro />
         <GlobalMotion />
         <StudioCursor />
         <ChapterAtmosphere />

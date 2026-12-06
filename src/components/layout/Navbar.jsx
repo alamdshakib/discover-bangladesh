@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Map, Menu } from 'lucide-react';
 import { SITE_META, SECTION_IDS } from '@data';
 import { useMagnetic, useShowcase } from '@hooks';
-import { scrollToTarget } from '@animations';
+import { gsap, MEDIA, scrollToTarget } from '@animations';
 import { SearchBar } from '../search/SearchBar.jsx';
 import { ExpoSwitch } from '../ui/ExpoSwitch.jsx';
 import { ThemeToggle } from '../ui/ThemeToggle.jsx';
@@ -13,8 +13,46 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
+  const headerRef = useRef(null);
   const logoRef = useMagnetic({ strengthX: 8, strengthY: 6 });
   const mapBtnRef = useMagnetic({ strengthX: 10, strengthY: 7 });
+
+  // Glide Navbar smoothly into place overlapped with SeamlessIntro Beat 3
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header || window.matchMedia(MEDIA.reduceMotion).matches) return undefined;
+    if (window.__dbIntroState !== 'playing' || window.__dbIntroRevealed) return undefined;
+
+    let didReveal = false;
+    let failsafeId = 0;
+
+    const ctx = gsap.context(() => {
+      gsap.set(header, { y: -16, opacity: 0 });
+    }, headerRef);
+
+    const runGlide = () => {
+      if (didReveal) return;
+      didReveal = true;
+      gsap.to(header, {
+        y: 0,
+        opacity: 1,
+        duration: 0.55,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+    };
+
+    failsafeId = window.setTimeout(runGlide, 2800);
+    window.addEventListener('db:intro-reveal', runGlide, { once: true });
+    window.addEventListener('db:intro-done', runGlide, { once: true });
+
+    return () => {
+      window.clearTimeout(failsafeId);
+      window.removeEventListener('db:intro-reveal', runGlide);
+      window.removeEventListener('db:intro-done', runGlide);
+      ctx.revert();
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -36,7 +74,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 isolate px-3 pt-2.5 sm:px-5 sm:pt-3">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 isolate px-3 pt-2.5 sm:px-5 sm:pt-3">
         <div
           data-navbar-pill
           data-past-hero={pastHero ? 'true' : 'false'}

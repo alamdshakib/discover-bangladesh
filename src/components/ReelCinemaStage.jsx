@@ -358,6 +358,57 @@ export function ReelCinemaStage({ mediaSequence = null }) {
     const onIntroDone = () => ScrollTrigger.refresh();
     window.addEventListener('db:intro-done', onIntroDone, { once: true });
 
+    // Coordinated Page 1 Hero reveal overlapped with SeamlessIntro Beat 3 morph
+    let introCleanup = null;
+    const introRevealCtx = gsap.context(() => {
+      if (window.matchMedia(MEDIA.reduceMotion).matches) return;
+      const shouldWaitIntro = window.__dbIntroState === 'playing' && !window.__dbIntroRevealed;
+      if (!shouldWaitIntro) return;
+
+      const revealEls = root.querySelectorAll('[data-hero-intro-reveal]');
+      const ctaEls = root.querySelectorAll('[data-hero-intro-cta]');
+      if (revealEls.length === 0 && ctaEls.length === 0) return;
+
+      gsap.set(revealEls, { yPercent: 105, opacity: 0 });
+      gsap.set(ctaEls, { y: 14, opacity: 0 });
+
+      let didReveal = false;
+      const runEntrance = () => {
+        if (didReveal) return;
+        didReveal = true;
+        if (revealEls.length > 0) {
+          gsap.to(revealEls, {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.06,
+            ease: 'power4.out',
+            clearProps: 'transform,opacity',
+          });
+        }
+        if (ctaEls.length > 0) {
+          gsap.to(ctaEls, {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            delay: 0.14,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          });
+        }
+      };
+
+      const failsafeId = window.setTimeout(runEntrance, 2800);
+      window.addEventListener('db:intro-reveal', runEntrance, { once: true });
+      window.addEventListener('db:intro-done', runEntrance, { once: true });
+
+      introCleanup = () => {
+        window.clearTimeout(failsafeId);
+        window.removeEventListener('db:intro-reveal', runEntrance);
+        window.removeEventListener('db:intro-done', runEntrance);
+      };
+    }, rootRef);
+
     const mm = gsap.matchMedia(rootRef);
 
     mm.add(
@@ -676,6 +727,8 @@ export function ReelCinemaStage({ mediaSequence = null }) {
     return () => {
       window.removeEventListener('db:intro-done', onIntroDone);
       window.cancelAnimationFrame(refreshRaf);
+      introCleanup?.();
+      introRevealCtx.revert();
       mm.revert();
     };
   }, [acts, resolvedVideoSrc]);
@@ -714,6 +767,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
               >
                 <div
                   ref={isAct1 ? gimbalPhotoRef : undefined}
+                  data-reel-desktop-hero-media={isAct1 ? 'true' : undefined}
                   className={`h-full w-full will-change-transform ${
                     isAct1 ? 'ml-auto w-[72%] lg:w-[66%]' : 'w-full'
                   }`}
@@ -946,26 +1000,32 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                   data-reel-line="0"
                   className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.22em] text-stone-300 uppercase will-change-transform"
                 >
-                  <span>{acts[0].chapter}</span>
+                  <span data-hero-intro-reveal className="inline-block will-change-transform">
+                    {acts[0].chapter}
+                  </span>
                 </p>
               </div>
 
               <div
                 aria-hidden="true"
-                className="mt-4 font-display leading-[1.08] font-bold tracking-[-0.04em]"
+                className="mt-4 font-display leading-[1.12] font-bold tracking-[-0.04em]"
                 style={{ fontSize: 'clamp(3rem, 7.8vw, 7.1rem)' }}
               >
                 <span className="block overflow-hidden pt-[0.04em] pb-[0.15em] -mb-[0.15em]">
                   <span data-reel-line="0" className="block text-white will-change-transform">
-                    {acts[0].headlineLead}
+                    <span data-hero-intro-reveal className="block will-change-transform">
+                      {acts[0].headlineLead}
+                    </span>
                   </span>
                 </span>
-                <span className="block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
+                <span className="block overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em]">
                   <span
                     data-reel-line="0"
-                    className="block pb-[0.12em] -mb-[0.12em] text-stone-300 will-change-transform"
+                    className="block pb-[0.14em] -mb-[0.14em] text-stone-300 will-change-transform"
                   >
-                    {acts[0].headlineAccent}
+                    <span data-hero-intro-reveal className="block pb-[0.06em] -mb-[0.06em] will-change-transform">
+                      {acts[0].headlineAccent}
+                    </span>
                   </span>
                 </span>
               </div>
@@ -975,11 +1035,14 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                   data-reel-line="0"
                   className="max-w-lg text-sm leading-relaxed text-white/75 will-change-transform sm:text-base"
                 >
-                  {acts[0].quote}
+                  <span data-hero-intro-reveal className="block will-change-transform">
+                    {acts[0].quote}
+                  </span>
                 </p>
               </div>
 
-              <div data-reel-quote="0" className="mt-7 flex flex-wrap items-center gap-3 will-change-transform">
+              <div data-reel-quote="0" className="mt-7 will-change-transform">
+                <div data-hero-intro-cta className="flex flex-wrap items-center gap-3 will-change-transform">
                 <button
                   ref={enterAtlasBtnRef}
                   type="button"
@@ -1007,6 +1070,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                 <span className="ml-1 hidden font-mono text-[10px] font-medium tracking-[0.2em] text-white/50 uppercase lg:inline">
                   Scroll to explore ↓
                 </span>
+                </div>
               </div>
             </div>
           </div>
@@ -1208,7 +1272,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
       <div ref={mobileWrapRef} data-reel-mobile className="md:hidden motion-reduce:block">
         {/* Mobile Act 01 Opening Stage */}
         <div className="relative flex min-h-[88svh] flex-col justify-between overflow-hidden bg-[#040507] px-4 pt-24 pb-8">
-          <div aria-hidden="true" className="absolute inset-0 z-0">
+          <div data-reel-mobile-hero-media="true" aria-hidden="true" className="absolute inset-0 z-0">
             <img
               src={getImageSrc(acts[0].photoUrl, 'card')}
               alt=""
@@ -1259,22 +1323,43 @@ export function ReelCinemaStage({ mediaSequence = null }) {
           )}
 
           <div className="relative z-10 my-auto py-8">
-            <p className="font-mono text-[10px] font-semibold tracking-[0.2em] text-stone-300 uppercase">
-              {acts[0].chapter}
-            </p>
+            <div className="overflow-hidden">
+              <p
+                data-hero-intro-reveal
+                className="font-mono text-[10px] font-semibold tracking-[0.2em] text-stone-300 uppercase will-change-transform"
+              >
+                {acts[0].chapter}
+              </p>
+            </div>
             <div
               aria-hidden="true"
-              className="mt-3 font-display leading-[1.08] font-bold tracking-[-0.04em]"
+              className="mt-3 font-display leading-[1.12] font-bold tracking-[-0.04em]"
               style={{ fontSize: 'clamp(2.85rem, 13vw, 4.4rem)' }}
             >
-              <span className="block text-white">Discover</span>
-              <span className="block pb-[0.12em] -mb-[0.12em] text-stone-300">
-                Bangladesh
+              <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+                <span data-hero-intro-reveal className="block text-white will-change-transform">
+                  Discover
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.16em] -mb-[0.16em]">
+                <span
+                  data-hero-intro-reveal
+                  className="block pb-[0.12em] -mb-[0.12em] text-stone-300 will-change-transform"
+                >
+                  Bangladesh
+                </span>
               </span>
             </div>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/80">{acts[0].quote}</p>
+            <div className="mt-4 overflow-hidden">
+              <p
+                data-hero-intro-reveal
+                className="max-w-md text-sm leading-relaxed text-white/80 will-change-transform"
+              >
+                {acts[0].quote}
+              </p>
+            </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div data-hero-intro-cta className="mt-6 flex flex-wrap items-center gap-2.5 will-change-transform">
               <button
                 type="button"
                 onClick={() => scrollToTarget(`#${SECTION_IDS.showcase}`, { offset: -80 })}
