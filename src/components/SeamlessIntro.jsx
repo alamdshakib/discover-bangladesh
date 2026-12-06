@@ -1,84 +1,120 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { geoMercator, geoPath } from 'd3-geo';
 import { spotsData } from '@data';
-import bangladeshDivisions from '@data/bangladeshDivisions.json';
 import { useScrollLock } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger } from '@animations';
 import { getImageSrc } from '@utils';
+import { IntroWebGLStage } from './IntroWebGLStage.jsx';
 
-// Hills · Sea · Forest · Heritage · Tea
-const DESKTOP_STRIP_IDS = [
-  'nafakhum-waterfall',
-  'coxs-bazar',
-  'sundarbans',
-  'paharpur-buddhist-vihara',
-  'sreemangal-tea-gardens',
+// 4 flanking destinations (Hills, Sea, Forest, Heritage) around the centered Sajek Valley Hero frame
+const DESKTOP_FLANK_SPECS = [
+  { id: 'nafakhum-waterfall', label: '01 · Hills', side: -1, ring: 2 },
+  { id: 'coxs-bazar', label: '02 · Sea', side: -1, ring: 1 },
+  { id: 'sundarbans', label: '03 · Forest', side: 1, ring: 1 },
+  { id: 'paharpur-buddhist-vihara', label: '04 · Heritage', side: 1, ring: 2 },
 ];
-const MOBILE_STRIP_IDS = ['nafakhum-waterfall', 'coxs-bazar', 'sundarbans'];
-const HERO_SPOT_ID = 'sajek-valley';
 
-const ATLAS_PROJECTION = geoMercator().fitExtent(
-  [
-    [18, 18],
-    [262, 342],
-  ],
-  bangladeshDivisions
-);
-const ATLAS_PATH_GEN = geoPath(ATLAS_PROJECTION);
-const BANGLADESH_SVG_PATHS = bangladeshDivisions.features
-  .map((feature, idx) => ({
-    id: feature.properties?.name ?? `div-${idx}`,
-    d: ATLAS_PATH_GEN(feature) || '',
-  }))
-  .filter((item) => Boolean(item.d));
+const MOBILE_FLANK_SPECS = [
+  { id: 'nafakhum-waterfall', label: '01 · Hills', side: -1, ring: 1 },
+  { id: 'coxs-bazar', label: '02 · Sea', side: 1, ring: 1 },
+];
+
+const HERO_SPOT_ID = 'sajek-valley';
 
 function resolveHeroUrl(spot) {
   if (!spot) return '';
   return spot.images?.gallery?.[1] ?? spot.images?.cover ?? '';
 }
 
-function decodeImage(src, highPriority = false) {
-  if (!src) return Promise.resolve();
+function getConstellationLayout(vw, vh) {
+  const isMobile = vw < 768;
+
+  if (isMobile) {
+    const gap = 10;
+    const centerW = Math.round(Math.min(vw * 0.34, 144));
+    const centerH = Math.round(Math.min(centerW * 1.38, vh * 0.34));
+    const flankW = Math.round(Math.min(vw * 0.24, 102));
+    const flankH = Math.round(centerH * 0.88);
+    const radius = 10;
+
+    return {
+      isMobile: true,
+      center: { width: centerW, height: centerH, radius },
+      flankPositions: [
+        { x: -(centerW * 0.5 + gap + flankW * 0.5), width: flankW, height: flankH, radius },
+        { x: centerW * 0.5 + gap + flankW * 0.5, width: flankW, height: flankH, radius },
+      ],
+    };
+  }
+
+  const gap = Math.round(Math.min(vw * 0.018, 22));
+  const centerW = Math.round(Math.min(vw * 0.19, 248));
+  const centerH = Math.round(Math.min(centerW * 1.32, vh * 0.44));
+  const radius = 12;
+
+  return {
+    isMobile: false,
+    center: { width: centerW, height: centerH, radius },
+    flankPositions: [
+      { x: -(centerW + gap) * 2, width: centerW, height: Math.round(centerH * 0.84), radius },
+      { x: -(centerW + gap), width: centerW, height: Math.round(centerH * 0.92), radius },
+      { x: centerW + gap, width: centerW, height: Math.round(centerH * 0.92), radius },
+      { x: (centerW + gap) * 2, width: centerW, height: Math.round(centerH * 0.84), radius },
+    ],
+  };
+}
+
+function decodeImage(src, { cors = false, highPriority = false } = {}) {
+  if (!src) return Promise.resolve(null);
   return new Promise((resolve) => {
     const img = new Image();
+    if (cors) img.crossOrigin = 'anonymous';
     img.decoding = 'async';
     if (highPriority) img.fetchPriority = 'high';
 
-    const finish = () => {
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
       img.onload = null;
       img.onerror = null;
-      resolve();
+      resolve(ok && img.naturalWidth > 0 ? img : null);
     };
 
     img.onload = () => {
       if (typeof img.decode === 'function') {
-        img.decode().catch(() => {}).finally(finish);
+        img.decode()
+          .then(() => done(true))
+          .catch(() => done(img.naturalWidth > 0));
       } else {
-        finish();
+        done(true);
       }
     };
-    img.onerror = finish;
+    img.onerror = () => done(false);
     img.src = src;
 
-    if (img.complete) {
+    if (img.complete && img.naturalWidth > 0) {
       if (typeof img.decode === 'function') {
-        img.decode().catch(() => {}).finally(finish);
+        img.decode()
+          .then(() => done(true))
+          .catch(() => done(true));
       } else {
-        finish();
+        done(true);
       }
     }
   });
 }
 
 /**
- * "Living Atlas 5-Column Cinema Shutter" Opening Intro (`z-[95]`, ~2.94s):
- * - Pre-decode Guard: Awaits `document.fonts.ready` + `img.decode()` for Hero & strip photos (capped at 900ms).
- * - Beat 1 (0.00s -> 0.95s): Architectural crosshair hairlines + real Bangladesh GeoJSON contour draw via
- *   `strokeDashoffset`, paired with `বাংলাদেশ · VISUAL ATLAS` and tabular counter `00 -> 100`.
- * - Beat 2 (0.85s -> 1.95s): 5 vertical cinema strips (`3` on `< 768px` mobile) enter from opposing directions
- *   (`1,3,5` bottom-up; `2,4` top-down) with inner counter-zoom (`1.15 -> 1.04`) and tracked `BANGLADESH` reveal.
- * - Beat 3 (1.88s -> 2.94s): Staggered vertical shutter peel uncovers Page 1's matching Sajek Hero preview
- *   (`scale: 1.10 -> 1.05`), handing tail momentum to `Navbar` & split-character Hero headline.
+ * Archival Constellation -> Three.js GLSL River-Silk Optical Expansion Intro (`z-[95]`, ~2.88s):
+ * - Pre-Decode Gate: Awaits `document.fonts.ready` + CORS Hero texture + flanking photos (max 1000ms).
+ * - Beat 1 (0.00s -> 1.25s): 5 archival frames (3 on `< 768px`) rise outward from center via vertical
+ *   mask (`clip-path: inset(100% 0% 0% 0%) -> inset(0%)`) with subtle inner settle (`1.12 -> 1.0`),
+ *   paired with quiet `বাংলাদেশ · VISUAL ARCHIVE`, center hairline rule, and `00 -> 100` counter.
+ * - Beat 2 (1.22s -> 1.65s): Footer exhales while flanking frames glide outward and dissolve, leaving the
+ *   center Sajek Hero frame poised in stillness.
+ * - Beat 3 (1.55s -> 2.88s): Drives `IntroWebGLStage` uniforms (`uProgress: 0 -> 1`, `uWave: 0 -> 1 -> 0`)
+ *   for a restrained liquid-glass optical swell & micro chromatic edge refraction settling at exact Hero scale
+ *   `1.05` (with numeric-proxy CSS `clip-path` fallback if WebGL is unavailable), overlapping `Navbar` + Hero reveal.
  */
 export function SeamlessIntro() {
   const [visible, setVisible] = useState(() => {
@@ -90,13 +126,17 @@ export function SeamlessIntro() {
     return shouldPlay;
   });
   const [scrollLocked, setScrollLocked] = useState(true);
-  const [isMobileViewport, setIsMobileViewport] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth < 768
-  );
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth || 1440 : 1440,
+    height: typeof window !== 'undefined' ? window.innerHeight || 900 : 900,
+  }));
+  const [stageMode, setStageMode] = useState('loading'); // 'loading' | 'webgl' | 'fallback'
+  const [heroTextureImage, setHeroTextureImage] = useState(null);
 
   const rootRef = useRef(null);
   const tlRef = useRef(null);
   const countRef = useRef(null);
+  const webglUniformsRef = useRef(null);
   const cancelledRef = useRef(false);
   const revealFiredRef = useRef(false);
   const handoffFiredRef = useRef(false);
@@ -106,24 +146,35 @@ export function SeamlessIntro() {
   useScrollLock(visible && scrollLocked);
 
   useEffect(() => {
-    const onResize = () => setIsMobileViewport(window.innerWidth < 768);
+    const onResize = () => {
+      setViewport({
+        width: window.innerWidth || 1440,
+        height: window.innerHeight || 900,
+      });
+    };
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const { stripSpots, heroUrl, imageVariant } = useMemo(() => {
-    const byId = Object.fromEntries(spotsData.map((s) => [s.id, s]));
-    const variant = isMobileViewport ? 'card' : 'full';
-    const ids = isMobileViewport ? MOBILE_STRIP_IDS : DESKTOP_STRIP_IDS;
+  const layout = useMemo(
+    () => getConstellationLayout(viewport.width, viewport.height),
+    [viewport.width, viewport.height]
+  );
 
-    const strips = ids
-      .map((id) => {
-        const spot = byId[id];
-        if (!spot) return null;
+  const { flankSpots, heroUrl, imageVariant } = useMemo(() => {
+    const byId = Object.fromEntries(spotsData.map((s) => [s.id, s]));
+    const variant = layout.isMobile ? 'card' : 'full';
+    const specs = layout.isMobile ? MOBILE_FLANK_SPECS : DESKTOP_FLANK_SPECS;
+
+    const flanks = specs
+      .map((spec, idx) => {
+        const spot = byId[spec.id];
+        const pos = layout.flankPositions[idx];
+        if (!spot || !pos) return null;
         return {
-          id: spot.id,
-          name: spot.name,
-          src: getImageSrc(spot.images?.cover ?? '', variant),
+          ...spec,
+          ...pos,
+          src: getImageSrc(spot.images?.cover ?? '', 'card'),
         };
       })
       .filter(Boolean);
@@ -131,8 +182,8 @@ export function SeamlessIntro() {
     const heroSpot = byId[HERO_SPOT_ID] ?? spotsData[0];
     const resolvedHero = getImageSrc(resolveHeroUrl(heroSpot), variant);
 
-    return { stripSpots: strips, heroUrl: resolvedHero, imageVariant: variant };
-  }, [isMobileViewport]);
+    return { flankSpots: flanks, heroUrl: resolvedHero, imageVariant: variant };
+  }, [layout]);
 
   const fireReveal = useCallback(() => {
     if (revealFiredRef.current) return;
@@ -174,10 +225,10 @@ export function SeamlessIntro() {
     }
   }, [visible, fireHandoff]);
 
-  // Hard 5.0s failsafe fuse guarantees scroll unlock on stalled networks or backgrounded tabs
+  // Hard 5.2s failsafe fuse guarantees scroll unlock & WebGL cleanup on stalled networks
   useEffect(() => {
     if (!visible) return undefined;
-    const failsafeId = window.setTimeout(finishIntro, 5000);
+    const failsafeId = window.setTimeout(finishIntro, 5200);
     return () => {
       window.clearTimeout(failsafeId);
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -214,9 +265,57 @@ export function SeamlessIntro() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [visible, handleSkip]);
 
-  // Pre-decode Guard + 3-Beat Living Atlas 5-Column Cinema Shutter (~2.94s)
+  // Step 1: Pre-decode Guard (fonts + CORS Hero texture + 4 flanking photos, capped at 1000ms)
+  useEffect(() => {
+    if (!visible) return undefined;
+    if (window.matchMedia(MEDIA.reduceMotion).matches) {
+      finishIntro();
+      return undefined;
+    }
+
+    let cancelled = false;
+    let timeoutId = 0;
+    let decodedHero = null;
+
+    // Dedicated query key isolates CORS WebGL cache slot from non-CORS <img> in ReelCinemaStage
+    const webglHeroUrl = heroUrl
+      ? `${heroUrl}${heroUrl.includes('?') ? '&' : '?'}webgl_cors=1`
+      : '';
+
+    const fontsReady = document.fonts?.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+    const heroPromise = decodeImage(webglHeroUrl, { cors: true, highPriority: true }).then((img) => {
+      if (img && img.naturalWidth > 0) decodedHero = img;
+      return img;
+    });
+    const flankPromises = flankSpots.map((item) => decodeImage(item.src, { cors: false }));
+
+    const decodeAll = Promise.all([fontsReady, heroPromise, ...flankPromises]);
+    const capPromise = new Promise((resolve) => {
+      timeoutId = window.setTimeout(() => resolve('timeout'), 1000);
+    });
+
+    Promise.race([decodeAll, capPromise]).then(() => {
+      window.clearTimeout(timeoutId);
+      if (cancelled || exitedRef.current) return;
+
+      if (decodedHero && decodedHero.naturalWidth > 0) {
+        setHeroTextureImage(decodedHero);
+        setStageMode('webgl');
+      } else {
+        setHeroTextureImage(null);
+        setStageMode('fallback');
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
+  }, [visible, heroUrl, flankSpots, finishIntro]);
+
+  // Step 2: Run 3-Beat Choreography once pre-decode resolves & stageMode mounts ('webgl' | 'fallback')
   useLayoutEffect(() => {
-    if (!visible || !rootRef.current) return undefined;
+    if (!visible || !rootRef.current || stageMode === 'loading') return undefined;
 
     cancelledRef.current = false;
     exitedRef.current = false;
@@ -231,25 +330,19 @@ export function SeamlessIntro() {
       return undefined;
     }
 
-    let decodeTimerId = 0;
-    let startRafId = 0;
+    let rafId = 0;
 
     const ctx = gsap.context(() => {
       const root = rootRef.current;
-      const heroPreview = root.querySelector('[data-shutter-hero-preview]');
-      const heroImg = root.querySelector('[data-shutter-hero-img]');
-      const stageBg = root.querySelector('[data-shutter-stage-bg]');
-      const crossH = root.querySelector('[data-shutter-cross-h]');
-      const crossV = root.querySelector('[data-shutter-cross-v]');
-      const mapWrap = root.querySelector('[data-shutter-map-wrap]');
-      const outlinePaths = Array.from(root.querySelectorAll('[data-atlas-outline-path]'));
-      const strips = Array.from(root.querySelectorAll('[data-shutter-strip]'));
-      const stripImgs = Array.from(root.querySelectorAll('[data-shutter-strip-img]'));
-      const centerScrim = root.querySelector('[data-shutter-center-scrim]');
-      const wordmark = root.querySelector('[data-shutter-wordmark]');
-      const telemetryBar = root.querySelector('[data-shutter-telemetry]');
-      const telemetryMeta = root.querySelector('[data-shutter-telemetry-meta]');
+      const backdrop = root.querySelector('[data-intro-backdrop]');
+      const flanks = Array.from(root.querySelectorAll('[data-constellation-flank]'));
+      const flankImgs = Array.from(root.querySelectorAll('[data-constellation-flank-img]'));
+      const footer = root.querySelector('[data-constellation-footer]');
+      const progressRule = root.querySelector('[data-constellation-progress]');
       const skipBtn = root.querySelector('[data-intro-skip]');
+      const cssFallbackWrap = root.querySelector('[data-intro-css-fallback]');
+      const cssFallbackImg = root.querySelector('[data-intro-css-fallback-img]');
+      const cssFallbackVignette = root.querySelector('[data-intro-css-fallback-vignette]');
 
       const promotedLayers = [];
       const promote = (el, props) => {
@@ -265,109 +358,133 @@ export function SeamlessIntro() {
       };
       clearWillChangeRef.current = clearWillChange;
 
-      // Promote strictly the animated GPU compositor layers
       promote(root, 'opacity');
-      promote(heroPreview, 'opacity');
-      promote(heroImg, 'transform');
-      promote(crossH, 'transform');
-      promote(crossV, 'transform');
-      promote(mapWrap, 'transform, opacity');
-      strips.forEach((el) => promote(el, 'transform'));
-      stripImgs.forEach((el) => promote(el, 'transform'));
-      promote(wordmark, 'transform, opacity');
+      promote(footer, 'transform, opacity');
+      promote(progressRule, 'transform');
+      flanks.forEach((el) => promote(el, 'transform, clip-path, opacity'));
+      flankImgs.forEach((el) => promote(el, 'transform'));
+      if (cssFallbackWrap) promote(cssFallbackWrap, 'clip-path, opacity');
+      if (cssFallbackImg) promote(cssFallbackImg, 'transform');
 
-      // Compute SVG dash lengths once up front for smooth 60fps strokeDashoffset draw
-      outlinePaths.forEach((path) => {
-        try {
-          const len = Math.max(1, path.getTotalLength());
-          path.style.strokeDasharray = `${len.toFixed(2)}`;
-          path.style.strokeDashoffset = `${len.toFixed(2)}`;
-        } catch {
-          path.style.strokeDasharray = '1';
-          path.style.strokeDashoffset = '1';
-        }
+      const flankProxies = flanks.map((el, idx) => {
+        const spec = flankSpots[idx] ?? { x: 0, side: 1, ring: 1 };
+        const proxy = { top: 100 };
+        const apply = () => {
+          el.style.clipPath = proxy.top <= 0.05 ? 'none' : `inset(${proxy.top.toFixed(2)}% 0% 0% 0%)`;
+        };
+        apply();
+        gsap.set(el, {
+          xPercent: -50,
+          yPercent: -50,
+          x: spec.x,
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          force3D: true,
+        });
+        return { el, spec, proxy, apply };
       });
 
-      // Frame 0 initial state: #07080A stage + hidden shutters + 00 counter
       gsap.set(root, { opacity: 1 });
-      gsap.set(heroPreview, { opacity: 0 });
-      gsap.set(heroImg, { scale: 1.1, force3D: true });
-      gsap.set(stageBg, { opacity: 1 });
-      gsap.set(crossH, { scaleX: 0, transformOrigin: 'center center', force3D: true });
-      gsap.set(crossV, { scaleY: 0, transformOrigin: 'center center', force3D: true });
-      gsap.set(mapWrap, { scale: 1, opacity: 1, force3D: true });
-      strips.forEach((el, idx) => {
-        gsap.set(el, { yPercent: idx % 2 === 0 ? 100 : -100, force3D: true });
-      });
-      gsap.set(stripImgs, { scale: 1.15, force3D: true });
-      gsap.set(centerScrim, { opacity: 0 });
-      gsap.set(wordmark, { yPercent: 105, opacity: 0, letterSpacing: '0.18em', force3D: true });
-      gsap.set(telemetryBar, { y: 10, opacity: 0, force3D: true });
+      gsap.set(backdrop, { opacity: 1 });
+      gsap.set(flankImgs, { scale: 1.12, force3D: true });
+      gsap.set(footer, { y: 8, opacity: 0, force3D: true });
+      gsap.set(progressRule, { scaleX: 0, transformOrigin: 'left center', force3D: true });
       if (countRef.current) countRef.current.textContent = '00';
+
+      // CSS clip-path fallback initial geometry (only mounted if stageMode === 'fallback')
+      const vw = Math.max(1, viewport.width);
+      const vh = Math.max(1, viewport.height);
+      const baseTop = Math.max(4, ((vh - layout.center.height) * 0.5 / vh) * 100);
+      const baseLeft = Math.max(4, ((vw - layout.center.width) * 0.5 / vw) * 100);
+      const fallbackClip = {
+        top: 100 - baseTop,
+        right: baseLeft,
+        bottom: baseTop,
+        left: baseLeft,
+        radius: layout.center.radius,
+      };
+      const applyFallbackClip = () => {
+        if (!cssFallbackWrap) return;
+        cssFallbackWrap.style.clipPath = `inset(${fallbackClip.top.toFixed(3)}% ${fallbackClip.right.toFixed(3)}% ${fallbackClip.bottom.toFixed(3)}% ${fallbackClip.left.toFixed(3)}% round ${fallbackClip.radius.toFixed(2)}px)`;
+      };
+      if (cssFallbackWrap) {
+        applyFallbackClip();
+        gsap.set(cssFallbackWrap, { opacity: 1 });
+        if (cssFallbackImg) gsap.set(cssFallbackImg, { scale: 1.12, force3D: true });
+        if (cssFallbackVignette) gsap.set(cssFallbackVignette, { opacity: 0.28 });
+      }
 
       const startChoreography = () => {
         if (cancelledRef.current || exitedRef.current || !rootRef.current) return;
 
+        // If WebGL renderer failed to mount, trigger clean CSS fallback swap
+        if (stageMode === 'webgl' && !webglUniformsRef.current) {
+          setStageMode('fallback');
+          return;
+        }
+
         ctx.add(() => {
+          const uniforms = stageMode === 'webgl' ? webglUniformsRef.current : null;
           const counterState = { val: 0 };
           const tl = gsap.timeline({ onComplete: finishIntro });
           tlRef.current = tl;
 
           /* =================================================================
-             BEAT 1 — LIVE BANGLADESH SILHOUETTE DRAW (0.00s -> 0.95s)
+             BEAT 1 — EDITORIAL 5-FRAME CONSTELLATION (0.00s -> 1.25s)
              ================================================================= */
-          tl.to(
-            crossH,
-            {
-              scaleX: 1,
-              duration: 0.65,
-              ease: 'power3.out',
-              force3D: true,
-            },
-            0
-          );
-
-          tl.to(
-            crossV,
-            {
-              scaleY: 1,
-              duration: 0.65,
-              ease: 'power3.out',
-              force3D: true,
-            },
-            0
-          );
-
-          if (outlinePaths.length > 0) {
+          if (uniforms) {
+            tl.to(uniforms.uReveal, { value: 1, duration: 0.75, ease: 'power4.out' }, 0);
+            tl.to(uniforms.uScale, { value: 1.0, duration: 0.9, ease: 'power2.out' }, 0);
+          } else if (cssFallbackWrap) {
             tl.to(
-              outlinePaths,
+              fallbackClip,
               {
-                strokeDashoffset: 0,
-                duration: 0.85,
-                stagger: 0.02,
-                ease: 'power3.inOut',
+                top: baseTop,
+                duration: 0.75,
+                ease: 'power4.out',
+                onUpdate: applyFallbackClip,
               },
               0
             );
+            if (cssFallbackImg) {
+              tl.to(cssFallbackImg, { scale: 1.0, duration: 0.9, ease: 'power2.out', force3D: true }, 0);
+            }
           }
 
-          tl.to(
-            telemetryBar,
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.45,
-              ease: 'power3.out',
-              force3D: true,
-            },
-            0.05
-          );
+          flankProxies.forEach(({ proxy, apply, spec }, idx) => {
+            const delay = spec.ring * 0.06;
+            tl.to(
+              proxy,
+              {
+                top: 0,
+                duration: 0.75,
+                ease: 'power4.out',
+                onUpdate: apply,
+              },
+              delay
+            );
+            if (flankImgs[idx]) {
+              tl.to(
+                flankImgs[idx],
+                {
+                  scale: 1.0,
+                  duration: 0.9,
+                  ease: 'power2.out',
+                  force3D: true,
+                },
+                delay
+              );
+            }
+          });
 
+          tl.to(footer, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out', force3D: true }, 0.04);
+          tl.to(progressRule, { scaleX: 1, duration: 1.2, ease: 'power2.inOut', force3D: true }, 0.05);
           tl.to(
             counterState,
             {
               val: 100,
-              duration: 1.75,
+              duration: 1.2,
               ease: 'power2.inOut',
               onUpdate: () => {
                 if (countRef.current) {
@@ -379,196 +496,128 @@ export function SeamlessIntro() {
           );
 
           /* =================================================================
-             BEAT 2 — 5-COLUMN OPPOSING VERTICAL FILM-GATE (0.85s -> 1.95s)
+             BEAT 2 — CONSTELLATION SCATTER (1.22s -> 1.65s)
              ================================================================= */
-          tl.to(
-            [mapWrap, crossH, crossV],
-            {
-              scale: 1.18,
-              opacity: 0,
-              duration: 0.35,
-              ease: 'power2.in',
-              force3D: true,
-            },
-            0.85
-          );
+          tl.to(footer, { y: 12, opacity: 0, duration: 0.3, ease: 'power2.in', force3D: true }, 1.22);
+          tl.to(skipBtn, { opacity: 0, duration: 0.22, ease: 'power2.out' }, 1.26);
 
-          if (strips.length > 0) {
+          flankProxies.forEach(({ el, spec }) => {
             tl.to(
-              strips,
+              el,
               {
-                yPercent: 0,
-                duration: 0.75,
-                stagger: 0.055,
-                ease: 'power4.out',
+                x: spec.x + spec.side * 60,
+                scale: 0.92,
+                opacity: 0,
+                duration: 0.45,
+                ease: 'power3.inOut',
                 force3D: true,
               },
-              0.88
+              1.22 + (spec.ring - 1) * 0.04
             );
-          }
-
-          if (stripImgs.length > 0) {
-            tl.to(
-              stripImgs,
-              {
-                scale: 1.04,
-                duration: 1.05,
-                stagger: 0.04,
-                ease: 'power2.out',
-                force3D: true,
-              },
-              0.88
-            );
-          }
-
-          tl.to(
-            centerScrim,
-            {
-              opacity: 1,
-              duration: 0.45,
-              ease: 'power2.out',
-            },
-            1.1
-          );
-
-          tl.to(
-            wordmark,
-            {
-              yPercent: 0,
-              opacity: 1,
-              letterSpacing: '0.08em',
-              duration: 0.72,
-              ease: 'expo.out',
-              force3D: true,
-            },
-            1.12
-          );
-
-          // Activate Hero-matched layer cleanly behind covered shutters before Beat 3 peel
-          tl.set(heroPreview, { opacity: 1 }, 1.78);
-          tl.set(stageBg, { opacity: 0 }, 1.78);
+          });
 
           /* =================================================================
-             BEAT 3 — MECHANICAL SHUTTER PEEL INTO EXACT HERO (1.85s -> 2.94s)
+             BEAT 3 — WEBGL RIVER-SILK OPTICAL EXPANSION INTO HERO (1.55s -> 2.88s)
              ================================================================= */
-          tl.to(
-            wordmark,
-            {
-              yPercent: -105,
-              opacity: 0,
-              duration: 0.32,
-              ease: 'power3.in',
-              force3D: true,
-            },
-            1.85
-          );
+          const expandStart = 1.55;
+          const expandDuration = 1.15;
+          const expandEnd = expandStart + expandDuration; // 2.70s
 
-          tl.to(
-            centerScrim,
-            {
-              opacity: 0,
-              duration: 0.25,
-              ease: 'power2.in',
-            },
-            1.85
-          );
-
-          tl.to(
-            telemetryMeta,
-            {
-              y: 12,
-              opacity: 0,
-              duration: 0.28,
-              ease: 'power2.in',
-              force3D: true,
-            },
-            1.86
-          );
-
-          tl.to(
-            skipBtn,
-            {
-              opacity: 0,
-              duration: 0.2,
-              ease: 'power2.out',
-            },
-            1.92
-          );
-
-          const peelStart = 1.88;
-          const peelDuration = 0.78;
-          const peelStagger = 0.055;
-          const lastPeelEnd = peelStart + peelDuration + Math.max(0, strips.length - 1) * peelStagger; // ~2.88s desktop
-
-          if (strips.length > 0) {
+          if (uniforms) {
             tl.to(
-              strips,
+              uniforms.uProgress,
               {
-                yPercent: -105,
-                duration: peelDuration,
-                stagger: peelStagger,
+                value: 1,
+                duration: expandDuration,
                 ease: 'power4.inOut',
-                force3D: true,
               },
-              peelStart
+              expandStart
             );
+            tl.to(
+              uniforms.uWave,
+              {
+                value: 1,
+                duration: 0.5,
+                ease: 'power2.out',
+              },
+              expandStart
+            );
+            tl.to(
+              uniforms.uWave,
+              {
+                value: 0,
+                duration: 0.65,
+                ease: 'power3.out',
+              },
+              expandStart + 0.5
+            );
+            tl.to(
+              uniforms.uScale,
+              {
+                value: 1.05,
+                duration: expandDuration,
+                ease: 'power4.inOut',
+              },
+              expandStart
+            );
+            tl.to(
+              uniforms.uVignette,
+              {
+                value: 1,
+                duration: 0.85,
+                ease: 'power2.out',
+              },
+              expandStart + 0.1
+            );
+          } else if (cssFallbackWrap) {
+            tl.to(
+              fallbackClip,
+              {
+                top: 0,
+                right: 0,
+                bottom: 0,
+                left: 0,
+                radius: 0,
+                duration: expandDuration,
+                ease: 'power4.inOut',
+                onUpdate: applyFallbackClip,
+              },
+              expandStart
+            );
+            if (cssFallbackImg) {
+              tl.to(
+                cssFallbackImg,
+                { scale: 1.05, duration: expandDuration, ease: 'power4.inOut', force3D: true },
+                expandStart
+              );
+            }
+            if (cssFallbackVignette) {
+              tl.to(cssFallbackVignette, { opacity: 1, duration: 0.85, ease: 'power2.out' }, expandStart + 0.1);
+            }
           }
 
-          // Hero photo cushions gently to Page 1's exact `scale: 1.05`
-          tl.to(
-            heroImg,
-            {
-              scale: 1.05,
-              duration: 0.88,
-              ease: 'power3.out',
-              force3D: true,
-            },
-            1.92
-          );
+          // Momentum handoff ("-=0.45") as optical wave settles -> Navbar + Discover Bangladesh arrival
+          const overlapAt = expandEnd - 0.45; // 2.25s
+          tl.call(fireReveal, null, overlapAt);
+          tl.to(backdrop, { opacity: 0, duration: 0.25, ease: 'power2.out' }, overlapAt);
 
-          // Momentum handoff ("-=0.45") as middle shutters clear -> Navbar + Discover Bangladesh arrival
-          tl.call(fireReveal, null, Math.max(2.15, lastPeelEnd - 0.48));
-
-          // Zero-blink dissolve once shutters clear over matching live Hero canvas
-          tl.to(
-            root,
-            {
-              opacity: 0,
-              duration: 0.18,
-              ease: 'power1.out',
-            },
-            Math.max(2.6, lastPeelEnd - 0.1)
-          );
+          // Zero-blink final cross-dissolve once uProgress == 1.0 & uWave == 0.0
+          tl.to(root, { opacity: 0, duration: 0.2, ease: 'power1.out' }, 2.68);
         });
       };
 
-      const fontsReady = document.fonts?.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-      const decodeAll = Promise.all([
-        fontsReady,
-        decodeImage(heroUrl, true),
-        ...stripSpots.map((item) => decodeImage(item.src, false)),
-      ]);
-      const timeoutGate = new Promise((resolve) => {
-        decodeTimerId = window.setTimeout(resolve, 900);
-      });
-
-      Promise.race([decodeAll, timeoutGate]).then(() => {
-        window.clearTimeout(decodeTimerId);
-        if (cancelledRef.current || exitedRef.current) return;
-        startRafId = window.requestAnimationFrame(startChoreography);
-      });
+      rafId = window.requestAnimationFrame(startChoreography);
     }, rootRef);
 
     return () => {
       cancelledRef.current = true;
-      window.clearTimeout(decodeTimerId);
-      window.cancelAnimationFrame(startRafId);
+      window.cancelAnimationFrame(rafId);
       tlRef.current?.kill();
       tlRef.current = null;
       clearWillChangeRef.current();
       ctx.revert();
     };
-  }, [visible, heroUrl, stripSpots, fireReveal, finishIntro]);
+  }, [visible, stageMode, layout, viewport.width, viewport.height, flankSpots, fireReveal, finishIntro]);
 
   if (!visible) return null;
 
@@ -576,95 +625,37 @@ export function SeamlessIntro() {
     <div
       ref={rootRef}
       data-seamless-intro
+      data-intro-mode={stageMode}
       data-variant={imageVariant}
       role="presentation"
       className="fixed inset-0 z-[95] overflow-hidden bg-[#07080A] select-none"
     >
-      {/* LAYER 0 — Exact Page 1 Sajek Hero Preview (`inset-0 md:-inset-4`) uncovered cleanly by Beat 3 peel */}
+      {/* Pure #07080A Obsidian Stage */}
       <div
-        data-shutter-hero-preview
+        data-intro-backdrop
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#0A0A0B]"
-      >
-        <div className="pointer-events-none absolute inset-0 md:-inset-4">
-          <img
-            data-shutter-hero-img
-            src={heroUrl}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            draggable={false}
-            className="h-full w-full object-cover object-center"
-          />
+        className="pointer-events-none fixed inset-0 z-10 bg-[#07080A]"
+      />
 
-          {/* Obsidian Vignettes matched 1:1 with Page 1 Hero */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.18) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.62) 100%)',
-            }}
-          />
-        </div>
-      </div>
-
-      {/* LAYER 1 — Beat 1 Stage (`#07080A`): Architectural Crosshairs + Real Bangladesh GeoJSON Contour */}
+      {/* Archival Constellation Flanking Frames (4 desktop / 2 mobile) */}
       <div
-        data-shutter-stage-bg
+        data-constellation-stage
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#07080A]"
+        className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
       >
-        <div data-shutter-cross-h className="absolute inset-x-0 top-1/2 h-px bg-white/10" />
-        <div data-shutter-cross-v className="absolute inset-y-0 left-1/2 w-px bg-white/10" />
-
-        <div data-shutter-map-wrap className="relative flex items-center justify-center px-6">
-          <svg
-            data-shutter-outline-svg
-            viewBox="0 0 280 360"
-            fill="none"
-            className="h-[46vh] max-h-[380px] min-h-[240px] w-auto"
-          >
-            {BANGLADESH_SVG_PATHS.map((item) => (
-              <path
-                key={item.id}
-                data-atlas-outline-path
-                d={item.d}
-                fill="none"
-                stroke="#F5F5F4"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeOpacity="0.9"
-              />
-            ))}
-          </svg>
-        </div>
-      </div>
-
-      {/* LAYER 2 — Beat 2 & 3 Opposing Vertical Cinema Shutter Grid (5 desktop / 3 mobile) */}
-      <div
-        data-shutter-grid
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 z-20 grid h-full w-full ${
-          isMobileViewport ? 'grid-cols-3' : 'grid-cols-5'
-        }`}
-      >
-        {stripSpots.map((item, idx) => (
+        {flankSpots.map((item, idx) => (
           <div
             key={item.id}
-            data-shutter-strip={idx}
-            className="relative h-full w-full overflow-hidden border-r border-black/40 bg-[#07080A] last:border-r-0"
+            data-constellation-flank={idx}
+            className="absolute top-1/2 left-1/2 overflow-hidden border border-white/15 bg-[#0B0C0E] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)]"
+            style={{
+              width: `${item.width}px`,
+              height: `${item.height}px`,
+              borderRadius: `${item.radius}px`,
+            }}
           >
             <img
-              data-shutter-strip-img={idx}
+              data-constellation-flank-img={idx}
               src={item.src}
               alt=""
               loading="eager"
@@ -676,45 +667,67 @@ export function SeamlessIntro() {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(to bottom, rgba(7, 8, 10, 0.34) 0%, rgba(7, 8, 10, 0.14) 50%, rgba(7, 8, 10, 0.45) 100%)',
+                  'linear-gradient(to bottom, rgba(7, 8, 10, 0.16) 0%, rgba(7, 8, 10, 0.34) 100%)',
               }}
             />
           </div>
         ))}
       </div>
 
-      {/* LAYER 3 — Centered Tracked BANGLADESH Over the 5 Cinema Strips */}
-      <div
-        data-shutter-title-layer
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
-      >
-        <div
-          data-shutter-center-scrim
-          className="pointer-events-none absolute inset-x-0 top-1/2 h-44 -translate-y-1/2 bg-gradient-to-b from-transparent via-[#07080A]/65 to-transparent sm:h-56"
+      {/* Center Hero Stage: Three.js GLSL River-Silk Optical Expansion OR clean CSS clip-path fallback */}
+      {stageMode === 'webgl' && heroTextureImage && (
+        <IntroWebGLStage
+          heroImage={heroTextureImage}
+          cardSize={layout.center}
+          uniformsRef={webglUniformsRef}
+          onFallback={() => setStageMode('fallback')}
         />
+      )}
 
-        <div className="relative overflow-hidden px-4 pt-[0.06em] pb-[0.16em] -mb-[0.16em]">
-          <span
-            data-shutter-wordmark
-            className="inline-block font-display leading-[1.12] font-bold text-white uppercase"
-            style={{ fontSize: 'clamp(1.75rem, 6.4vw, 6.8rem)', letterSpacing: '0.18em' }}
-          >
-            BANGLADESH
-          </span>
-        </div>
-      </div>
-
-      {/* LAYER 4 — Bottom Editorial Telemetry + Quiet Skip Trigger */}
-      <div
-        data-shutter-telemetry
-        className="pointer-events-none fixed inset-x-5 bottom-5 z-40 flex items-center justify-between gap-4 border-t border-white/10 pt-3.5 sm:inset-x-10 sm:bottom-7"
-      >
+      {stageMode === 'fallback' && (
         <div
-          data-shutter-telemetry-meta
+          data-intro-css-fallback
           aria-hidden="true"
-          className="flex items-center gap-2.5 text-stone-300"
+          className="pointer-events-none fixed inset-0 z-[25] overflow-hidden bg-[#0A0A0B]"
         >
+          <div className="pointer-events-none absolute inset-0 md:-inset-4">
+            <img
+              data-intro-css-fallback-img
+              src={heroUrl}
+              alt=""
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              draggable={false}
+              className="h-full w-full object-cover object-center"
+            />
+            <div data-intro-css-fallback-vignette className="pointer-events-none absolute inset-0">
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.18) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
+                }}
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.62) 100%)',
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quiet Editorial Footer Bar */}
+      <div
+        data-constellation-footer
+        aria-hidden="true"
+        className="pointer-events-none fixed right-20 bottom-5 left-5 z-40 flex items-center gap-4 border-t border-white/[0.08] pt-3.5 sm:right-28 sm:bottom-7 sm:left-10 sm:gap-7 sm:pt-4"
+      >
+        <div className="flex shrink-0 items-center gap-2.5 text-stone-300">
           <span
             className="pb-0.5 text-xs leading-[1.3] font-medium text-white/90 sm:text-sm"
             style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
@@ -725,30 +738,32 @@ export function SeamlessIntro() {
             ·
           </span>
           <span className="font-mono text-[10px] font-medium tracking-[0.22em] text-stone-300 uppercase sm:text-[11px]">
-            VISUAL ATLAS
+            VISUAL ARCHIVE
           </span>
         </div>
 
-        <div className="flex items-center gap-3 sm:gap-4">
-          <span
-            ref={countRef}
-            data-shutter-counter
-            aria-hidden="true"
-            className="min-w-[2.4ch] text-right font-mono text-[11px] font-medium tracking-[0.18em] text-stone-200 tabular-nums sm:text-xs"
-          >
-            00
-          </span>
-          <span aria-hidden="true" className="h-3 w-px bg-white/20" />
-          <button
-            type="button"
-            data-intro-skip
-            onClick={handleSkip}
-            className="pointer-events-auto rounded-md px-2 py-1 font-mono text-[10px] font-medium tracking-[0.18em] text-white uppercase opacity-45 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:text-[11px]"
-          >
-            Skip
-          </button>
+        <div className="relative h-px flex-1 overflow-hidden bg-white/15">
+          <div data-constellation-progress className="h-full w-full origin-left bg-white/90" />
         </div>
+
+        <span
+          ref={countRef}
+          data-constellation-counter
+          className="min-w-[2.4ch] shrink-0 text-right font-mono text-[11px] font-medium tracking-[0.18em] text-stone-200 tabular-nums sm:text-xs"
+        >
+          00
+        </span>
       </div>
+
+      {/* Quiet Bottom-Right Skip Action */}
+      <button
+        type="button"
+        data-intro-skip
+        onClick={handleSkip}
+        className="fixed right-5 bottom-5 z-50 rounded-md px-2.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-white uppercase opacity-45 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:right-10 sm:bottom-7 sm:text-[11px]"
+      >
+        Skip
+      </button>
     </div>
   );
 }
