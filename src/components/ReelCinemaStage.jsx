@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { SECTION_IDS } from '@data';
 import { useBangladeshTime, useLiveWeather, useMagnetic, useShowcase } from '@hooks';
@@ -6,65 +6,62 @@ import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
 import { formatCoordinates, getImageSrc, getSolarTimes } from '@utils';
 import { WeatherConditionIcon } from './ui/WeatherBadge.jsx';
 
-const HERO_SPOT_ID = 'sajek-valley';
-const SECONDARY_SPOT_ID = 'coxs-bazar';
-
-const SATELLITE_SPECS = [
+const HERO_SCENE_SPECS = [
   {
-    spotId: 'nafakhum-waterfall',
-    label: '01 · Hills',
-    posClass: 'left-[4%] top-[52%] w-[clamp(180px,20vw,285px)]',
-    aspectClass: 'aspect-[4/5]',
-    yStart: 92,
-    yEnd: -175,
-    scaleStart: 1.06,
-    scaleEnd: 1.12,
-    enterAt: 0.34,
-    exitAt: 0.76,
-    zClass: 'z-[24]',
+    spotId: 'sajek-valley',
+    indexLabel: '01',
+    realmLabel: 'Hills',
+    locationCaption: 'Sajek Valley · Rangamati · 23.38° N',
+    useSunriseGallery: true,
   },
   {
-    spotId: 'saint-martins-island',
-    label: '02 · Sea',
-    posClass: 'right-[5%] top-[44%] w-[clamp(165px,17.5vw,245px)]',
-    aspectClass: 'aspect-[4/5]',
-    yStart: 86,
-    yEnd: -124,
-    scaleStart: 0.94,
-    scaleEnd: 1.0,
-    enterAt: 0.37,
-    exitAt: 0.77,
-    zClass: 'z-[22]',
+    spotId: 'coxs-bazar',
+    indexLabel: '02',
+    realmLabel: 'Sea',
+    locationCaption: "Cox's Bazar · Chattogram · 21.43° N",
+    useSunriseGallery: false,
   },
   {
-    spotId: 'ratargul-swamp-forest',
-    label: '03 · Forest',
-    posClass: 'left-[13%] top-[60%] w-[clamp(145px,14.5vw,200px)]',
-    aspectClass: 'aspect-[16/11]',
-    yStart: 62,
-    yEnd: -74,
-    scaleStart: 0.88,
-    scaleEnd: 0.93,
-    enterAt: 0.39,
-    exitAt: 0.79,
-    zClass: 'z-[18]',
+    spotId: 'sundarbans',
+    indexLabel: '03',
+    realmLabel: 'Forest',
+    locationCaption: 'Sundarbans · Bagerhat · 21.95° N',
+    useSunriseGallery: false,
   },
   {
     spotId: 'paharpur-buddhist-vihara',
-    label: '04 · Heritage',
-    posClass: 'right-[9%] top-[58%] w-[clamp(175px,19vw,270px)]',
-    aspectClass: 'aspect-[16/11]',
-    yStart: 110,
-    yEnd: -185,
-    scaleStart: 1.04,
-    scaleEnd: 1.1,
-    enterAt: 0.41,
-    exitAt: 0.78,
-    zClass: 'z-[25]',
+    indexLabel: '04',
+    realmLabel: 'Heritage',
+    locationCaption: 'Paharpur Buddhist Vihara · Naogaon · 25.03° N',
+    useSunriseGallery: false,
   },
 ];
 
-const STATEMENT_WORDS = ['Eight', 'divisions.', 'Forty-eight', 'living', 'worlds.'];
+const TRIPTYCH_PANEL_SPECS = [
+  {
+    spotId: 'nafakhum-waterfall',
+    indexLabel: '01 · Hills',
+    heightClass: 'h-[48vh]',
+    yStart: 108,
+    yEnd: -8,
+  },
+  {
+    spotId: 'saint-martins-island',
+    indexLabel: '02 · Sea',
+    heightClass: 'h-[58vh]',
+    yStart: 120,
+    yEnd: -12,
+  },
+  {
+    spotId: 'ratargul-swamp-forest',
+    indexLabel: '03 · Forest',
+    heightClass: 'h-[50vh]',
+    yStart: 112,
+    yEnd: -6,
+  },
+];
+
+const STATEMENT_WORDS = ['Eight', 'divisions.', 'Six', 'seasons.', 'Forty-eight', 'living', 'worlds.'];
 
 function splitChars(text, keyPrefix) {
   return [...text].map((ch, idx) => (
@@ -79,20 +76,22 @@ function splitChars(text, keyPrefix) {
 }
 
 function getActMeta(progress) {
-  if (progress < 0.42) return '01 ARRIVAL';
-  if (progress < 0.8) return '02 DEPTH';
+  if (progress < 0.36) return '01 ARRIVAL';
+  if (progress < 0.78) return '02 TRIPTYCH';
   return '03 RELEASE';
 }
 
 /**
- * Heavy Multi-Stage Pinned Hero Runway (`~380vh` desktop pin, streamlined vertical on `< 768px`):
- * - Shared full-bleed geometry (`#0A0A0B`, sajeks sunrise at `scale: 1.05`, matching vignettes)
- *   for zero-jump handoff from `SeamlessIntro`.
- * - Arrival: Split-character 3D baseline rise + 3-plane damped mouse parallax.
- * - Act A (`0% -> 45%`): Headline horizontal split (`Discover ←` / `→ Bangladesh`) & zoom push.
- * - Act B (`35% -> 80%`): Multi-depth parallax photo satellites + vertical `clip-path` wipe into
- *   Cox's Bazar twilight + staggered editorial statement.
- * - Act C (`80% -> 100%`): Curved cinema aperture release (`scale: 1 -> 0.94`, `borderRadius: 28px`).
+ * Interactive Live-Switcher Hero + 3-Act Panoramic Triptych Scroll (`~340vh` desktop pin,
+ * non-trapping vertical stage on `< 768px` mobile):
+ * - Seamless handoff from `SeamlessIntro` via `db:intro-part` (`scale: 1.14 -> 1.04`) & `db:intro-reveal`.
+ * - Resting Stage: Asymmetric oversized `Discover` (upper-left) & `Bangladesh` (lower-right),
+ *   damped 3-plane mouse parallax, Live Weather + Solar telemetry, and interactive 4-Scene
+ *   Filmstrip Dock switching the full-bleed Hero via a numeric-proxy horizontal `clip-path` wipe.
+ * - Act A (`0% -> 38%`): Opposing typography split, backdrop push (`1.04 -> 1.20`), Filmstrip recede.
+ * - Act B (`30% -> 78%`): 3 architectural vertical photo panels with multi-velocity parallax +
+ *   opposite inner counter-parallax framing "Eight divisions. Six seasons. Forty-eight living worlds."
+ * - Act C (`78% -> 100%`): Curved cinema frame release (`scale: 0.94`, `borderRadius: 26px`).
  */
 export function ReelCinemaStage() {
   const { spots, openSpot, openTripFinder, journeySpots } = useShowcase();
@@ -109,88 +108,210 @@ export function ReelCinemaStage() {
   const pctRef = useRef(null);
   const mobileWrapRef = useRef(null);
 
+  const wipeLayerRef = useRef(null);
+  const wipeImgRef = useRef(null);
+  const mobileWipeLayerRef = useRef(null);
+  const mobileWipeImgRef = useRef(null);
+  const wipeTweenRef = useRef(null);
+  const wipeImgTweenRef = useRef(null);
+  const pendingWipeTargetRef = useRef(null);
+
   const enterAtlasBtnRef = useMagnetic({ strengthX: 12, strengthY: 8 });
   const tripFinderBtnRef = useMagnetic({ strengthX: 10, strengthY: 7 });
-  const [liveBadgeState] = useState(0);
 
-  const { heroSpot, heroDesktopUrl, heroMobileUrl, secondarySpot, secondaryUrl, satellites } = useMemo(() => {
+  const [activeSceneIdx, setActiveSceneIdx] = useState(0);
+  const [baseSceneIdx, setBaseSceneIdx] = useState(0);
+  const [wipeSceneIdx, setWipeSceneIdx] = useState(null);
+  const [wipeNonce, setWipeNonce] = useState(0);
+
+  const { scenes, triptychPanels } = useMemo(() => {
     const byId = Object.fromEntries(spots.map((s) => [s.id, s]));
-    const primary = byId[HERO_SPOT_ID] ?? spots[0];
-    const secondary = byId[SECONDARY_SPOT_ID] ?? spots[1] ?? primary;
-    const rawPrimaryUrl = primary?.images?.gallery?.[1] ?? primary?.images?.cover ?? '';
-    const rawSecondaryUrl = secondary?.images?.cover ?? '';
 
-    const satItems = SATELLITE_SPECS.map((spec) => {
-      const sp = byId[spec.spotId];
-      if (!sp) return null;
+    const builtScenes = HERO_SCENE_SPECS.map((spec) => {
+      const sp = byId[spec.spotId] ?? spots[0];
+      const rawUrl = spec.useSunriseGallery
+        ? (sp?.images?.gallery?.[1] ?? sp?.images?.cover ?? '')
+        : (sp?.images?.cover ?? '');
       return {
         ...spec,
         spot: sp,
-        cardUrl: getImageSrc(sp.images?.cover ?? '', 'card'),
+        desktopUrl: getImageSrc(rawUrl, 'full'),
+        mobileUrl: getImageSrc(rawUrl, 'card'),
+        thumbUrl: getImageSrc(rawUrl, 'thumb'),
       };
-    }).filter(Boolean);
+    }).filter((item) => item.spot);
 
-    return {
-      heroSpot: primary,
-      heroDesktopUrl: getImageSrc(rawPrimaryUrl, 'full'),
-      heroMobileUrl: getImageSrc(rawPrimaryUrl, 'card'),
-      secondarySpot: secondary,
-      secondaryUrl: getImageSrc(rawSecondaryUrl, 'full'),
-      satellites: satItems,
-    };
+    const builtPanels = TRIPTYCH_PANEL_SPECS.map((spec) => {
+      const sp = byId[spec.spotId] ?? spots[0];
+      return {
+        ...spec,
+        spot: sp,
+        cardUrl: getImageSrc(sp?.images?.cover ?? '', 'card'),
+        desktopUrl: getImageSrc(sp?.images?.cover ?? '', 'full'),
+      };
+    }).filter((item) => item.spot);
+
+    return { scenes: builtScenes, triptychPanels: builtPanels };
   }, [spots]);
 
-  const { weather, loading: weatherLoading } = useLiveWeather(heroSpot);
+  const safeActiveIdx = activeSceneIdx < scenes.length ? activeSceneIdx : 0;
+  const safeBaseIdx = baseSceneIdx < scenes.length ? baseSceneIdx : 0;
+  const activeScene = scenes[safeActiveIdx] ?? null;
+  const baseScene = scenes[safeBaseIdx] ?? activeScene;
+  const wipeScene = wipeSceneIdx !== null ? (scenes[wipeSceneIdx] ?? null) : null;
+
+  const { weather, loading: weatherLoading } = useLiveWeather(activeScene?.spot ?? null);
   const solar = useMemo(() => {
     void bstTime;
-    void liveBadgeState;
-    const coords = heroSpot?.coordinates;
+    const coords = activeScene?.spot?.coordinates;
     if (!coords) return null;
     return getSolarTimes(coords.lat, coords.lng, new Date());
-  }, [heroSpot, bstTime, liveBadgeState]);
+  }, [activeScene, bstTime]);
 
   const hasJourneyDock = journeySpots.length > 0;
 
-  // Preload all Act A + Act B imagery immediately
+  // Preload desktop, mobile & thumbnail imagery for all 4 scenes + 3 triptych panels
   useEffect(() => {
-    const urls = [heroDesktopUrl, secondaryUrl, ...satellites.map((s) => s.cardUrl)];
+    const urls = [
+      ...scenes.flatMap((s) => [s.desktopUrl, s.mobileUrl, s.thumbUrl]),
+      ...triptychPanels.flatMap((p) => [p.desktopUrl, p.cardUrl]),
+    ];
     urls.forEach((src) => {
       if (!src) return;
       const img = new Image();
       img.decoding = 'async';
       img.src = src;
     });
-  }, [heroDesktopUrl, secondaryUrl, satellites]);
+  }, [scenes, triptychPanels]);
 
-  // Split-character intro arrival + Desktop Pinned 3-Act Runway + 3-plane Mouse Parallax + Mobile
+  // Interactive 4-Scene Filmstrip switcher triggering numeric-proxy horizontal clip-path wipe
+  const selectScene = useCallback(
+    (nextIdx) => {
+      if (nextIdx < 0 || nextIdx >= scenes.length) return;
+      if (nextIdx === safeActiveIdx && pendingWipeTargetRef.current === null) return;
+
+      if (pendingWipeTargetRef.current !== null) {
+        wipeTweenRef.current?.kill();
+        wipeImgTweenRef.current?.kill();
+        setBaseSceneIdx(pendingWipeTargetRef.current);
+      }
+
+      pendingWipeTargetRef.current = nextIdx;
+      setActiveSceneIdx(nextIdx);
+      setWipeSceneIdx(nextIdx);
+      setWipeNonce((n) => n + 1);
+    },
+    [scenes.length, safeActiveIdx]
+  );
+
+  // Numeric-proxy horizontal clip-path wipe: inset(0% 0% 0% 100%) -> none (avoids Chromium shorthand collapse)
+  useLayoutEffect(() => {
+    if (wipeNonce === 0 || wipeSceneIdx === null) return undefined;
+
+    const targetIdx = wipeSceneIdx;
+    const layers = [wipeLayerRef.current, mobileWipeLayerRef.current].filter(Boolean);
+    const imgs = [wipeImgRef.current, mobileWipeImgRef.current].filter(Boolean);
+
+    if (layers.length === 0 || window.matchMedia(MEDIA.reduceMotion).matches) {
+      pendingWipeTargetRef.current = null;
+      setBaseSceneIdx(targetIdx);
+      setWipeSceneIdx(null);
+      return undefined;
+    }
+
+    const proxy = { left: 100 };
+    const applyClip = () => {
+      const clipVal = proxy.left <= 0.05 ? 'none' : `inset(0% 0% 0% ${proxy.left.toFixed(2)}%)`;
+      layers.forEach((el) => {
+        el.style.clipPath = clipVal;
+      });
+    };
+
+    applyClip();
+    gsap.set(imgs, { scale: 1.08, force3D: true });
+
+    const wipeTween = gsap.to(proxy, {
+      left: 0,
+      duration: 0.75,
+      ease: 'power3.inOut',
+      onUpdate: applyClip,
+      onComplete: () => {
+        layers.forEach((el) => {
+          el.style.clipPath = 'none';
+        });
+        pendingWipeTargetRef.current = null;
+        setBaseSceneIdx(targetIdx);
+        setWipeSceneIdx(null);
+      },
+    });
+
+    const imgTween = gsap.to(imgs, {
+      scale: 1,
+      duration: 0.85,
+      ease: 'power3.out',
+      force3D: true,
+      clearProps: 'transform',
+    });
+
+    wipeTweenRef.current = wipeTween;
+    wipeImgTweenRef.current = imgTween;
+
+    return () => {
+      wipeTween.kill();
+      imgTween.kill();
+    };
+  }, [wipeNonce, wipeSceneIdx]);
+
+  // Intro Parting Settle (`1.14 -> 1.04`) + Split-Char Arrival + Desktop Pinned 3-Act Triptych + Mouse Parallax
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root || !heroSpot) return undefined;
+    if (!root || !activeScene) return undefined;
 
     const onIntroDone = () => ScrollTrigger.refresh();
     window.addEventListener('db:intro-done', onIntroDone, { once: true });
 
-    // 1. Coordinated split-character + UI arrival overlapped with SeamlessIntro morph
+    // 1. Synchronized Intro Parting Scale + Split-Character Reveal
     let introCleanup = null;
     const arrivalCtx = gsap.context(() => {
       if (window.matchMedia(MEDIA.reduceMotion).matches) return;
-      const shouldWaitIntro = window.__dbIntroState === 'playing' && !window.__dbIntroRevealed;
-      if (!shouldWaitIntro) return;
 
+      const introScaleEls = root.querySelectorAll('[data-hero-intro-scale]');
       const chars = root.querySelectorAll('[data-hero-char]');
       const fades = root.querySelectorAll('[data-hero-arrival-fade]');
-      if (chars.length === 0 && fades.length === 0) return;
 
-      gsap.set(chars, {
-        yPercent: 115,
-        rotateX: -35,
-        opacity: 0,
-        transformOrigin: '50% 100%',
-      });
-      gsap.set(fades, { y: 16, opacity: 0 });
+      const shouldWaitPart = window.__dbIntroState === 'playing' && !window.__dbIntroParting;
+      const shouldWaitReveal = window.__dbIntroState === 'playing' && !window.__dbIntroRevealed;
+
+      if (shouldWaitPart && introScaleEls.length > 0) {
+        // Inner zoom starts at 1.04; 1.04 * 1.0962 = 1.14 visual scale before shutters part
+        gsap.set(introScaleEls, { scale: 1.0962, force3D: true });
+      }
+      if (shouldWaitReveal && (chars.length > 0 || fades.length > 0)) {
+        gsap.set(chars, {
+          yPercent: 112,
+          rotateX: -28,
+          opacity: 0,
+          transformOrigin: '50% 100%',
+        });
+        gsap.set(fades, { y: 16, opacity: 0 });
+      }
+
+      let didPart = false;
+      const runPartScale = () => {
+        if (didPart || introScaleEls.length === 0) return;
+        didPart = true;
+        gsap.to(introScaleEls, {
+          scale: 1,
+          duration: 1.15,
+          ease: 'power4.inOut',
+          force3D: true,
+          clearProps: 'transform',
+        });
+      };
 
       let didReveal = false;
       const runArrival = () => {
+        runPartScale();
         if (didReveal) return;
         didReveal = true;
 
@@ -200,7 +321,7 @@ export function ReelCinemaStage() {
             rotateX: 0,
             opacity: 1,
             duration: 0.78,
-            stagger: 0.028,
+            stagger: 0.025,
             ease: 'expo.out',
             force3D: true,
             clearProps: 'transform,opacity',
@@ -211,8 +332,8 @@ export function ReelCinemaStage() {
             y: 0,
             opacity: 1,
             duration: 0.56,
-            stagger: 0.06,
-            delay: 0.16,
+            stagger: 0.05,
+            delay: 0.14,
             ease: 'power3.out',
             force3D: true,
             clearProps: 'transform,opacity',
@@ -220,18 +341,22 @@ export function ReelCinemaStage() {
         }
       };
 
-      const failsafeId = window.setTimeout(runArrival, 4200);
-      window.addEventListener('db:intro-reveal', runArrival, { once: true });
-      window.addEventListener('db:intro-done', runArrival, { once: true });
+      if (shouldWaitPart || shouldWaitReveal) {
+        const failsafeId = window.setTimeout(runArrival, 4200);
+        window.addEventListener('db:intro-part', runPartScale, { once: true });
+        window.addEventListener('db:intro-reveal', runArrival, { once: true });
+        window.addEventListener('db:intro-done', runArrival, { once: true });
 
-      introCleanup = () => {
-        window.clearTimeout(failsafeId);
-        window.removeEventListener('db:intro-reveal', runArrival);
-        window.removeEventListener('db:intro-done', runArrival);
-      };
+        introCleanup = () => {
+          window.clearTimeout(failsafeId);
+          window.removeEventListener('db:intro-part', runPartScale);
+          window.removeEventListener('db:intro-reveal', runArrival);
+          window.removeEventListener('db:intro-done', runArrival);
+        };
+      }
     }, rootRef);
 
-    // 2. Desktop 3-Act Pinned ScrollTrigger Scrub + Mobile Vertical Reveal
+    // 2. Desktop Pinned 3-Act Panoramic Triptych Scroll + Mobile Vertical Cards
     const mm = gsap.matchMedia(rootRef);
 
     mm.add(
@@ -249,14 +374,16 @@ export function ReelCinemaStage() {
           const aperture = apertureRef.current;
           if (!stage || !aperture) return undefined;
 
-          const bgImg = stage.querySelector('[data-hero-bg-img]');
+          const bgZoom = stage.querySelector('[data-hero-bg-zoom]');
           const vignetteShift = stage.querySelector('[data-hero-vignette-shift]');
           const lineTop = stage.querySelector('[data-hero-line-top]');
           const lineBottom = stage.querySelector('[data-hero-line-bottom]');
-          const subGroup = stage.querySelector('[data-hero-sub-group]');
-          const secondaryWrap = stage.querySelector('[data-hero-bg-secondary]');
-          const secondaryImg = stage.querySelector('[data-hero-bg-secondary-img]');
-          const satNodes = satellites.map((_, i) => stage.querySelector(`[data-hero-satellite="${i}"]`));
+          const editorialMeta = stage.querySelector('[data-hero-editorial-meta]');
+          const filmstripDock = stage.querySelector('[data-hero-filmstrip-dock]');
+          const triptychWrap = stage.querySelector('[data-hero-triptych-wrap]');
+          const triptychScrim = stage.querySelector('[data-hero-triptych-scrim]');
+          const panelNodes = triptychPanels.map((_, i) => stage.querySelector(`[data-triptych-panel="${i}"]`));
+          const panelImgs = triptychPanels.map((_, i) => stage.querySelector(`[data-triptych-img="${i}"]`));
           const statementWrap = stage.querySelector('[data-hero-statement-wrap]');
           const statementWords = stage.querySelectorAll('[data-hero-statement-word]');
           const statementSub = stage.querySelector('[data-hero-statement-sub]');
@@ -266,7 +393,7 @@ export function ReelCinemaStage() {
             scrollTrigger: {
               trigger: stage,
               start: 'top top',
-              end: '+=280%',
+              end: '+=240%',
               pin: true,
               scrub: 1,
               anticipatePin: 1,
@@ -285,100 +412,110 @@ export function ReelCinemaStage() {
             },
           });
 
-          /* --- ACT A (0.00 -> 0.45): Typography Split & Fly-Through Zoom --- */
-          if (bgImg) {
-            tl.fromTo(bgImg, { scale: 1.05 }, { scale: 1.22, duration: 0.48, ease: 'none' }, 0);
+          /* --- ACT A (0.00 -> 0.38): Opposing Split Typography, Backdrop Push & Dock Recede --- */
+          if (bgZoom) {
+            tl.fromTo(bgZoom, { scale: 1.04 }, { scale: 1.2, duration: 0.42, ease: 'none' }, 0);
           }
           if (vignetteShift) {
-            tl.fromTo(vignetteShift, { opacity: 0 }, { opacity: 0.55, duration: 0.4, ease: 'none' }, 0.05);
+            tl.fromTo(vignetteShift, { opacity: 0 }, { opacity: 0.62, duration: 0.34, ease: 'none' }, 0.1);
           }
           if (lineTop) {
             tl.fromTo(
               lineTop,
               { xPercent: 0, scale: 1, opacity: 1 },
-              { xPercent: -30, scale: 1.35, opacity: 0, duration: 0.38, ease: 'power2.in' },
-              0.04
+              { xPercent: -28, scale: 1.24, opacity: 0, duration: 0.34, ease: 'power2.in' },
+              0.02
             );
           }
           if (lineBottom) {
             tl.fromTo(
               lineBottom,
               { xPercent: 0, scale: 1, opacity: 1 },
-              { xPercent: 30, scale: 1.35, opacity: 0, duration: 0.38, ease: 'power2.in' },
-              0.04
-            );
-          }
-          if (subGroup) {
-            tl.fromTo(
-              subGroup,
-              { y: 0, opacity: 1 },
-              { y: -28, opacity: 0, duration: 0.24, ease: 'power2.in' },
+              { xPercent: 28, scale: 1.24, opacity: 0, duration: 0.34, ease: 'power2.in' },
               0.02
             );
-            tl.fromTo(subGroup, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01 }, 0.25);
           }
-
-          /* --- ACT B (0.35 -> 0.80): Parallax Photo Satellites & Clip-Path Curtain Wipe --- */
-          if (secondaryWrap) {
+          if (editorialMeta) {
             tl.fromTo(
-              secondaryWrap,
-              { clipPath: 'inset(100% 0% 0% 0%)' },
-              { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.26, ease: 'power2.inOut' },
-              0.36
+              editorialMeta,
+              { y: 0, opacity: 1 },
+              { y: -22, opacity: 0, duration: 0.22, ease: 'power2.in' },
+              0.02
             );
+            tl.fromTo(editorialMeta, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01 }, 0.24);
           }
-          if (secondaryImg) {
-            tl.fromTo(secondaryImg, { scale: 1.18 }, { scale: 1.04, duration: 0.48, ease: 'none' }, 0.36);
+          if (filmstripDock) {
+            tl.fromTo(
+              filmstripDock,
+              { y: 0, opacity: 1 },
+              { y: 24, opacity: 0, duration: 0.2, ease: 'power2.in' },
+              0.02
+            );
+            tl.fromTo(filmstripDock, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01 }, 0.22);
           }
 
-          satNodes.forEach((node, idx) => {
-            const spec = satellites[idx];
+          /* --- ACT B (0.30 -> 0.78): Panoramic 3-Panel Vertical Triptych + Floating Statement --- */
+          if (triptychWrap) {
+            tl.fromTo(triptychWrap, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: 'power2.out' }, 0.3);
+          }
+
+          panelNodes.forEach((node, idx) => {
+            const spec = triptychPanels[idx];
             if (!node || !spec) return;
-            const travelDur = Math.max(0.28, spec.exitAt - spec.enterAt + 0.08);
             tl.fromTo(
               node,
-              { yPercent: spec.yStart, scale: spec.scaleStart },
-              { yPercent: spec.yEnd, scale: spec.scaleEnd, duration: travelDur, ease: 'none' },
-              spec.enterAt
+              { yPercent: spec.yStart, opacity: 0 },
+              { yPercent: spec.yEnd, opacity: 1, duration: 0.48, ease: 'none' },
+              0.3
             );
-            tl.fromTo(node, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: 'power2.out' }, spec.enterAt);
-            tl.to(node, { opacity: 0, duration: 0.08, ease: 'power2.in' }, spec.exitAt);
+            const innerImg = panelImgs[idx];
+            if (innerImg) {
+              tl.fromTo(
+                innerImg,
+                { scale: 1.16, yPercent: -12 },
+                { scale: 1.16, yPercent: 12, duration: 0.48, ease: 'none' },
+                0.3
+              );
+            }
           });
 
+          if (triptychScrim) {
+            tl.fromTo(triptychScrim, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: 'power2.out' }, 0.42);
+          }
           if (statementWrap) {
             tl.fromTo(
               statementWrap,
               { pointerEvents: 'none' },
               { pointerEvents: 'auto', duration: 0.01 },
-              0.5
-            );
-          }
-          if (statementWords.length > 0) {
-            tl.fromTo(
-              statementWords,
-              { yPercent: 110, opacity: 0 },
-              { yPercent: 0, opacity: 1, duration: 0.16, stagger: 0.022, ease: 'power3.out' },
-              0.48
+              0.46
             );
           }
           if (statementSub) {
             tl.fromTo(
               statementSub,
               { y: 12, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.14, ease: 'power3.out' },
-              0.58
+              { y: 0, opacity: 1, duration: 0.12, ease: 'power3.out' },
+              0.44
+            );
+          }
+          if (statementWords.length > 0) {
+            tl.fromTo(
+              statementWords,
+              { yPercent: 110, opacity: 0 },
+              { yPercent: 0, opacity: 1, duration: 0.14, stagger: 0.022, ease: 'power3.out' },
+              0.46
             );
           }
 
-          /* --- ACT C (0.80 -> 1.00): Curved Aperture Frame Release --- */
+          /* --- ACT C (0.78 -> 1.00): Curved Cinema Release into Four Realms --- */
           tl.fromTo(
             aperture,
             { scale: 1, y: 0, borderRadius: '0px' },
-            { scale: 0.94, y: -16, borderRadius: '28px', duration: 0.2, ease: 'power2.inOut' },
-            0.8
+            { scale: 0.94, y: -14, borderRadius: '26px', duration: 0.22, ease: 'power2.inOut' },
+            0.78
           );
 
-          // 3-plane damped mouse parallax on independent outer wrappers
+          // Damped mouse parallax shifting backdrop & display typography in opposite directions
           let cleanupParallax = null;
           if (finePointer) {
             const bgEl = bgParallaxRef.current;
@@ -399,10 +536,10 @@ export function ReelCinemaStage() {
               const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
               bgX?.(-nx * 14);
               bgY?.(-ny * 10);
-              metaX?.(nx * 8);
-              metaY?.(ny * 6);
-              typeX?.(-nx * 6);
-              typeY?.(-ny * 4);
+              metaX?.(nx * 7);
+              metaY?.(ny * 5);
+              typeX?.(nx * 9);
+              typeY?.(ny * 6);
             };
 
             const onLeave = () => {
@@ -427,7 +564,7 @@ export function ReelCinemaStage() {
           };
         }
 
-        // Streamlined non-pinned vertical reveal on mobile (< 768px)
+        // Mobile vertical scroll reveal
         const mobileWrap = mobileWrapRef.current;
         if (!mobileWrap) return undefined;
         const cards = mobileWrap.querySelectorAll('[data-hero-mobile-card]');
@@ -461,9 +598,11 @@ export function ReelCinemaStage() {
       arrivalCtx.revert();
       mm.revert();
     };
-  }, [heroSpot, satellites]);
+    // Intentionally omit `activeScene` object identity changes; spot/triptych lengths remain stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [triptychPanels]);
 
-  if (!heroSpot) return null;
+  if (!activeScene || !baseScene) return null;
 
   return (
     <section
@@ -476,7 +615,7 @@ export function ReelCinemaStage() {
       <h1 className="sr-only">Discover Bangladesh — Explore the Beauty of Bengal</h1>
 
       {/* =====================================================================
-          DESKTOP PINNED 3-ACT RUNWAY (~380vh total, motion enabled)
+          DESKTOP PINNED 3-ACT PANORAMIC TRIPTYCH RUNWAY (~340vh total)
           ===================================================================== */}
       <div
         ref={pinStageRef}
@@ -488,100 +627,164 @@ export function ReelCinemaStage() {
           data-hero-aperture-frame
           className="relative h-full w-full overflow-hidden bg-[#0A0A0B] will-change-transform"
         >
-          {/* PRIMARY HERO CANVAS (Matches SeamlessIntro Card 5 pixel-for-pixel at 0%) */}
-          <div ref={bgParallaxRef} aria-hidden="true" className="pointer-events-none absolute -inset-4 z-0 will-change-transform">
-            <img
-              data-hero-bg-img
-              src={heroDesktopUrl}
-              alt=""
-              loading="eager"
-              fetchPriority="high"
-              decoding="sync"
-              draggable={false}
-              className="h-full w-full scale-105 object-cover object-center will-change-transform"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.18) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
-              }}
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.62) 100%)',
-              }}
-            />
-            <div data-hero-vignette-shift className="absolute inset-0 bg-[#0A0A0B] opacity-0" />
-          </div>
-
-          {/* ACT B SECONDARY LANDSCAPE: Clip-Path Curtain Wipe into Cox's Bazar */}
+          {/* 3-LAYER ZERO-CONFLICT BACKDROP STACK: Parallax -> Intro Scale (1.14->1.04) -> Scroll Zoom (1.04->1.20) */}
           <div
-            data-hero-bg-secondary
+            ref={bgParallaxRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[10] overflow-hidden will-change-[clip-path]"
-            style={{ clipPath: 'inset(100% 0% 0% 0%)' }}
+            className="pointer-events-none absolute -inset-4 z-0 will-change-transform"
           >
-            <img
-              data-hero-bg-secondary-img
-              src={secondaryUrl}
-              alt=""
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              className="h-full w-full object-cover object-center will-change-transform"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.62) 0%, rgba(10, 10, 11, 0.38) 50%, rgba(10, 10, 11, 0.88) 100%)',
-              }}
-            />
-          </div>
-
-          {/* ACT B MULTI-DEPTH PARALLAX PHOTO SATELLITES */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            {satellites.map((sat, idx) => (
+            <div data-hero-intro-scale className="h-full w-full will-change-transform">
               <div
-                key={sat.spot.id}
-                data-hero-satellite={idx}
-                className={`absolute ${sat.posClass} ${sat.zClass} opacity-0 will-change-transform`}
+                data-hero-bg-zoom
+                className="relative h-full w-full scale-[1.04] will-change-transform"
               >
-                <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#111113] p-1.5 shadow-[0_28px_64px_-20px_rgba(0,0,0,0.88)]">
-                  <div className={`${sat.aspectClass} w-full overflow-hidden rounded-xl`}>
+                <img
+                  key={baseScene.spot.id}
+                  data-hero-bg-img
+                  src={baseScene.desktopUrl}
+                  alt=""
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="sync"
+                  draggable={false}
+                  className="h-full w-full object-cover object-center"
+                />
+
+                {wipeScene && (
+                  <div
+                    ref={wipeLayerRef}
+                    data-hero-wipe-layer
+                    className="pointer-events-none absolute inset-0 overflow-hidden will-change-[clip-path]"
+                    style={{ clipPath: 'inset(0% 0% 0% 100%)' }}
+                  >
                     <img
-                      src={sat.cardUrl}
+                      ref={wipeImgRef}
+                      src={wipeScene.desktopUrl}
                       alt=""
                       loading="eager"
-                      decoding="async"
+                      decoding="sync"
                       draggable={false}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-center will-change-transform"
                     />
                   </div>
-                  <div className="flex items-center justify-between gap-2 px-2 pt-2 pb-1 font-mono text-[10px] tracking-[0.14em] text-stone-300 uppercase">
-                    <span className="truncate text-white">{sat.spot.name}</span>
-                    <span className="shrink-0 text-stone-400">{sat.label}</span>
+                )}
+
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(to bottom, rgba(10, 10, 11, 0.56) 0%, rgba(10, 10, 11, 0.16) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
+                  }}
+                />
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 34%, rgba(10, 10, 11, 0.64) 100%)',
+                  }}
+                />
+                <div data-hero-vignette-shift className="pointer-events-none absolute inset-0 bg-[#07080A] opacity-0" />
+              </div>
+            </div>
+          </div>
+
+          {/* ACT B: PANORAMIC 3-PANEL VERTICAL TRIPTYCH */}
+          <div
+            data-hero-triptych-wrap
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[18] flex items-center justify-center pt-14 opacity-0"
+          >
+            <div className="mx-auto grid w-full max-w-[1320px] grid-cols-3 items-center gap-4 px-8 lg:gap-6 sm:px-14">
+              {triptychPanels.map((panel, idx) => (
+                <div
+                  key={panel.spot.id}
+                  data-triptych-panel={idx}
+                  className={`relative ${panel.heightClass} overflow-hidden rounded-xl border border-white/15 bg-[#0F1012] opacity-0 shadow-[0_30px_70px_-24px_rgba(0,0,0,0.9)] will-change-transform`}
+                >
+                  <img
+                    data-triptych-img={idx}
+                    src={panel.cardUrl}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                    draggable={false}
+                    className="h-full w-full object-cover object-center will-change-transform"
+                  />
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(to top, rgba(7, 8, 10, 0.82) 0%, rgba(7, 8, 10, 0.14) 45%, rgba(7, 8, 10, 0.25) 100%)',
+                    }}
+                  />
+                  <div className="absolute inset-x-4 bottom-3.5 flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] uppercase">
+                    <span className="truncate font-medium text-white">{panel.spot.name}</span>
+                    <span className="shrink-0 text-stone-300">{panel.indexLabel}</span>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+          </div>
+
+          {/* ACT B SUBTLE READABILITY SCRIM BEHIND STATEMENT */}
+          <div
+            data-hero-triptych-scrim
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[22] opacity-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 72% 54% at 50% 50%, rgba(7, 8, 10, 0.72) 0%, rgba(7, 8, 10, 0.36) 56%, rgba(7, 8, 10, 0.08) 100%)',
+            }}
+          />
+
+          {/* ACT B CENTRAL 7-WORD EDITORIAL STATEMENT */}
+          <div
+            data-hero-statement-wrap
+            className="pointer-events-none absolute inset-0 z-[26] flex items-center justify-center px-8 text-center sm:px-14"
+          >
+            <div className="max-w-4xl">
+              <p
+                data-hero-statement-sub
+                className="font-mono text-[10px] font-medium tracking-[0.24em] text-stone-300 uppercase opacity-0 sm:text-[11px]"
+              >
+                Hills · Sea · Forest · Heritage
+              </p>
+
+              <h2
+                className="mt-4 font-display leading-[1.14] font-bold tracking-[-0.035em] text-white"
+                style={{ fontSize: 'clamp(2.2rem, 4.9vw, 4.35rem)' }}
+              >
+                {STATEMENT_WORDS.map((word, idx) => (
+                  <span
+                    key={word}
+                    className="mr-[0.26em] inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em] last:mr-0"
+                  >
+                    <span
+                      data-hero-statement-word={idx}
+                      className={`inline-block opacity-0 will-change-transform ${
+                        idx >= 4 ? 'text-stone-300' : 'text-white'
+                      }`}
+                    >
+                      {word}
+                    </span>
+                  </span>
+                ))}
+              </h2>
+            </div>
           </div>
 
           {/* TOP TELEMETRY METADATA PLANE */}
           <div
             ref={metaParallaxRef}
             data-hero-arrival-fade
-            className="pointer-events-none absolute inset-x-8 top-[86px] z-30 flex items-center justify-between gap-4 font-mono text-[10px] font-medium tracking-[0.18em] text-white/75 uppercase tabular-nums will-change-transform sm:inset-x-14 sm:text-[11px]"
+            className="pointer-events-none absolute inset-x-8 top-[82px] z-30 flex items-center justify-between gap-4 font-mono text-[10px] font-medium tracking-[0.18em] text-white/75 uppercase tabular-nums will-change-transform sm:inset-x-14 sm:text-[11px]"
           >
-            <div className="flex items-center gap-2.5">
+            <div data-hero-top-coords className="flex items-center gap-2.5">
               <span className="text-white/95">Visual Archive · 2026</span>
               <span className="text-white/30" aria-hidden="true">
                 ·
               </span>
-              <span className="text-stone-300">{formatCoordinates(heroSpot.coordinates)}</span>
+              <span className="text-stone-300">{formatCoordinates(activeScene.spot.coordinates)}</span>
             </div>
 
             <div className="flex items-center gap-3">
@@ -606,119 +809,169 @@ export function ReelCinemaStage() {
             </div>
           </div>
 
-          {/* ACT A HERO TYPOGRAPHY & SPLIT-CHARACTER ARRIVAL */}
+          {/* RESTING STAGE ARCHITECTURAL ASYMMETRIC DISPLAY TYPOGRAPHY & CTAs */}
           <div
             ref={typeParallaxRef}
-            className="relative z-20 mx-auto flex h-full max-w-[1600px] flex-col justify-center px-8 pt-10 will-change-transform sm:px-14"
+            className="relative z-20 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-center px-8 pt-14 pb-24 will-change-transform sm:px-14 sm:pb-28"
           >
-            <div data-hero-sub-group className="max-w-3xl will-change-transform">
-              <p
-                data-hero-arrival-fade
-                className="font-mono text-[11px] font-semibold tracking-[0.22em] text-stone-300 uppercase will-change-transform"
-              >
-                01 — Visual Archive
-              </p>
-
+            <div className="flex w-full flex-col">
+              {/* Upper-Left Oversized DISCOVER */}
               <div
-                aria-hidden="true"
-                className="mt-4 font-display leading-[1.12] font-bold tracking-[-0.04em] [perspective:900px]"
-                style={{ fontSize: 'clamp(3.1rem, 8.2vw, 7.4rem)' }}
+                data-hero-line-top
+                aria-label="Discover"
+                className="self-start overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em] font-display leading-[1.12] font-bold tracking-[-0.04em] text-white uppercase [perspective:900px] will-change-transform"
+                style={{ fontSize: 'clamp(3.15rem, 8.1vw, 7.2rem)' }}
               >
-                <div
-                  data-hero-line-top
-                  className="overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em] text-white will-change-transform"
-                >
-                  <span className="inline-block">{splitChars('Discover', 'dsk-top')}</span>
-                </div>
-                <div
-                  data-hero-line-bottom
-                  className="overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em] text-stone-300 will-change-transform"
-                >
-                  <span className="inline-block">{splitChars('Bangladesh', 'dsk-bot')}</span>
+                <span className="inline-block">{splitChars('Discover', 'dsk-top')}</span>
+              </div>
+
+              {/* Balanced Editorial Band Between Opposing Headlines */}
+              <div
+                data-hero-editorial-meta
+                data-hero-arrival-fade
+                className="my-4 flex flex-wrap items-center justify-between gap-5 border-y border-white/12 py-3.5 will-change-transform sm:my-5"
+              >
+                <p className="max-w-md text-sm leading-relaxed text-white/82 sm:text-[15px]">
+                  Rivers, ridges, mangroves &amp; a thousand years of living heritage.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    ref={enterAtlasBtnRef}
+                    type="button"
+                    data-reel-cta="atlas"
+                    data-cursor="magnetic"
+                    onClick={() => scrollToTarget(`#${SECTION_IDS.showcase}`, { offset: -88 })}
+                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#FAF9F6] px-5 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
+                  >
+                    <span>Enter Atlas</span>
+                    <ArrowDown className="h-4 w-4" strokeWidth={2} />
+                  </button>
+
+                  <button
+                    ref={tripFinderBtnRef}
+                    type="button"
+                    data-reel-cta="finder"
+                    data-cursor="magnetic"
+                    onClick={openTripFinder}
+                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/20 bg-black/45 px-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:border-white/45 hover:bg-black/65 active:scale-95"
+                  >
+                    <span>Find My Trip</span>
+                    <ArrowUpRight className="h-4 w-4 text-stone-300" strokeWidth={1.85} />
+                  </button>
                 </div>
               </div>
 
-              <p
-                data-hero-arrival-fade
-                className="mt-5 max-w-lg text-sm leading-relaxed text-white/80 will-change-transform sm:text-base"
+              {/* Lower-Right Oversized BANGLADESH */}
+              <div
+                data-hero-line-bottom
+                aria-label="Bangladesh"
+                className="self-end overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em] text-right font-display leading-[1.14] font-bold tracking-[-0.04em] text-stone-200 uppercase [perspective:900px] will-change-transform"
+                style={{ fontSize: 'clamp(3.15rem, 8.1vw, 7.2rem)' }}
               >
-                Rivers, ridges, mangroves &amp; a thousand years of living heritage.
-              </p>
-
-              <div data-hero-arrival-fade className="mt-7 flex flex-wrap items-center gap-3 will-change-transform">
-                <button
-                  ref={enterAtlasBtnRef}
-                  type="button"
-                  data-reel-cta="atlas"
-                  data-cursor="magnetic"
-                  onClick={() => scrollToTarget(`#${SECTION_IDS.showcase}`, { offset: -88 })}
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FAF9F6] px-6 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
-                >
-                  <span>Enter Atlas</span>
-                  <ArrowDown className="h-4 w-4" strokeWidth={2} />
-                </button>
-
-                <button
-                  ref={tripFinderBtnRef}
-                  type="button"
-                  data-reel-cta="finder"
-                  data-cursor="magnetic"
-                  onClick={openTripFinder}
-                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-black/45 px-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:border-white/45 hover:bg-black/65 active:scale-95"
-                >
-                  <span>Find My Trip</span>
-                  <ArrowUpRight className="h-4 w-4 text-stone-300" strokeWidth={1.85} />
-                </button>
-
-                <span className="ml-1 hidden font-mono text-[10px] font-medium tracking-[0.2em] text-white/55 uppercase lg:inline">
-                  Scroll to explore ↓
-                </span>
+                <span className="inline-block">{splitChars('Bangladesh', 'dsk-bot')}</span>
               </div>
             </div>
           </div>
 
-          {/* ACT B CENTRAL EDITORIAL STATEMENT OVER COX'S BAZAR WIPE */}
+          {/* INTERACTIVE 4-SCENE LIVE FILMSTRIP DOCK + LOCATION CAPTION */}
           <div
-            data-hero-statement-wrap
-            className="pointer-events-none absolute inset-0 z-[26] flex items-center justify-center px-8 text-center sm:px-14"
+            data-hero-filmstrip-dock
+            data-hero-arrival-fade
+            className={`absolute inset-x-0 z-30 transition-[bottom] duration-300 will-change-transform ${
+              hasJourneyDock ? 'bottom-20 sm:bottom-24' : 'bottom-8 sm:bottom-9'
+            }`}
           >
-            <div className="max-w-3xl">
-              <p
-                data-hero-statement-sub
-                className="font-mono text-[10px] font-medium tracking-[0.22em] text-stone-300 uppercase opacity-0 sm:text-[11px]"
-              >
-                {secondarySpot?.name ?? "Cox's Bazar"} · Hills · Sea · Forest · Heritage
-              </p>
+            <div className="mx-auto flex max-w-[1600px] items-end justify-between gap-6 px-8 sm:px-14 lg:pr-28">
+              {/* Quiet Live Location Caption */}
+              <div className="min-w-0">
+                <p
+                  data-hero-scene-caption
+                  className="truncate font-mono text-[11px] font-medium tracking-[0.18em] text-[#FAF9F6]/90 uppercase tabular-nums"
+                >
+                  <span className="text-stone-400">
+                    {activeScene.indexLabel} / 0{scenes.length}
+                  </span>
+                  <span className="mx-2.5 text-white/30" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{activeScene.locationCaption}</span>
+                </p>
+                <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-white/50 uppercase">
+                  Scroll to explore ↓
+                </p>
+              </div>
 
-              <h2
-                className="mt-4 font-display leading-[1.12] font-bold tracking-[-0.035em] text-white"
-                style={{ fontSize: 'clamp(2.4rem, 5.4vw, 4.6rem)' }}
+              {/* 4-Thumbnail Micro Filmstrip Selector */}
+              <div
+                role="tablist"
+                aria-label="Select Hero landscape scene"
+                className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-[#0A0A0B]/70 p-1.5 backdrop-blur-md"
               >
-                {STATEMENT_WORDS.map((word, idx) => (
-                  <span
-                    key={word}
-                    className="mr-[0.26em] inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em] last:mr-0"
-                  >
-                    <span
-                      data-hero-statement-word={idx}
-                      className={`inline-block opacity-0 will-change-transform ${
-                        idx >= 2 ? 'text-stone-300' : 'text-white'
+                {scenes.map((scene, idx) => {
+                  const isActive = idx === safeActiveIdx;
+                  return (
+                    <button
+                      key={scene.spot.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      data-hero-scene-btn={idx}
+                      data-scene-active={isActive ? 'true' : 'false'}
+                      data-cursor="pointer"
+                      onClick={() => selectScene(idx)}
+                      className={`group relative flex items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors ${
+                        isActive ? 'bg-white/10' : 'hover:bg-white/[0.06]'
                       }`}
                     >
-                      {word}
-                    </span>
-                  </span>
-                ))}
-              </h2>
+                      <div className="h-9 w-14 shrink-0 overflow-hidden rounded-md border border-white/15">
+                        <img
+                          src={scene.thumbUrl}
+                          alt={scene.spot.name}
+                          loading="eager"
+                          decoding="async"
+                          draggable={false}
+                          className={`h-full w-full object-cover transition-transform duration-300 ${
+                            isActive ? 'scale-105' : 'opacity-75 group-hover:opacity-100'
+                          }`}
+                        />
+                      </div>
+                      <div className="hidden pr-1 xl:block">
+                        <span
+                          className={`block font-mono text-[9px] tracking-[0.16em] uppercase ${
+                            isActive ? 'text-stone-300' : 'text-stone-500'
+                          }`}
+                        >
+                          {scene.indexLabel}
+                        </span>
+                        <span
+                          className={`block text-[11px] font-medium tracking-tight ${
+                            isActive ? 'text-white' : 'text-stone-300 group-hover:text-white'
+                          }`}
+                        >
+                          {scene.realmLabel}
+                        </span>
+                      </div>
+
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-x-1.5 bottom-0 h-[1.5px] origin-left rounded-full bg-[#FAF9F6] transition-transform duration-300 ${
+                          isActive ? 'scale-x-100' : 'scale-x-0'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
           {/* BOTTOM HAIRLINE PROGRESS BAR */}
           <div
             data-reel-scrubber
-            className={`pointer-events-none absolute inset-x-0 z-30 ${hasJourneyDock ? 'bottom-16 sm:bottom-20' : 'bottom-0'}`}
+            className={`pointer-events-none absolute inset-x-0 z-30 ${hasJourneyDock ? 'bottom-14 sm:bottom-16' : 'bottom-0'}`}
           >
-            <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-8 pb-2.5 font-mono text-[10px] font-medium tracking-[0.18em] text-white/75 uppercase tabular-nums sm:px-14">
+            <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-8 pb-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-white/60 uppercase tabular-nums sm:px-14">
               <span ref={actLabelRef}>01 ARRIVAL</span>
               <span ref={pctRef}>00%</span>
             </div>
@@ -733,24 +986,49 @@ export function ReelCinemaStage() {
       </div>
 
       {/* =====================================================================
-          MOBILE (< 768px) & REDUCED MOTION: Streamlined Vertical Choreography
+          MOBILE (< 768px) & REDUCED MOTION: Clean Vertical Stage + Live Switcher
           ===================================================================== */}
       <div ref={mobileWrapRef} data-reel-mobile className="bg-[#0A0A0B] md:hidden motion-reduce:block">
-        {/* Mobile Hero Opening Stage matching SeamlessIntro mobile Beat 3 shutter */}
-        <div className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0A0A0B] px-4 pt-24 pb-8">
-          <div aria-hidden="true" className="absolute inset-0 z-0">
-            <img
-              src={heroMobileUrl}
-              alt=""
-              loading="eager"
-              fetchPriority="high"
-              className="h-full w-full scale-105 object-cover object-center"
-            />
+        <div className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0A0A0B] px-4 pt-20 pb-6">
+          {/* Synchronized Intro Scale + Filmstrip Wipe Backdrop */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+            <div data-hero-intro-scale className="h-full w-full will-change-transform">
+              <div className="relative h-full w-full scale-[1.04]">
+                <img
+                  key={`mob-${baseScene.spot.id}`}
+                  src={baseScene.mobileUrl}
+                  alt=""
+                  loading="eager"
+                  fetchPriority="high"
+                  className="h-full w-full object-cover object-center"
+                />
+
+                {wipeScene && (
+                  <div
+                    ref={mobileWipeLayerRef}
+                    data-hero-wipe-layer-mobile
+                    className="pointer-events-none absolute inset-0 overflow-hidden will-change-[clip-path]"
+                    style={{ clipPath: 'inset(0% 0% 0% 100%)' }}
+                  >
+                    <img
+                      ref={mobileWipeImgRef}
+                      src={wipeScene.mobileUrl}
+                      alt=""
+                      loading="eager"
+                      decoding="sync"
+                      draggable={false}
+                      className="h-full w-full object-cover object-center will-change-transform"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.18) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
+                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.2) 38%, rgba(10, 10, 11, 0.36) 70%, rgba(10, 10, 11, 0.9) 100%)',
               }}
             />
             <div
@@ -762,6 +1040,7 @@ export function ReelCinemaStage() {
             />
           </div>
 
+          {/* Mobile Top Telemetry */}
           <div
             data-hero-arrival-fade
             className="pointer-events-none relative z-10 flex items-center justify-between border-t border-white/15 pt-3 font-mono text-[10px] font-medium tracking-[0.15em] text-white/75 uppercase tabular-nums"
@@ -772,35 +1051,32 @@ export function ReelCinemaStage() {
             </span>
           </div>
 
-          <div className="relative z-10 my-auto py-8">
-            <p
-              data-hero-arrival-fade
-              className="font-mono text-[10px] font-semibold tracking-[0.2em] text-stone-300 uppercase will-change-transform"
+          {/* Mobile Opposing Display Typography + CTAs */}
+          <div className="relative z-10 my-auto py-6">
+            <div
+              aria-label="Discover"
+              className="overflow-hidden pt-[0.04em] pb-[0.12em] -mb-[0.12em] font-display leading-[1.12] font-bold tracking-[-0.04em] text-white uppercase [perspective:800px]"
+              style={{ fontSize: 'clamp(2.55rem, 12vw, 4.1rem)' }}
             >
-              01 — Visual Archive
-            </p>
+              <span className="inline-block">{splitChars('Discover', 'mob-top')}</span>
+            </div>
 
             <div
-              aria-hidden="true"
-              className="mt-3 font-display leading-[1.12] font-bold tracking-[-0.04em] [perspective:800px]"
-              style={{ fontSize: 'clamp(2.8rem, 13vw, 4.4rem)' }}
+              aria-label="Bangladesh"
+              className="mt-1 overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em] text-right font-display leading-[1.14] font-bold tracking-[-0.04em] text-stone-200 uppercase [perspective:800px]"
+              style={{ fontSize: 'clamp(2.55rem, 12vw, 4.1rem)' }}
             >
-              <div className="overflow-hidden pt-[0.04em] pb-[0.12em] -mb-[0.12em] text-white">
-                <span className="inline-block">{splitChars('Discover', 'mob-top')}</span>
-              </div>
-              <div className="overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em] text-stone-300">
-                <span className="inline-block">{splitChars('Bangladesh', 'mob-bot')}</span>
-              </div>
+              <span className="inline-block">{splitChars('Bangladesh', 'mob-bot')}</span>
             </div>
 
             <p
               data-hero-arrival-fade
-              className="mt-4 max-w-md text-sm leading-relaxed text-white/80 will-change-transform"
+              className="mt-4 max-w-md text-sm leading-relaxed text-white/82 will-change-transform"
             >
               Rivers, ridges, mangroves &amp; a thousand years of living heritage.
             </p>
 
-            <div data-hero-arrival-fade className="mt-6 flex flex-wrap items-center gap-2.5 will-change-transform">
+            <div data-hero-arrival-fade className="mt-5 flex flex-wrap items-center gap-2.5 will-change-transform">
               <button
                 type="button"
                 onClick={() => scrollToTarget(`#${SECTION_IDS.showcase}`, { offset: -80 })}
@@ -820,62 +1096,101 @@ export function ReelCinemaStage() {
             </div>
           </div>
 
-          <div className="relative z-10 h-[2px] w-full bg-white/15">
-            <div className="h-full w-1/3 bg-white" />
+          {/* Mobile 4-Scene Filmstrip Dock */}
+          <div data-hero-arrival-fade className="relative z-10 space-y-2.5 will-change-transform">
+            <p
+              data-hero-scene-caption-mobile
+              className="truncate font-mono text-[10px] font-medium tracking-[0.14em] text-[#FAF9F6]/85 uppercase tabular-nums"
+            >
+              <span className="text-stone-400">
+                {activeScene.indexLabel} / 0{scenes.length}
+              </span>
+              <span className="mx-1.5 text-white/30" aria-hidden="true">
+                ·
+              </span>
+              <span>{activeScene.locationCaption}</span>
+            </p>
+
+            <div
+              role="tablist"
+              aria-label="Select Hero landscape scene"
+              className="grid grid-cols-4 gap-1.5 rounded-xl border border-white/15 bg-[#0A0A0B]/75 p-1.5 backdrop-blur-md"
+            >
+              {scenes.map((scene, idx) => {
+                const isActive = idx === safeActiveIdx;
+                return (
+                  <button
+                    key={`mob-${scene.spot.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    data-hero-scene-btn-mobile={idx}
+                    onClick={() => selectScene(idx)}
+                    className={`relative overflow-hidden rounded-lg p-0.5 text-center transition-colors ${
+                      isActive ? 'bg-white/15' : 'opacity-75'
+                    }`}
+                  >
+                    <div className="aspect-[16/10] w-full overflow-hidden rounded-md">
+                      <img
+                        src={scene.thumbUrl}
+                        alt={scene.spot.name}
+                        loading="eager"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <span className="mt-1 block truncate font-mono text-[9px] tracking-[0.12em] text-stone-200 uppercase">
+                      {scene.realmLabel}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`mt-0.5 block h-[1.5px] w-full origin-left bg-[#FAF9F6] transition-transform duration-300 ${
+                        isActive ? 'scale-x-100' : 'scale-x-0'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Streamlined Vertical Act B Deck on Mobile & Reduced Motion */}
-        <div className="mx-auto max-w-[1600px] px-3 py-8">
-          <div
-            data-hero-mobile-card
-            className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#111113]"
-          >
-            <div className="relative h-56 w-full overflow-hidden">
-              <img
-                src={secondaryUrl}
-                alt={secondarySpot?.name ?? "Cox's Bazar"}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#111113] via-[#111113]/45 to-transparent"
-              />
-              <div className="absolute inset-x-4 bottom-4">
-                <p className="font-mono text-[10px] tracking-[0.18em] text-stone-300 uppercase">
-                  Hills · Sea · Forest · Heritage
-                </p>
-                <h2 className="mt-1.5 font-display text-2xl leading-[1.12] font-bold tracking-[-0.03em] text-white">
-                  Eight divisions. <span className="text-stone-300">Forty-eight living worlds.</span>
-                </h2>
-              </div>
-            </div>
+        {/* Mobile Panoramic 3-Panel Triptych + 7-Word Statement */}
+        <div className="mx-auto max-w-[1600px] px-4 py-8">
+          <div data-hero-mobile-card className="mb-4">
+            <p className="font-mono text-[10px] tracking-[0.2em] text-stone-400 uppercase">
+              Hills · Sea · Forest · Heritage
+            </p>
+            <h2 className="mt-1.5 font-display text-2xl leading-[1.15] font-bold tracking-[-0.03em] text-white">
+              Eight divisions. Six seasons.{' '}
+              <span className="text-stone-300">Forty-eight living worlds.</span>
+            </h2>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3 motion-reduce:md:grid-cols-4">
-            {satellites.map((sat) => (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {triptychPanels.map((panel) => (
               <button
-                key={`mob-sat-${sat.spot.id}`}
+                key={`mob-tri-${panel.spot.id}`}
                 type="button"
                 data-hero-mobile-card
-                onClick={() => openSpot(sat.spot.id)}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#111113] p-1.5 text-left transition-colors hover:border-white/25"
+                onClick={() => openSpot(panel.spot.id)}
+                className="group relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/15 bg-[#111113] text-left sm:aspect-[3/4]"
               >
-                <div className="aspect-[4/3] w-full overflow-hidden rounded-xl">
-                  <img
-                    src={sat.cardUrl}
-                    alt={sat.spot.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
+                <img
+                  src={panel.cardUrl}
+                  alt={panel.spot.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B]/90 via-[#0A0A0B]/20 to-transparent"
+                />
+                <div className="absolute inset-x-3.5 bottom-3 flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.14em] uppercase">
+                  <span className="truncate font-semibold text-white">{panel.spot.name}</span>
+                  <span className="shrink-0 text-stone-300">{panel.indexLabel}</span>
                 </div>
-                <p className="mt-2 truncate px-1.5 text-xs font-semibold text-white">{sat.spot.name}</p>
-                <p className="px-1.5 pb-1 font-mono text-[10px] tracking-[0.12em] text-zinc-400 uppercase">
-                  {sat.label}
-                </p>
               </button>
             ))}
           </div>
