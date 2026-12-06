@@ -87,7 +87,7 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
     setSelection(emptySelection());
   };
 
-  // Level card entrance (once per spot so Flip & hover never fight inline transforms) + scrubbed media parallax.
+  // Row-aware ScrollTrigger.batch card entrance (once per spot so Flip & hover never collide) + scrubbed parallax.
   useLayoutEffect(() => {
     const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
     const grid = gridRef.current;
@@ -95,64 +95,79 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
 
     const ctx = gsap.context(() => {
       if (reduce) return;
-      const cards = grid.querySelectorAll('[data-expo-card]');
-
-      cards.forEach((card, idx) => {
+      const cards = [...grid.querySelectorAll('[data-expo-card]')];
+      const pendingCards = cards.filter((card) => {
         const spotId = card.getAttribute('data-flip-id');
-        const shutter = card.querySelector('[data-card-shutter]');
-        const media = card.querySelector('[data-card-media]');
+        return spotId && !revealedIdsRef.current.has(spotId);
+      });
 
-        if (spotId && !revealedIdsRef.current.has(spotId)) {
-          const cardTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 96%',
-              once: true,
-              fastScrollEnd: true,
-            },
-            onComplete: () => {
-              revealedIdsRef.current.add(spotId);
-            },
-          });
+      if (pendingCards.length > 0) {
+        pendingCards.forEach((card) => {
+          const shutter = card.querySelector('[data-card-shutter]');
+          const shutterImg = card.querySelector('[data-card-shutter-img]');
+          gsap.set(card, { y: 24, opacity: 0 });
+          if (shutter) gsap.set(shutter, { clipPath: 'inset(8% 0% 0% 0% round 1rem)' });
+          if (shutterImg) gsap.set(shutterImg, { scale: 1.12 });
+        });
 
-          cardTl.fromTo(
-            card,
-            { y: 36, opacity: 0, scale: 0.97 },
-            {
+        ScrollTrigger.batch(pendingCards, {
+          start: 'top 95%',
+          once: true,
+          interval: 0.08,
+          batchMax: 6,
+          onEnter: (batch) => {
+            const shutters = batch.map((c) => c.querySelector('[data-card-shutter]')).filter(Boolean);
+            const shutterImgs = batch.map((c) => c.querySelector('[data-card-shutter-img]')).filter(Boolean);
+
+            gsap.to(batch, {
               y: 0,
               opacity: 1,
-              scale: 1,
               duration: 0.56,
-              delay: (idx % 6) * 0.035,
+              stagger: 0.05,
               ease: 'power3.out',
-              immediateRender: false,
+              overwrite: 'auto',
               clearProps: 'transform,opacity',
-            },
-            0
-          );
-
-          if (shutter) {
-            cardTl.fromTo(
-              shutter,
-              { clipPath: 'inset(10% 0% 0% 0% round 1.5rem)' },
-              {
-                clipPath: 'inset(0% 0% 0% 0% round 1.5rem)',
-                duration: 0.6,
-                ease: 'power3.out',
-                immediateRender: false,
-                clearProps: 'clipPath',
+              onComplete: () => {
+                batch.forEach((c) => {
+                  const id = c.getAttribute('data-flip-id');
+                  if (id) revealedIdsRef.current.add(id);
+                });
               },
-              0
-            );
-          }
-        }
+            });
 
+            if (shutters.length > 0) {
+              gsap.to(shutters, {
+                clipPath: 'inset(0% 0% 0% 0% round 1rem)',
+                duration: 0.65,
+                stagger: 0.05,
+                ease: 'power3.out',
+                overwrite: 'auto',
+                clearProps: 'clipPath',
+              });
+            }
+
+            if (shutterImgs.length > 0) {
+              gsap.to(shutterImgs, {
+                scale: 1,
+                duration: 0.72,
+                stagger: 0.05,
+                ease: 'power3.out',
+                overwrite: 'auto',
+                clearProps: 'transform',
+              });
+            }
+          },
+        });
+      }
+
+      cards.forEach((card) => {
+        const media = card.querySelector('[data-card-media]');
         if (media) {
           gsap.fromTo(
             media,
-            { yPercent: -7 },
+            { yPercent: -6 },
             {
-              yPercent: 7,
+              yPercent: 6,
               ease: 'none',
               immediateRender: false,
               scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true },

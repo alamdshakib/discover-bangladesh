@@ -131,32 +131,39 @@ export function IndexView({
     );
   }, [activePreviewId]);
 
-  // Staggered level entrance + ScrollTrigger.refresh() when visible rows change
+  // Row-aware ScrollTrigger.batch staggered level entrance + ScrollTrigger.refresh()
   useLayoutEffect(() => {
     const scope = scopeRef.current;
     if (!scope) return undefined;
     const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
 
+    let refreshRaf = 0;
     const ctx = gsap.context(() => {
       if (reduce) return;
-      const rows = scope.querySelectorAll('[data-index-row]');
+      const rows = [...scope.querySelectorAll('[data-index-row]')];
       if (rows.length === 0) return;
 
-      gsap.fromTo(
-        rows,
-        { y: 14, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.42,
-          stagger: 0.014,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        }
-      );
+      gsap.set(rows, { y: 16, opacity: 0 });
+      ScrollTrigger.batch(rows, {
+        start: 'top 95%',
+        once: true,
+        interval: 0.05,
+        batchMax: 12,
+        onEnter: (batch) => {
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            duration: 0.48,
+            stagger: 0.025,
+            ease: 'power3.out',
+            overwrite: 'auto',
+            clearProps: 'transform,opacity',
+          });
+        },
+      });
     }, scopeRef);
 
-    const refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => {
       window.cancelAnimationFrame(refreshRaf);
       ctx.revert();

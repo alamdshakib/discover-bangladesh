@@ -50,7 +50,7 @@ export function BengalPortal() {
         const { smUp, motion } = ctx.conditions;
         if (!motion) return undefined;
 
-        const startClip = smUp ? 'inset(10% 14% round 32px)' : 'inset(6% 5% round 24px)';
+        const startClip = smUp ? 'inset(10% 12% round 28px)' : 'inset(6% 5% round 20px)';
 
         const portalTl = gsap.timeline({
           defaults: { ease: 'none' },
@@ -70,7 +70,12 @@ export function BengalPortal() {
         );
 
         if (imgWrap) {
-          portalTl.fromTo(imgWrap, { scale: 1.14 }, { scale: 1.02, immediateRender: false }, 0);
+          portalTl.fromTo(
+            imgWrap,
+            { scale: 1.14, yPercent: -6 },
+            { scale: 1.02, yPercent: 6, immediateRender: false },
+            0
+          );
         }
 
         const copyNodes = section.querySelectorAll('[data-portal-copy]');
@@ -88,8 +93,8 @@ export function BengalPortal() {
               clearProps: 'transform,opacity',
               scrollTrigger: {
                 trigger: section,
-                start: 'top 52%',
-                toggleActions: 'play none none reverse',
+                start: 'top 60%',
+                once: true,
                 fastScrollEnd: true,
               },
             }
@@ -137,21 +142,13 @@ export function BengalPortal() {
           />
         </div>
 
-        {/* Atmospheric Radial Horizon Vignette & Subtle Border Glow */}
+        {/* Atmospheric Radial Horizon Vignette */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10"
           style={{
             background:
-              'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(4, 5, 7, 0.34) 0%, rgba(4, 5, 7, 0.72) 100%), linear-gradient(to bottom, rgba(4, 5, 7, 0.35) 0%, rgba(4, 5, 7, 0) 28%, rgba(4, 5, 7, 0) 70%, rgba(5, 5, 7, 0.92) 100%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 mix-blend-screen"
-          style={{
-            background:
-              'radial-gradient(50% 42% at 50% 48%, rgba(245, 158, 11, 0.16) 0%, rgba(16, 185, 129, 0.08) 46%, transparent 76%)',
+              'radial-gradient(ellipse 68% 58% at 50% 50%, rgba(10, 10, 11, 0.34) 0%, rgba(10, 10, 11, 0.72) 100%), linear-gradient(to bottom, rgba(10, 10, 11, 0.35) 0%, rgba(10, 10, 11, 0) 28%, rgba(10, 10, 11, 0) 70%, rgba(10, 10, 11, 0.92) 100%)',
           }}
         />
 
@@ -166,14 +163,14 @@ export function BengalPortal() {
 
           <h2
             data-portal-copy
-            className="mt-4 font-display leading-[1.1] font-bold tracking-[-0.04em] text-white will-change-transform"
+            className="mt-4 pb-[0.15em] -mb-[0.15em] font-display leading-[1.12] font-bold tracking-[-0.04em] text-white will-change-transform"
             style={{
               fontSize: 'clamp(2.2rem, 5.5vw, 4.9rem)',
-              textShadow: '0 12px 36px rgba(4, 5, 7, 0.72)',
+              textShadow: '0 12px 36px rgba(10, 10, 11, 0.72)',
             }}
           >
             <span className="block">Forty-eight worlds.</span>
-            <span className="block pb-[0.12em] -mb-[0.12em] text-stone-300">
+            <span className="block pb-[0.14em] -mb-[0.14em] text-stone-300">
               One homeland.
             </span>
           </h2>

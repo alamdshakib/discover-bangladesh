@@ -5,158 +5,88 @@ import { useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
 
 const WORDMARK_LETTERS = 'BANGLADESH'.split('');
-const PARTICLE_COUNT = 35;
 
-const BASE_GRADIENT = 'linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(148, 163, 184, 0.08) 100%)';
-const GLOW_GRADIENT = 'linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(226, 248, 240, 0.72) 100%)';
-
+/**
+ * Architectural Closing Footer (`#0A0A0B`):
+ * - Staggered hairline border draw (`scaleX: 0 -> 1`) + staggered editorial link/info columns.
+ * - Monumental bottom `BANGLADESH` wordmark with scroll-scrubbed kinetic letter-rise & parallax settle,
+ *   clean solid stone/white letter tones (zero gradient text or neon blurs), and interactive wave lift.
+ */
 export function Footer() {
   const { spots, viewMode, setViewMode, journeySpots, openPosterStudio } = useShowcase();
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const footerRef = useRef(null);
   const cardRef = useRef(null);
-  const canvasRef = useRef(null);
   const arrowPrimaryRef = useRef(null);
   const arrowSecondaryRef = useRef(null);
   const letterNodesRef = useRef([]);
   const backBtnRef = useMagnetic({ strengthX: 16, strengthY: 10 });
 
-  // Lightweight ~35 floating firefly/mist particles on <canvas>, paused via IntersectionObserver when off-screen
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const card = cardRef.current;
-    if (!canvas || !card) return undefined;
-    if (window.matchMedia(MEDIA.reduceMotion).matches) return undefined;
-
-    const ctx2d = canvas.getContext('2d');
-    if (!ctx2d) return undefined;
-
-    let width = 0;
-    let height = 0;
-    let rafId = 0;
-    let isVisible = false;
-
-    const createParticle = (initial = false) => ({
-      x: Math.random() * (width || 1200),
-      y: initial ? Math.random() * (height || 520) : (height || 520) + Math.random() * 24,
-      r: 0.9 + Math.random() * 1.5,
-      vy: 0.18 + Math.random() * 0.34,
-      swayAmp: 0.12 + Math.random() * 0.26,
-      swayFreq: 0.008 + Math.random() * 0.014,
-      phase: Math.random() * Math.PI * 2,
-      baseAlpha: 0.12 + Math.random() * 0.28,
-      emerald: Math.random() > 0.42,
-    });
-
-    const particles = Array.from({ length: PARTICLE_COUNT }, () => createParticle(true));
-
-    const resize = () => {
-      const rect = card.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(card);
-
-    const tick = () => {
-      if (!isVisible) {
-        rafId = 0;
-        return;
-      }
-      ctx2d.clearRect(0, 0, width, height);
-
-      for (let i = 0; i < particles.length; i += 1) {
-        const p = particles[i];
-        p.phase += p.swayFreq;
-        p.y -= p.vy;
-        p.x += Math.sin(p.phase) * p.swayAmp;
-
-        if (p.y < -12) {
-          p.x = Math.random() * width;
-          p.y = height + 8;
-        }
-        if (p.x < -10) p.x = width + 8;
-        if (p.x > width + 10) p.x = -8;
-
-        const pulse = 0.65 + 0.35 * Math.sin(p.phase * 1.7);
-        const alpha = p.baseAlpha * pulse;
-
-        ctx2d.beginPath();
-        ctx2d.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx2d.fillStyle = p.emerald
-          ? `rgba(110, 231, 183, ${alpha.toFixed(3)})`
-          : `rgba(226, 232, 240, ${alpha.toFixed(3)})`;
-        ctx2d.fill();
-      }
-
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        isVisible = Boolean(entry?.isIntersecting);
-        if (isVisible && !rafId) {
-          rafId = window.requestAnimationFrame(tick);
-        } else if (!isVisible && rafId) {
-          window.cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-      },
-      { threshold: 0.04 }
-    );
-
-    io.observe(card);
-
-    return () => {
-      isVisible = false;
-      if (rafId) window.cancelAnimationFrame(rafId);
-      io.disconnect();
-      ro.disconnect();
-    };
-  }, []);
-
-  // GSAP context-scoped ScrollTrigger animations
   useLayoutEffect(() => {
     const mm = gsap.matchMedia(footerRef);
 
     mm.add(MEDIA.motion, () => {
       const scope = footerRef.current;
+      if (!scope) return;
 
-      // 1. Dark rounded footer card entrance
-      gsap.fromTo(
-        scope.querySelector('[data-footer-card]'),
-        { scale: 0.97, opacity: 0 },
-        {
-          scale: 1,
-          opacity: 1,
-          duration: 0.9,
-          ease: 'power3.out',
-          immediateRender: false,
-          clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: scope, start: 'top 94%', once: true, fastScrollEnd: true },
-        }
-      );
+      const card = scope.querySelector('[data-footer-card]');
+      const rules = scope.querySelectorAll('[data-footer-rule]');
+      const reveals = scope.querySelectorAll('[data-footer-reveal]');
+      const letters = scope.querySelectorAll('[data-footer-letter]');
+      const ridgeBack = scope.querySelector('[data-footer-ridge-back]');
+      const ridgeFront = scope.querySelector('[data-footer-ridge-front]');
 
-      // 2. Editorial header row stagger reveal
-      gsap.from(scope.querySelectorAll('[data-footer-reveal]'), {
-        y: 22,
-        opacity: 0,
-        duration: 0.82,
-        stagger: 0.08,
-        ease: 'power3.out',
-        immediateRender: false,
-        clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: scope, start: 'top 90%', once: true, fastScrollEnd: true },
-      });
+      if (card) {
+        gsap.fromTo(
+          card,
+          { scale: 0.98, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.78,
+            ease: 'power3.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: scope, start: 'top 94%', once: true, fastScrollEnd: true },
+          }
+        );
+      }
 
-      // 3. Sunrise Mountain Ridge Wordmark Reveal (scrub: 1) — BANGLADESH rises up out of the mountain horizon
+      if (rules.length > 0) {
+        gsap.fromTo(
+          rules,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.85,
+            stagger: 0.1,
+            ease: 'expo.out',
+            transformOrigin: 'left center',
+            immediateRender: false,
+            clearProps: 'transform',
+            scrollTrigger: { trigger: scope, start: 'top 90%', once: true, fastScrollEnd: true },
+          }
+        );
+      }
+
+      if (reveals.length > 0) {
+        gsap.fromTo(
+          reveals,
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            stagger: 0.06,
+            ease: 'power3.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: scope, start: 'top 90%', once: true, fastScrollEnd: true },
+          }
+        );
+      }
+
+      // Scrubbed kinetic letter-rise & silhouette parallax settle
       const riseTl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
@@ -167,39 +97,28 @@ export function Footer() {
         },
       });
 
-      riseTl.fromTo(
-        scope.querySelector('[data-footer-glow]'),
-        { opacity: 0.45, scale: 0.92 },
-        { opacity: 1, scale: 1.04, immediateRender: false },
-        0
-      );
+      if (letters.length > 0) {
+        riseTl.fromTo(
+          letters,
+          { yPercent: 35, opacity: 0.25 },
+          { yPercent: 0, opacity: 1, stagger: 0.025, immediateRender: false },
+          0
+        );
+      }
 
-      riseTl.fromTo(
-        scope.querySelector('[data-footer-wordmark-rise]'),
-        { yPercent: 44, opacity: 0.28 },
-        { yPercent: 0, opacity: 1, immediateRender: false },
-        0
-      );
+      if (ridgeBack) {
+        riseTl.fromTo(ridgeBack, { yPercent: 14 }, { yPercent: 0, immediateRender: false }, 0);
+      }
 
-      riseTl.fromTo(
-        scope.querySelector('[data-footer-ridge-back]'),
-        { yPercent: 14 },
-        { yPercent: 0, immediateRender: false },
-        0
-      );
-
-      riseTl.fromTo(
-        scope.querySelector('[data-footer-ridge-front]'),
-        { yPercent: 8 },
-        { yPercent: 0, immediateRender: false },
-        0
-      );
+      if (ridgeFront) {
+        riseTl.fromTo(ridgeFront, { yPercent: 8 }, { yPercent: 0, immediateRender: false }, 0);
+      }
     });
 
     return () => mm.revert();
   }, []);
 
-  // 3D Elastic Letter Wave across BANGLADESH (y: -16, scale: 1.06 + smooth neighbor falloff curve)
+  // Refined 3D elastic letter wave on hover
   useEffect(() => {
     const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
     if (reduce) return;
@@ -235,7 +154,6 @@ export function Footer() {
     });
   }, [hoveredIdx]);
 
-  // Magnetic Rocket ↑ Back to top: primary arrow shoots upward out of mask while fresh arrow glides in from below
   const handleBackBtnEnter = () => {
     const primary = arrowPrimaryRef.current;
     const secondary = arrowSecondaryRef.current;
@@ -273,48 +191,35 @@ export function Footer() {
       <div
         ref={cardRef}
         data-footer-card
-        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-4xl border border-transparent bg-[#0d1525] px-5 pt-10 pb-6 text-white transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#0f182a] sm:px-10 sm:pt-14 lg:px-14"
+        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0A0A0B] px-5 pt-10 pb-6 text-white transition-colors duration-300 will-change-transform sm:px-10 sm:pt-14 lg:px-14"
       >
-        {/* Volumetric dawn/moonlight horizon glow — soft radial light, zero hard cutout boxes */}
         <div
-          data-footer-glow
+          data-footer-rule
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 will-change-transform"
-          style={{
-            background:
-              'radial-gradient(ellipse 68% 54% at 50% 76%, rgba(255, 255, 255, 0.05) 0%, rgba(161, 161, 170, 0.03) 42%, rgba(10, 10, 11, 0) 76%)',
-          }}
+          className="mb-8 h-px w-full origin-left bg-white/10 will-change-transform"
         />
 
-        {/* ~35 ultra-subtle floating firefly/mist particles on <canvas> */}
-        <canvas
-          ref={canvasRef}
-          data-footer-particles
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] h-full w-full"
-        />
-
-        {/* Upper Editorial Row + Magnetic Rocket Back to Top */}
+        {/* Upper Editorial Row + Poster Studio & Back to Top */}
         <div className="relative z-20 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p data-footer-reveal className="text-[11px] font-semibold tracking-[0.24em] text-emerald-300/75 uppercase">
+            <p data-footer-reveal className="font-mono text-[11px] font-semibold tracking-[0.22em] text-stone-400 uppercase">
               {SITE_META.edition}
             </p>
             <p
               data-footer-reveal
-              className="mt-3 font-display text-2xl leading-tight font-bold tracking-[-0.02em] sm:text-3xl"
+              className="mt-3 font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-stone-100 sm:text-3xl"
             >
               {SITE_META.tagline}.
             </p>
-            <p data-footer-reveal className="mt-3 text-sm leading-relaxed text-white/60">
+            <p data-footer-reveal className="mt-3 text-sm leading-relaxed text-zinc-400">
               A purely visual showcase and travel guide — no bookings, no pricing. Photography courtesy of Wikimedia
               Commons contributors; tap the credit on any photo for its source and license.
             </p>
             <div data-footer-reveal className="mt-5">
-              <span className="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-medium tracking-wide text-white/75 tabular-nums backdrop-blur-sm">
-                <Crosshair className="h-3.5 w-3.5 shrink-0 text-emerald-300/80" strokeWidth={2} aria-hidden="true" />
+              <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#111113] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wide text-stone-300 tabular-nums">
+                <Crosshair className="h-3.5 w-3.5 shrink-0 text-stone-400" strokeWidth={1.85} aria-hidden="true" />
                 <span>23.6850° N, 90.3563° E</span>
-                <span className="text-white/30" aria-hidden="true">
+                <span className="text-white/25" aria-hidden="true">
                   ·
                 </span>
                 <span>{spots.length} Curated Destinations</span>
@@ -328,7 +233,7 @@ export function Footer() {
               data-footer-poster-studio
               data-cursor="magnetic"
               onClick={() => openPosterStudio()}
-              className="inline-flex h-11 w-fit items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-5 text-sm font-medium text-white transition-colors hover:border-white/35 hover:bg-white/[0.1] active:scale-95"
+              className="inline-flex h-11 w-fit items-center gap-2 rounded-xl border border-white/15 bg-[#111113] px-5 text-sm font-medium text-stone-100 transition-colors hover:border-white/35 hover:bg-white/[0.08] active:scale-95"
             >
               <span>Bengal Poster Studio</span>
               <ArrowUpRight className="h-4 w-4 text-stone-300" strokeWidth={1.85} aria-hidden="true" />
@@ -340,7 +245,7 @@ export function Footer() {
               data-cursor="magnetic"
               onPointerEnter={handleBackBtnEnter}
               onClick={() => scrollToTarget(0, { offset: 0 })}
-              className="group inline-flex h-11 w-fit items-center gap-2.5 rounded-xl bg-[#FAF9F6] px-5 text-sm font-semibold text-[#111111] transition-colors hover:bg-stone-200 active:scale-95"
+              className="group inline-flex h-11 w-fit items-center gap-2.5 rounded-xl bg-[#FAF9F6] px-5 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
             >
               <span className="relative inline-flex h-4 w-4 items-center justify-center overflow-hidden">
                 <ArrowUp
@@ -361,93 +266,64 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Mountain Ridge Horizon + Smooth Unclipped BANGLADESH Sunrise & 3D Elastic Wave Stage */}
+        {/* Architectural Horizon Silhouette & Monumental BANGLADESH Wordmark */}
         <div
           data-footer-horizon-stage
           aria-hidden="true"
           className="relative z-10 mt-10 w-full [container-type:inline-size] sm:mt-12"
         >
-          {/* Low-contrast distant mountain silhouette behind BANGLADESH */}
           <svg
             data-footer-ridge-back
             viewBox="0 0 1440 240"
             preserveAspectRatio="none"
             className="pointer-events-none absolute -inset-x-6 bottom-0 z-[2] h-[88%] w-[calc(100%+3rem)] will-change-transform"
           >
-            <defs>
-              <linearGradient id="footer-back-ridge" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="rgba(52, 211, 153, 0.09)" />
-                <stop offset="55%" stopColor="rgba(30, 41, 59, 0.34)" />
-                <stop offset="100%" stopColor="rgba(13, 21, 37, 0)" />
-              </linearGradient>
-            </defs>
             <path
-              fill="url(#footer-back-ridge)"
-              stroke="rgba(226, 232, 240, 0.09)"
+              fill="rgba(255, 255, 255, 0.025)"
+              stroke="rgba(255, 255, 255, 0.08)"
               strokeWidth="1"
               d="M0,128 C96,104 176,68 272,74 C368,80 442,132 542,116 C644,98 726,42 828,48 C924,54 1002,112 1098,104 C1194,96 1284,54 1372,68 C1402,73 1424,84 1440,92 L1440,240 L0,240 Z"
             />
           </svg>
 
-          {/* BANGLADESH Sunrise Wordmark + Interactive 3D Elastic Wave */}
           <div
             data-footer-mask
             onPointerLeave={() => setHoveredIdx(null)}
             className="relative z-[10] overflow-visible px-1 pt-7"
           >
-            <div data-footer-wordmark-rise className="will-change-transform">
-              <div
-                className="flex w-full items-end justify-between pb-6 leading-[1.15] font-black tracking-tight select-none [perspective:800px]"
-                style={{
-                  fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif",
-                  fontSize: 'clamp(1.5rem, 12.5cqw, 12.5rem)',
-                }}
-              >
-                {WORDMARK_LETTERS.map((char, index) => {
-                  const dist = hoveredIdx === null ? null : Math.abs(hoveredIdx - index);
-                  const sheenOpacity =
-                    dist === 0 ? 1 : dist === 1 ? 0.65 : dist === 2 ? 0.3 : dist === 3 ? 0.1 : 0;
+            <div
+              className="flex w-full items-end justify-between pb-8 font-display leading-[1.15] font-bold tracking-tight select-none [perspective:800px]"
+              style={{ fontSize: 'clamp(1.5rem, 12.2cqw, 12.2rem)' }}
+            >
+              {WORDMARK_LETTERS.map((char, index) => {
+                const dist = hoveredIdx === null ? null : Math.abs(hoveredIdx - index);
+                const activeTone =
+                  dist === 0
+                    ? 'text-white'
+                    : dist === 1
+                      ? 'text-stone-200'
+                      : dist === 2
+                        ? 'text-stone-300'
+                        : 'text-white/30';
 
-                  return (
-                    <span key={index} data-footer-letter className="inline-block tracking-normal">
-                      <span
-                        ref={(el) => {
-                          letterNodesRef.current[index] = el;
-                        }}
-                        data-footer-hover-letter={index}
-                        onPointerEnter={() => setHoveredIdx(index)}
-                        className="relative inline-block cursor-default origin-bottom will-change-transform"
-                      >
-                        <span
-                          className="-mx-[0.06em] block bg-clip-text px-[0.06em] pb-3 text-transparent"
-                          style={{ backgroundImage: BASE_GRADIENT, WebkitBackgroundClip: 'text' }}
-                        >
-                          {char}
-                        </span>
-                        <span
-                          data-footer-letter-sheen={index}
-                          className="pointer-events-none absolute inset-y-0 -inset-x-[0.06em] block bg-clip-text px-[0.06em] pb-3 text-transparent transition-[opacity,filter] duration-300 ease-out"
-                          style={{
-                            backgroundImage: GLOW_GRADIENT,
-                            WebkitBackgroundClip: 'text',
-                            opacity: sheenOpacity,
-                            filter:
-                              dist === 0
-                                ? 'drop-shadow(0 8px 24px rgba(255,255,255,0.32)) drop-shadow(0 0 14px rgba(52,211,153,0.22))'
-                                : 'none',
-                          }}
-                        >
-                          {char}
-                        </span>
-                      </span>
+                return (
+                  <span key={index} data-footer-letter className="inline-block will-change-transform">
+                    <span
+                      ref={(el) => {
+                        letterNodesRef.current[index] = el;
+                      }}
+                      data-footer-hover-letter={index}
+                      onPointerEnter={() => setHoveredIdx(index)}
+                      className={`inline-block cursor-default origin-bottom pb-2 transition-colors duration-300 will-change-transform ${activeTone}`}
+                    >
+                      {char}
                     </span>
-                  );
-                })}
-              </div>
+                  </span>
+                );
+              })}
             </div>
           </div>
 
-          {/* Subtle foreground mountain horizon sill framing the wordmark base without clipping letters */}
           <svg
             data-footer-ridge-front
             viewBox="0 0 1440 80"
@@ -455,17 +331,24 @@ export function Footer() {
             className="pointer-events-none absolute -inset-x-6 -bottom-2 z-[12] h-7 w-[calc(100%+3rem)] will-change-transform sm:h-9"
           >
             <path
-              fill="#0d1525"
-              className=" transition-colors duration-300 dark:fill-[#0f182a]"
-              stroke="rgba(148, 163, 184, 0.14)"
+              fill="#0A0A0B"
+              stroke="rgba(255, 255, 255, 0.1)"
               strokeWidth="1"
               d="M0,46 C128,28 242,58 384,48 C518,38 636,16 768,22 C902,28 1024,56 1164,46 C1272,38 1368,20 1440,30 L1440,80 L0,80 Z"
             />
           </svg>
         </div>
 
-        {/* Bottom Copyright & Interactive Chapter Jump Links */}
-        <div className="relative z-20 mt-2 flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between lg:pr-20">
+        {/* Draw-in bottom divider + Interactive Chapter Jump Links */}
+        <div
+          data-footer-rule
+          aria-hidden="true"
+          className="relative z-20 mt-2 h-px w-full origin-left bg-white/10 will-change-transform"
+        />
+        <div
+          data-footer-reveal
+          className="relative z-20 flex flex-col gap-2 pt-5 text-xs text-zinc-400 will-change-transform sm:flex-row sm:items-center sm:justify-between lg:pr-20"
+        >
           <span>© 2026 {SITE_META.name}</span>
           <nav aria-label="Footer chapters" className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {CHAPTERS.map((chapter, index) => (
@@ -475,12 +358,12 @@ export function Footer() {
                   data-footer-chapter-link={chapter.id}
                   data-cursor="magnetic"
                   onClick={() => handleChapterJump(chapter)}
-                  className="relative py-0.5 text-white/65 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-emerald-300 after:transition-transform after:duration-300 hover:text-white hover:after:scale-x-100 active:scale-95"
+                  className="relative py-0.5 text-stone-300 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:text-white hover:after:scale-x-100 active:scale-95"
                 >
                   {chapter.title}
                 </button>
                 {index < CHAPTERS.length - 1 && (
-                  <span aria-hidden="true" className="text-white/30">
+                  <span aria-hidden="true" className="text-white/25">
                     ·
                   </span>
                 )}

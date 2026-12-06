@@ -97,10 +97,11 @@ export function Showcase() {
             stagger: 0.06,
             ease: 'power4.out',
             immediateRender: false,
+            clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: headerEl,
               start: 'top 88%',
-              toggleActions: 'play none none reverse',
+              once: true,
             },
           }
         );

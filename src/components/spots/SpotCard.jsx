@@ -57,7 +57,7 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
         data-spot-card
         onPointerMove={handleCardPointerMove}
         onPointerLeave={handleCardPointerLeave}
-        className="group relative flex h-full flex-col rounded-2xl border border-neutral-200/85 bg-card transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-neutral-300 hover:shadow-[0_22px_50px_-24px_rgba(17,17,17,0.16)] dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/20 dark:hover:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.85)]"
+        className="group relative flex h-full flex-col rounded-2xl border border-neutral-200/85 bg-card transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-neutral-400/75 hover:shadow-[0_22px_50px_-24px_rgba(17,17,17,0.16)] dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25 dark:hover:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.85)]"
       >
         <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
         <span aria-hidden="true" data-card-luminous-sheen className="luminous-card-sheen" />
@@ -72,14 +72,14 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
               className="absolute inset-0 block h-full w-full cursor-zoom-in"
             >
               <div data-card-media className="absolute inset-x-0 -top-[10%] -bottom-[10%] will-change-transform">
-                <div data-card-shutter-img className="h-full w-full scale-[1.14] will-change-transform">
+                <div data-card-shutter-img className="h-full w-full will-change-transform">
                   <div ref={photoStageRef} className="h-full w-full will-change-transform">
                     <SmartImage
                       src={getImageSrc(images[active], 'card')}
                       fallbackSrc={images[active]}
                       alt={`${spot.name} — photo ${active + 1} of ${images.length}`}
                       className="h-full w-full"
-                      imgClassName="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
                     />
                   </div>
                 </div>
@@ -135,6 +135,7 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
 
         {/* Clean editorial caption block below the photo */}
         <div
+          data-card-caption
           className={`flex flex-1 flex-col p-5 sm:p-6 ${
             wide ? 'lg:flex-row lg:items-start lg:gap-10 lg:p-8' : ''
           }`}

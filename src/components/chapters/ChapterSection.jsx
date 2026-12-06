@@ -206,62 +206,93 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
     return () => mm.revert();
   }, [chapter.number]);
 
-  // 2. Destination Cards — Bidirectional Level Entrance + Continuous Scrubbed Photo Parallax (first 6 / filtered)
+  // 2. Destination Cards — Row-Aware ScrollTrigger.batch Aperture + Scrubbed Photo Parallax (first 6 / filtered)
   useLayoutEffect(() => {
+    let refreshRaf = 0;
     const mm = gsap.matchMedia(scopeRef);
 
     mm.add(MEDIA.motion, () => {
       const scope = scopeRef.current;
       const allWraps = [...scope.querySelectorAll('[data-spot-card-wrap]')];
       const baseWraps = isFiltered ? allWraps : allWraps.slice(0, DEFAULT_VISIBLE);
+      if (baseWraps.length === 0) return;
 
       baseWraps.forEach((wrap) => {
         const shutter = wrap.querySelector('[data-card-shutter]');
-        const media = wrap.querySelector('[data-card-media]');
+        const shutterImg = wrap.querySelector('[data-card-shutter-img]');
+        const caption = wrap.querySelector('[data-card-caption]');
 
-        const cardTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: wrap,
-            start: 'top 92%',
-            toggleActions: 'play none none reverse',
-            fastScrollEnd: true,
-          },
-        });
+        gsap.set(wrap, { y: 24, opacity: 0 });
+        if (shutter) gsap.set(shutter, { clipPath: 'inset(8% 0% 0% 0% round 1rem 1rem 0 0)' });
+        if (shutterImg) gsap.set(shutterImg, { scale: 1.12 });
+        if (caption) gsap.set(caption, { y: 12, opacity: 0 });
+      });
 
-        cardTl.fromTo(
-          wrap,
-          { y: 50, opacity: 0, scale: 0.97 },
-          {
+      ScrollTrigger.batch(baseWraps, {
+        start: 'top 94%',
+        once: true,
+        interval: 0.08,
+        batchMax: 4,
+        onEnter: (batch) => {
+          const shutters = batch.map((w) => w.querySelector('[data-card-shutter]')).filter(Boolean);
+          const shutterImgs = batch.map((w) => w.querySelector('[data-card-shutter-img]')).filter(Boolean);
+          const captions = batch.map((w) => w.querySelector('[data-card-caption]')).filter(Boolean);
+
+          gsap.to(batch, {
             y: 0,
             opacity: 1,
-            scale: 1,
-            duration: 0.65,
+            duration: 0.62,
+            stagger: 0.06,
             ease: 'power3.out',
-            immediateRender: false,
-          },
-          0
-        );
+            overwrite: 'auto',
+            clearProps: 'transform,opacity',
+          });
 
-        if (shutter) {
-          cardTl.fromTo(
-            shutter,
-            { clipPath: 'inset(12% 0% 0% 0% round 2rem 2rem 0 0)' },
-            {
-              clipPath: 'inset(0% 0% 0% 0% round 2rem 2rem 0 0)',
-              duration: 0.7,
+          if (shutters.length > 0) {
+            gsap.to(shutters, {
+              clipPath: 'inset(0% 0% 0% 0% round 1rem 1rem 0 0)',
+              duration: 0.72,
+              stagger: 0.06,
               ease: 'power3.out',
-              immediateRender: false,
-            },
-            0
-          );
-        }
+              overwrite: 'auto',
+              clearProps: 'clipPath',
+            });
+          }
 
+          if (shutterImgs.length > 0) {
+            gsap.to(shutterImgs, {
+              scale: 1,
+              duration: 0.8,
+              stagger: 0.06,
+              ease: 'power3.out',
+              overwrite: 'auto',
+              clearProps: 'transform',
+            });
+          }
+
+          if (captions.length > 0) {
+            gsap.to(captions, {
+              y: 0,
+              opacity: 1,
+              duration: 0.56,
+              delay: 0.08,
+              stagger: 0.06,
+              ease: 'power3.out',
+              overwrite: 'auto',
+              clearProps: 'transform,opacity',
+            });
+          }
+        },
+      });
+
+      baseWraps.forEach((wrap) => {
+        const media = wrap.querySelector('[data-card-media]');
         if (media) {
           gsap.fromTo(
             media,
-            { yPercent: -7 },
+            { yPercent: -6 },
             {
-              yPercent: 7,
+              yPercent: 6,
               ease: 'none',
               immediateRender: false,
               scrollTrigger: {
@@ -274,12 +305,17 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
           );
         }
       });
+
+      refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
     });
 
-    return () => mm.revert();
+    return () => {
+      window.cancelAnimationFrame(refreshRaf);
+      mm.revert();
+    };
   }, [baseKey, isFiltered]);
 
-  // 3. Staggered Level Entrance for expanded overflow cards (+6) + immediate ScrollTrigger.refresh()
+  // 3. Staggered Aperture Entrance for expanded overflow cards (+6) + immediate ScrollTrigger.refresh()
   useLayoutEffect(() => {
     extraCtxRef.current?.revert();
     extraCtxRef.current = null;
@@ -294,44 +330,76 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       const extraWraps = [...scope.querySelectorAll('[data-spot-card-wrap]')].slice(DEFAULT_VISIBLE);
       if (extraWraps.length > 0) {
         extraCtxRef.current = gsap.context(() => {
+          const shutters = extraWraps.map((w) => w.querySelector('[data-card-shutter]')).filter(Boolean);
+          const shutterImgs = extraWraps.map((w) => w.querySelector('[data-card-shutter-img]')).filter(Boolean);
+          const captions = extraWraps.map((w) => w.querySelector('[data-card-caption]')).filter(Boolean);
+
           gsap.fromTo(
             extraWraps,
-            { y: 36, opacity: 0, scale: 0.97 },
+            { y: 24, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              scale: 1,
-              duration: 0.56,
-              stagger: 0.055,
+              duration: 0.58,
+              stagger: 0.06,
               ease: 'power3.out',
               overwrite: 'auto',
               clearProps: 'transform,opacity',
             }
           );
 
+          if (shutters.length > 0) {
+            gsap.fromTo(
+              shutters,
+              { clipPath: 'inset(8% 0% 0% 0% round 1rem 1rem 0 0)' },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 1rem 1rem 0 0)',
+                duration: 0.7,
+                stagger: 0.06,
+                ease: 'power3.out',
+                clearProps: 'clipPath',
+              }
+            );
+          }
+
+          if (shutterImgs.length > 0) {
+            gsap.fromTo(
+              shutterImgs,
+              { scale: 1.12 },
+              {
+                scale: 1,
+                duration: 0.78,
+                stagger: 0.06,
+                ease: 'power3.out',
+                clearProps: 'transform',
+              }
+            );
+          }
+
+          if (captions.length > 0) {
+            gsap.fromTo(
+              captions,
+              { y: 12, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.54,
+                delay: 0.08,
+                stagger: 0.06,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+              }
+            );
+          }
+
           extraWraps.forEach((wrap) => {
-            const shutter = wrap.querySelector('[data-card-shutter]');
             const media = wrap.querySelector('[data-card-media]');
-
-            if (shutter) {
-              gsap.fromTo(
-                shutter,
-                { clipPath: 'inset(10% 0% 0% 0% round 2rem 2rem 0 0)' },
-                {
-                  clipPath: 'inset(0% 0% 0% 0% round 2rem 2rem 0 0)',
-                  duration: 0.62,
-                  ease: 'power3.out',
-                  clearProps: 'clipPath',
-                }
-              );
-            }
-
             if (media) {
               gsap.fromTo(
                 media,
-                { yPercent: -7 },
+                { yPercent: -6 },
                 {
-                  yPercent: 7,
+                  yPercent: 6,
                   ease: 'none',
                   immediateRender: false,
                   scrollTrigger: {

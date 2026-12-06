@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Crosshair, Route } from 'lucide-react';
 import { CHAPTERS, SECTION_IDS } from '@data';
 import { useShowcase, useTheme } from '@hooks';
@@ -26,6 +26,7 @@ export function SpotAtlas() {
   const [focusId, setFocusId] = useState(spots[0]?.id);
   const [category, setCategory] = useState(null);
 
+  const sectionRef = useRef(null);
   const previewCardRef = useRef(null);
   const coordTextRef = useRef(null);
   const prevCoordsRef = useRef(spots[0]?.coordinates ?? { lat: 23.685, lng: 90.3563 });
@@ -97,16 +98,91 @@ export function SpotAtlas() {
     return () => ctx.revert();
   }, [focus]);
 
+  // Architectural section entrance: hairline rule draw, editorial stagger, and 3D relief stage unveil
+  useLayoutEffect(() => {
+    const mm = gsap.matchMedia(sectionRef);
+
+    mm.add(MEDIA.motion, () => {
+      const scope = sectionRef.current;
+      if (!scope) return;
+
+      const rule = scope.querySelector('[data-atlas-rule]');
+      const reveals = scope.querySelectorAll('[data-atlas-reveal]');
+      const mapStage = scope.querySelector('[data-atlas-map-stage]');
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: scope,
+          start: 'top 86%',
+          once: true,
+          fastScrollEnd: true,
+        },
+      });
+
+      if (rule) {
+        tl.fromTo(
+          rule,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.85,
+            ease: 'expo.out',
+            transformOrigin: 'left center',
+            immediateRender: false,
+            clearProps: 'transform',
+          },
+          0
+        );
+      }
+
+      if (reveals.length > 0) {
+        tl.fromTo(
+          reveals,
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.62,
+            stagger: 0.055,
+            ease: 'power3.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+          },
+          0.06
+        );
+      }
+
+      if (mapStage) {
+        tl.fromTo(
+          mapStage,
+          { scale: 0.96, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.78,
+            ease: 'power3.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+          },
+          0.1
+        );
+      }
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
     <section
       id={SECTION_IDS.atlas}
+      ref={sectionRef}
       aria-labelledby="atlas-title"
       className="relative z-0 mt-20 scroll-mt-24 overflow-x-clip px-3 sm:mt-28 sm:px-5"
     >
       <div className="mx-auto grid max-w-[1600px] gap-3 lg:grid-cols-[1fr_1.15fr] lg:gap-4">
         {/* Left info & live preview column */}
         <div className="flex min-w-0 flex-col rounded-2xl border border-line bg-card p-5 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111113] sm:p-8 lg:p-10">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div data-atlas-reveal className="flex flex-wrap items-center justify-between gap-2.5 will-change-transform">
             <p className="text-xs font-medium text-ink-soft dark:text-zinc-400">
               3D Topographic Relief Map
             </p>
@@ -132,19 +208,30 @@ export function SpotAtlas() {
             )}
           </div>
 
+          <div data-atlas-rule aria-hidden="true" className="mt-4 h-px w-full origin-left bg-line dark:bg-white/[0.08]" />
+
           <h2
             id="atlas-title"
-            className="mt-2 pb-[0.06em] font-display leading-[1.08] font-bold tracking-[-0.04em] text-ink transition-colors duration-300 dark:text-stone-100"
+            data-atlas-reveal
+            className="mt-4 pb-[0.06em] font-display leading-[1.08] font-bold tracking-[-0.04em] text-ink transition-colors duration-300 will-change-transform dark:text-stone-100"
             style={{ fontSize: 'clamp(2rem, 5vw, 4.5rem)' }}
           >
             Coordinate Atlas
           </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft transition-colors duration-300 dark:text-zinc-400">
+          <p
+            data-atlas-reveal
+            className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft transition-colors duration-300 will-change-transform dark:text-zinc-400"
+          >
             All 48 destinations plotted on the sculpted terrain of Bangladesh — rising across the Chattogram Hill
             Tracts and Sylhet valleys before tapering south to the delta.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-1.5" role="group" aria-label="Filter destinations by landscape">
+          <div
+            data-atlas-reveal
+            className="mt-6 flex flex-wrap gap-1.5 will-change-transform"
+            role="group"
+            aria-label="Filter destinations by landscape"
+          >
             <button
               type="button"
               data-atlas-filter="all"
@@ -192,7 +279,7 @@ export function SpotAtlas() {
           </div>
 
           {focus && (
-            <div className="mt-6 lg:mt-auto">
+            <div data-atlas-reveal className="mt-6 will-change-transform lg:mt-auto">
               <div
                 ref={previewCardRef}
                 data-atlas-preview
@@ -250,7 +337,10 @@ export function SpotAtlas() {
         </div>
 
         {/* Right unified 3D Topographic Relief Map of Bangladesh */}
-        <div className="relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-line bg-[#F4F2EC] p-2 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#09090B] sm:h-[580px] sm:p-3 lg:h-[660px]">
+        <div
+          data-atlas-map-stage
+          className="relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-line bg-[#F4F2EC] p-2 transition-colors duration-300 will-change-transform dark:border-white/[0.09] dark:bg-[#09090B] sm:h-[580px] sm:p-3 lg:h-[660px]"
+        >
           <Suspense
             fallback={
               <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#F4F2EC] font-mono text-xs text-ink-soft dark:bg-[#09090B] dark:text-zinc-400">
