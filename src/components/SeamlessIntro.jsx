@@ -4,8 +4,8 @@ import { useScrollLock } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger } from '@animations';
 import { getImageSrc } from '@utils';
 
-// 4 Contact Sheet spots cycling across Bangladesh's chapters (Hills -> Sea -> Forest -> Heritage)
-const CONTACT_SHEET_IDS = [
+// 4 archival stack cards (Hills -> Sea -> Forest -> Heritage) dealt beneath Card 5 (Hero Lock)
+const DECK_SPOT_IDS = [
   'nafakhum-waterfall',
   'coxs-bazar',
   'sundarbans',
@@ -14,59 +14,38 @@ const CONTACT_SHEET_IDS = [
 
 const HERO_SPOT_ID = 'sajek-valley';
 
-function resolveHeroImageUrl(spot) {
+const GRID_COLUMNS = [16.666, 33.333, 50, 66.666, 83.333];
+
+const DECK_CHOREOGRAPHY = [
+  { fromX: -42, fromY: 140, fromRot: -6, toRot: -2.4, at: 0.2 },
+  { fromX: 38, fromY: 132, fromRot: 5.5, toRot: 1.8, at: 0.46 },
+  { fromX: -34, fromY: 128, fromRot: -5, toRot: -1.4, at: 0.72 },
+  { fromX: 32, fromY: 124, fromRot: 4.5, toRot: 1.0, at: 0.98 },
+];
+
+function resolveHeroUrl(spot) {
   if (!spot) return '';
   return spot.images?.gallery?.[1] ?? spot.images?.cover ?? '';
 }
 
-function getMorphFrameLayout(viewportW, viewportH, heroMediaRect) {
-  const isMobile = viewportW < 768;
+function getShutterClipInset(vw, vh) {
+  const isMobile = vw < 768;
+  const deckW = isMobile ? Math.min(vw * 0.74, 300) : Math.min(vw * 0.42, 520);
+  const deckH = isMobile ? deckW * (5 / 4) : deckW * (10 / 16);
 
-  // Beat 1 & 2 centered editorial contact-sheet frame
-  const startW = isMobile ? Math.min(viewportW * 0.74, 296) : Math.min(viewportW * 0.44, 560);
-  const startH = isMobile ? startW * (5 / 4) : startW * (10 / 16);
-  const startLeft = (viewportW - startW) * 0.5;
-  const startTop = (viewportH - startH) * (isMobile ? 0.46 : 0.47);
+  const hPct = Math.max(4, Math.min(44, ((vw - deckW) * 0.5 / Math.max(1, vw)) * 100));
+  const vPct = Math.max(4, Math.min(44, ((vh - deckH) * 0.5 / Math.max(1, vh)) * 100));
 
-  // Beat 3 exact Page 1 hero media destination bounds
-  let endRect;
-  if (heroMediaRect && heroMediaRect.width > 40 && heroMediaRect.height > 40) {
-    endRect = {
-      left: heroMediaRect.left,
-      top: heroMediaRect.top,
-      width: heroMediaRect.width,
-      height: heroMediaRect.height,
-    };
-  } else if (isMobile) {
-    endRect = {
-      left: 0,
-      top: 0,
-      width: viewportW,
-      height: viewportH * 0.88,
-    };
-  } else {
-    const ratio = viewportW >= 1024 ? 0.66 : 0.72;
-    const width = viewportW * ratio;
-    endRect = {
-      left: viewportW - width,
-      top: 0,
-      width,
-      height: viewportH,
-    };
-  }
-
-  return { isMobile, startLeft, startTop, startW, startH, endRect };
+  return `inset(${vPct.toFixed(2)}% ${hPct.toFixed(2)}% ${vPct.toFixed(2)}% ${hPct.toFixed(2)}% round 12px)`;
 }
 
 /**
- * 3-Beat Shared-Element Aperture Morph Intro (`z-[95]`, ~2.45s):
- * - Beat 1 (0.0s -> 1.3s): Editorial Contact Sheet cycling 4 icons (Hills, Sea, Forest, Heritage)
- *   inside a crisp 1px framed aperture alongside a restrained tabular-nums counter (00 -> 100).
- * - Beat 2 (1.3s -> 1.56s): Locks Page 1's exact Sajek Valley sunrise photograph inside the frame
- *   and fades out the readout/caption (`y: -8, opacity: 0`).
- * - Beat 3 (1.56s -> 2.45s): Smoothly expands the frame (`power4.inOut`, `0.85s`) with inner lens
- *   counter-scale (`1.12 -> 1.0`) directly into Page 1's Hero media geometry while overlapping the
- *   Hero headline + Navbar entrance (`"-=0.45"`). Zero hard cut, zero flash, zero scroll lock leaks.
+ * Heavy Kinetic Card Stack & GPU Clip-Path Shutter Morph Intro (`z-[95]`, ~2.8s):
+ * - Grid & Counter (0.0s -> 1.6s): Architectural hairlines (`scaleY: 0 -> 1`) + accelerating tabular `00 -> 100`.
+ * - Card Stack Deal (0.2s -> 1.6s): 5 high-res photos fly in from alternating diagonal offsets (`y`, `rotate`, `scale`),
+ *   locking Page 1's exact Sajek Valley sunrise photograph on top of the deck.
+ * - Clip-Path Aperture Morph (1.65s -> 2.60s): Strictly GPU `clip-path` expansion + inner lens counter-zoom
+ *   (`scale: 1.22 -> 1.05`) directly into Page 1's Hero canvas while overlapping Hero character & Navbar arrival.
  */
 export function SeamlessIntro() {
   const [visible, setVisible] = useState(() => {
@@ -88,48 +67,50 @@ export function SeamlessIntro() {
 
   useScrollLock(visible && scrollLocked);
 
-  const { contactUrls, heroUrl, imageVariant } = useMemo(() => {
+  const { deckSpots, heroUrl, imageVariant } = useMemo(() => {
     const byId = Object.fromEntries(spotsData.map((s) => [s.id, s]));
-    const isSmallViewport = typeof window !== 'undefined' && window.innerWidth < 768;
-    const variant = isSmallViewport ? 'card' : 'full';
+    const isSmall = typeof window !== 'undefined' && window.innerWidth < 768;
+    const variant = isSmall ? 'card' : 'full';
 
-    const sheets = CONTACT_SHEET_IDS.map((id) => byId[id])
-      .filter(Boolean)
-      .map((spot) => getImageSrc(spot.images?.cover ?? '', isSmallViewport ? 'card' : 'full'));
+    const deck = DECK_SPOT_IDS.map((id) => {
+      const spot = byId[id];
+      if (!spot) return null;
+      return {
+        id: spot.id,
+        name: spot.name,
+        src: getImageSrc(spot.images?.cover ?? '', isSmall ? 'card' : 'full'),
+      };
+    }).filter(Boolean);
 
     const heroSpot = byId[HERO_SPOT_ID] ?? spotsData[0];
-    const resolvedHero = getImageSrc(resolveHeroImageUrl(heroSpot), variant);
+    const resolvedHero = getImageSrc(resolveHeroUrl(heroSpot), variant);
 
-    return {
-      contactUrls: sheets,
-      heroUrl: resolvedHero,
-      imageVariant: variant,
-    };
+    return { deckSpots: deck, heroUrl: resolvedHero, imageVariant: variant };
   }, []);
 
-  // Preload Guard: decode Page 1 Hero photograph immediately on mount
+  // Preload Guard: prioritize decoding Card 5 (Hero photo) immediately on mount
   useEffect(() => {
     if (!heroUrl) return undefined;
-    const heroPreload = new Image();
-    heroPreload.decoding = 'async';
-    heroPreload.fetchPriority = 'high';
-    heroPreload.src = heroUrl;
-    heroPreload.decode?.().catch(() => {});
+    const heroImg = new Image();
+    heroImg.decoding = 'async';
+    heroImg.fetchPriority = 'high';
+    heroImg.src = heroUrl;
+    heroImg.decode?.().catch(() => {});
 
-    contactUrls.forEach((src) => {
-      if (!src) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
+    deckSpots.forEach((item) => {
+      if (!item.src) return;
+      const preload = new Image();
+      preload.decoding = 'async';
+      preload.src = item.src;
     });
     return undefined;
-  }, [heroUrl, contactUrls]);
+  }, [heroUrl, deckSpots]);
 
   const fireReveal = useCallback(() => {
     if (revealFiredRef.current) return;
     revealFiredRef.current = true;
     window.__dbIntroRevealed = true;
-    // Dispatch on microtask so listeners run after GSAP clears _context (never captured in intro ctx.revert)
+    // Dispatch on microtask outside GSAP _context so Hero & Navbar tweens are never captured
     queueMicrotask(() => {
       window.dispatchEvent(new CustomEvent('db:intro-reveal'));
     });
@@ -158,17 +139,16 @@ export function SeamlessIntro() {
     });
   }, [fireHandoff]);
 
-  // If reduced motion bypassed intro on mount, emit reveal & handoff events cleanly
   useEffect(() => {
     if (!visible) {
       fireHandoff();
     }
   }, [visible, fireHandoff]);
 
-  // Wall-clock failsafe (3.6s) guarantees scroll always unlocks even if a tab is backgrounded
+  // Hard 3.9s safety fuse guarantees scroll unlock even on backgrounded tabs
   useEffect(() => {
     if (!visible) return undefined;
-    const failsafeId = window.setTimeout(finishIntro, 3600);
+    const failsafeId = window.setTimeout(finishIntro, 3900);
     return () => {
       window.clearTimeout(failsafeId);
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -203,7 +183,7 @@ export function SeamlessIntro() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [visible, handleSkip]);
 
-  // Main 3-Beat GSAP Aperture Morph Timeline
+  // GPU-Only Kinetic Card Stack + Clip-Path Aperture Morph (~2.8s)
   useLayoutEffect(() => {
     if (!visible || !rootRef.current) return undefined;
 
@@ -222,154 +202,193 @@ export function SeamlessIntro() {
     const ctx = gsap.context(() => {
       const root = rootRef.current;
       const backdrop = root.querySelector('[data-intro-backdrop]');
-      const desktopVignettes = root.querySelector('[data-intro-desktop-vignettes]');
-      const frame = root.querySelector('[data-intro-frame]');
-      const borderEl = root.querySelector('[data-intro-frame-border]');
-      const contactSlides = root.querySelectorAll('[data-intro-contact-slide]');
-      const contactImgs = root.querySelectorAll('[data-intro-contact-img]');
-      const heroSlide = root.querySelector('[data-intro-hero-slide]');
+      const gridLines = root.querySelectorAll('[data-intro-grid-line]');
+      const counterWrap = root.querySelector('[data-intro-counter-inner]');
+      const deckWrap = root.querySelector('[data-intro-deck-wrap]');
+      const deckCards = root.querySelectorAll('[data-intro-deck-card]');
+      const heroShutter = root.querySelector('[data-intro-hero-shutter]');
       const heroImg = root.querySelector('[data-intro-hero-img]');
-      const desktopMaskFade = root.querySelector('[data-intro-desktop-fade]');
-      const mobileGradient = root.querySelector('[data-intro-mobile-gradient]');
-      const metaBar = root.querySelector('[data-intro-meta]');
+      const heroVignette = root.querySelector('[data-intro-hero-vignette]');
       const skipBtn = root.querySelector('[data-intro-skip]');
 
       const vw = window.innerWidth || 1440;
       const vh = window.innerHeight || 900;
-      const heroTargetSelector =
-        vw < 768 ? '[data-reel-mobile-hero-media]' : '[data-reel-desktop-hero-media]';
-      const heroMediaRect = document.querySelector(heroTargetSelector)?.getBoundingClientRect() ?? null;
+      const startClip = getShutterClipInset(vw, vh);
 
-      const { isMobile, startLeft, startTop, startW, startH, endRect } = getMorphFrameLayout(
-        vw,
-        vh,
-        heroMediaRect
-      );
-
-      // Initial deterministic setup
       gsap.set(root, { opacity: 1 });
       gsap.set(backdrop, { opacity: 1 });
-      gsap.set(desktopVignettes, { opacity: 0 });
-      gsap.set(frame, {
-        left: startLeft,
-        top: startTop,
-        width: startW,
-        height: startH,
-        borderRadius: 12,
+      gsap.set(gridLines, { scaleY: 0, opacity: 1, transformOrigin: 'top center' });
+      gsap.set(counterWrap, { yPercent: 18, opacity: 0 });
+      gsap.set(deckWrap, { opacity: 1 });
+      gsap.set(deckCards, { opacity: 0, scale: 0.82 });
+      gsap.set(heroShutter, {
+        clipPath: startClip,
+        y: 120,
+        rotate: -3.5,
+        scale: 0.86,
         opacity: 0,
-        scale: 0.96,
       });
-      gsap.set(borderEl, { opacity: 1 });
-      gsap.set(contactSlides, { opacity: 0 });
-      gsap.set(heroSlide, { opacity: 0 });
-      gsap.set(heroImg, { scale: 1.12, opacity: 1 });
-      gsap.set([desktopMaskFade, mobileGradient], { opacity: 0 });
-      gsap.set(metaBar, {
-        left: startLeft,
-        top: startTop + startH + 14,
-        width: startW,
-        opacity: 0,
-        y: 8,
-      });
+      gsap.set(heroImg, { scale: 1.22 });
+      gsap.set(heroVignette, { opacity: 0.25 });
       if (countRef.current) countRef.current.textContent = '00';
 
-      const counterState = { value: 0 };
+      const counterState = { val: 0 };
       const tl = gsap.timeline({ onComplete: finishIntro });
       tlRef.current = tl;
 
       /* =====================================================================
-         BEAT 1 (0.0s -> 1.3s): Editorial Contact Sheet & 00 -> 100 Readout
+         1. KINETIC GRID & ACCELERATING TABULAR COUNTER (0.0s -> 1.6s)
          ===================================================================== */
-      tl.to(frame, { opacity: 1, scale: 1, duration: 0.28, ease: 'power3.out' }, 0);
-      tl.to(metaBar, { opacity: 1, y: 0, duration: 0.26, ease: 'power3.out' }, 0.04);
+      tl.to(
+        gridLines,
+        {
+          scaleY: 1,
+          duration: 0.58,
+          stagger: 0.05,
+          ease: 'expo.out',
+        },
+        0
+      );
+
+      tl.to(
+        counterWrap,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.4,
+          ease: 'expo.out',
+        },
+        0.04
+      );
 
       tl.to(
         counterState,
         {
-          value: 100,
-          duration: 1.18,
-          ease: 'power2.inOut',
+          val: 100,
+          duration: 1.48,
+          ease: 'power3.in',
           onUpdate: () => {
             if (countRef.current) {
-              countRef.current.textContent = String(Math.round(counterState.value)).padStart(2, '0');
+              countRef.current.textContent = String(Math.round(counterState.val)).padStart(2, '0');
             }
           },
         },
         0.06
       );
 
-      const cutStep = 0.22;
-      contactSlides.forEach((slide, idx) => {
-        const at = 0.12 + idx * cutStep;
-        if (idx > 0) tl.set(contactSlides[idx - 1], { opacity: 0 }, at);
-        tl.set(slide, { opacity: 1 }, at);
-        if (contactImgs[idx]) {
-          tl.fromTo(
-            contactImgs[idx],
-            { scale: 1.08 },
-            { scale: 1.0, duration: cutStep + 0.08, ease: 'power2.out' },
-            at
-          );
-        }
+      /* =====================================================================
+         2. STAGGERED 3D PHOTO CARD STACK DEAL (0.2s -> 1.6s)
+         ===================================================================== */
+      deckCards.forEach((card, idx) => {
+        const spec = DECK_CHOREOGRAPHY[idx] ?? DECK_CHOREOGRAPHY[0];
+        tl.fromTo(
+          card,
+          {
+            x: spec.fromX,
+            y: spec.fromY,
+            rotate: spec.fromRot,
+            scale: 0.82,
+            opacity: 0,
+          },
+          {
+            x: 0,
+            y: 0,
+            rotate: spec.toRot,
+            scale: 1,
+            opacity: 1,
+            duration: 0.52,
+            ease: 'expo.out',
+          },
+          spec.at
+        );
       });
 
-      /* =====================================================================
-         BEAT 2 (1.3s -> 1.56s): Lock Page 1 Hero Image & Clear Chrome
-         ===================================================================== */
-      if (contactSlides.length > 0) {
-        tl.set(contactSlides[contactSlides.length - 1], { opacity: 0 }, 1.2);
-      }
-      tl.set(heroSlide, { opacity: 1 }, 1.2);
+      // Card 5 (Exact Hero Photo) locks atop the stacked deck
+      tl.to(
+        heroShutter,
+        {
+          y: 0,
+          rotate: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.44,
+          ease: 'expo.out',
+        },
+        1.26
+      );
 
-      tl.to(metaBar, { y: -8, opacity: 0, duration: 0.25, ease: 'power2.in' }, 1.3);
-      tl.to(borderEl, { opacity: 0, duration: 0.22, ease: 'power2.in' }, 1.32);
-
       /* =====================================================================
-         BEAT 3 (1.56s -> 2.41s): Seamless Shared-Element Morph into Page 1
+         3. CLIP-PATH APERTURE MORPH INTO PAGE 1 HERO (1.6s -> 2.75s)
          ===================================================================== */
       tl.to(
-        frame,
+        counterWrap,
         {
-          left: endRect.left,
-          top: endRect.top,
-          width: endRect.width,
-          height: endRect.height,
-          borderRadius: 0,
-          duration: 0.85,
-          ease: 'power4.inOut',
+          yPercent: -100,
+          opacity: 0,
+          duration: 0.34,
+          ease: 'power3.in',
         },
         1.56
       );
 
+      tl.to(
+        gridLines,
+        {
+          scaleY: 0,
+          opacity: 0,
+          transformOrigin: 'bottom center',
+          stagger: 0.03,
+          duration: 0.3,
+          ease: 'power2.in',
+        },
+        1.58
+      );
+
+      tl.set(deckWrap, { opacity: 0 }, 1.68);
+
+      const morphStart = 1.65;
+      const morphDuration = 0.95;
+      const morphEnd = morphStart + morphDuration; // 2.60s
+
+      tl.to(
+        heroShutter,
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          duration: morphDuration,
+          ease: 'power4.inOut',
+        },
+        morphStart
+      );
+
+      // Counter-zoom inner Hero photograph to exact Page 1 initial `scale: 1.05`
       tl.to(
         heroImg,
         {
-          scale: 1.0,
-          opacity: isMobile ? 0.55 : 1,
-          duration: 0.85,
+          scale: 1.05,
+          duration: morphDuration,
           ease: 'power4.inOut',
         },
-        1.56
+        morphStart
       );
 
-      if (isMobile) {
-        tl.to(mobileGradient, { opacity: 1, duration: 0.65, ease: 'power2.out' }, 1.66);
-      } else {
-        tl.to(desktopMaskFade, { opacity: 1, duration: 0.68, ease: 'power2.out' }, 1.66);
-        tl.to(desktopVignettes, { opacity: 1, duration: 0.68, ease: 'power2.out' }, 1.66);
-      }
+      tl.to(
+        heroVignette,
+        {
+          opacity: 1,
+          duration: 0.72,
+          ease: 'power2.out',
+        },
+        morphStart + 0.1
+      );
 
-      // Overlap Page 1 Hero headline + Navbar entrance directly into morph settle ("-=0.45")
-      const morphEndLabel = 1.56 + 0.85;
-      const overlapAt = morphEndLabel - 0.45; // 1.96s
-
+      // Overlap Hero split-character headline & Navbar glide ("-=0.45")
+      const overlapAt = morphEnd - 0.45; // 2.15s
       tl.call(fireReveal, null, overlapAt);
-      // Fade backdrop & vignette scrim as Page 1 & Navbar emerge
       tl.to(skipBtn, { opacity: 0, duration: 0.18, ease: 'power2.out' }, overlapAt);
-      tl.to(backdrop, { opacity: 0, duration: 0.34, ease: 'power2.out' }, overlapAt);
+      tl.to(backdrop, { opacity: 0, duration: 0.3, ease: 'power2.out' }, overlapAt);
 
-      // Once morph frame aligns with Page 1's identical hero surface, dissolve overlay cleanly
-      tl.to(root, { opacity: 0, duration: 0.18, ease: 'power1.out' }, morphEndLabel - 0.16);
+      // Dissolve seamlessly onto matching live Hero surface underneath
+      tl.to(root, { opacity: 0, duration: 0.24, ease: 'power1.out' }, morphEnd - 0.12);
     }, rootRef);
 
     return () => {
@@ -389,124 +408,112 @@ export function SeamlessIntro() {
       role="presentation"
       className="fixed inset-0 z-[95] overflow-hidden select-none"
     >
-      {/* Obsidian Stage Backdrop matched identically to ReelCinemaStage `#040507` */}
+      {/* Solid #0A0A0B Stage Backdrop */}
       <div
         data-intro-backdrop
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[#040507]"
+        className="pointer-events-none fixed inset-0 bg-[#0A0A0B]"
       />
 
-      {/* Desktop Vignettes matching ReelCinemaStage Layer 3 seamlessly during morph handoff */}
-      <div data-intro-desktop-vignettes aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to bottom, rgba(4, 5, 7, 0.72) 0%, rgba(4, 5, 7, 0.16) 36%, rgba(4, 5, 7, 0.28) 68%, rgba(4, 5, 7, 0.92) 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 84% 72% at 50% 50%, rgba(4, 5, 7, 0) 32%, rgba(4, 5, 7, 0.68) 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(50% 48% at 24% 52%, rgba(245, 158, 11, 0.16), transparent 72%)',
-          }}
-        />
+      {/* Subtle Vertical Architectural Grid Lines */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-10">
+        {GRID_COLUMNS.map((pct) => (
+          <span
+            key={pct}
+            data-intro-grid-line
+            className="absolute top-0 bottom-0 w-px bg-white/[0.08] will-change-transform"
+            style={{ left: `${pct}%` }}
+          />
+        ))}
       </div>
 
-      {/* Centered Aperture Frame -> Morphs Edge-to-Edge into Page 1 Hero Photo */}
+      {/* Centered Kinetic Photo Card Stack (Cards 1-4) */}
       <div
-        data-intro-frame
+        data-intro-deck-wrap
         aria-hidden="true"
-        className="pointer-events-none absolute overflow-hidden bg-[#040507]"
+        className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center"
       >
-        {contactUrls.map((src, idx) => (
-          <div key={`intro-sheet-${CONTACT_SHEET_IDS[idx]}`} data-intro-contact-slide className="absolute inset-0">
+        {deckSpots.map((item, idx) => (
+          <div
+            key={item.id}
+            data-intro-deck-card={idx}
+            className="absolute aspect-[4/5] w-[min(74vw,300px)] overflow-hidden rounded-xl border border-white/15 bg-[#0A0A0B] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] will-change-transform md:aspect-[16/10] md:w-[min(42vw,520px)]"
+          >
             <img
-              data-intro-contact-img
-              src={src}
+              src={item.src}
               alt=""
               loading="eager"
               decoding="async"
               draggable={false}
-              className="h-full w-full object-cover object-center will-change-transform"
+              className="h-full w-full object-cover object-center"
             />
           </div>
         ))}
+      </div>
 
-        {/* 5th / Hero Lock Frame: Exact Page 1 Sajek Valley Sunrise Photograph */}
-        <div data-intro-hero-slide className="absolute inset-0">
-          <img
-            data-intro-hero-img
-            src={heroUrl}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-            draggable={false}
-            className="h-full w-full object-cover object-center will-change-transform"
-          />
+      {/* Card 5 / Shared-Element Clip-Path Morph Shutter (Hero Sajek Sunrise) */}
+      <div
+        data-intro-hero-shutter
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-30 overflow-hidden bg-[#0A0A0B] will-change-[clip-path,transform,opacity]"
+      >
+        <img
+          data-intro-hero-img
+          src={heroUrl}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="sync"
+          draggable={false}
+          className="h-full w-full object-cover object-center will-change-transform"
+        />
 
-          {/* Desktop left-edge feather matching ReelCinemaStage's horizontal fade mask */}
+        {/* Obsidian Vignettes matched 1:1 with Page 1 Hero canvas */}
+        <div data-intro-hero-vignette className="pointer-events-none absolute inset-0">
           <div
-            data-intro-desktop-fade
-            className="pointer-events-none absolute inset-0"
+            className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(to left, rgba(4, 5, 7, 0) 36%, rgba(4, 5, 7, 0.42) 66%, rgba(4, 5, 7, 1) 94%)',
+                'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.18) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
             }}
           />
-
-          {/* Mobile darkening gradient matching ReelCinemaStage mobile Act 01 */}
           <div
-            data-intro-mobile-gradient
-            className="pointer-events-none absolute inset-0"
+            className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(to bottom, rgba(4, 5, 7, 0.8) 0%, rgba(4, 5, 7, 0.45) 45%, rgba(4, 5, 7, 0.96) 100%)',
+                'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.62) 100%)',
             }}
           />
         </div>
-
-        {/* Crisp 1px Architectural Hairline Border */}
-        <div
-          data-intro-frame-border
-          className="pointer-events-none absolute inset-0 rounded-[inherit] border border-white/15"
-        />
       </div>
 
-      {/* Beat 1 & 2 Quiet Editorial Caption + Tabular Progress Counter */}
+      {/* Oversized Accelerating Tabular Counter + Archival Label */}
       <div
         data-intro-meta
         aria-hidden="true"
-        className="pointer-events-none absolute z-20 flex items-center justify-between gap-4 px-0.5 text-white"
+        className="pointer-events-none fixed bottom-6 left-6 z-40 overflow-hidden sm:bottom-9 sm:left-10"
       >
-        <span className="font-mono text-[10px] font-medium tracking-[0.22em] text-stone-300 uppercase sm:text-[11px]">
-          BANGLADESH · 48 PLACES
-        </span>
-
-        <span
-          ref={countRef}
-          data-intro-counter
-          className="font-mono text-xs font-medium tracking-[0.14em] text-stone-100 tabular-nums sm:text-sm"
-        >
-          00
-        </span>
+        <div data-intro-counter-inner className="flex items-baseline gap-4 text-white will-change-transform sm:gap-6">
+          <span
+            ref={countRef}
+            data-intro-counter
+            className="font-display leading-none font-bold tracking-[-0.04em] text-white tabular-nums"
+            style={{ fontSize: 'clamp(3.2rem, 8vw, 6.2rem)' }}
+          >
+            00
+          </span>
+          <span className="font-mono text-[10px] font-medium tracking-[0.22em] text-stone-300 uppercase sm:text-[11px]">
+            BANGLADESH · 48 PLACES
+          </span>
+        </div>
       </div>
 
-      {/* Quiet Bottom-Right Skip Control */}
+      {/* Quiet Bottom-Right Skip Action */}
       <button
         type="button"
         data-intro-skip
         onClick={handleSkip}
-        className="fixed right-5 bottom-5 z-30 rounded-lg px-3 py-1.5 font-mono text-[11px] font-medium tracking-[0.16em] text-white uppercase opacity-40 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:right-8 sm:bottom-7"
+        className="fixed right-6 bottom-6 z-50 rounded-lg px-3 py-1.5 font-mono text-[11px] font-medium tracking-[0.16em] text-white uppercase opacity-40 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:right-10 sm:bottom-9"
       >
         Skip
       </button>
