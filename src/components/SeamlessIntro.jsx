@@ -4,29 +4,76 @@ import { useScrollLock } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger } from '@animations';
 import { getImageSrc } from '@utils';
 
-// 3 curated frames (Hills -> Sea -> Forest) unveiled before locking the exact Hero photograph
-const STRIP_SPOT_IDS = ['nafakhum-waterfall', 'coxs-bazar', 'sundarbans'];
+// Curated living landscape sequence gliding inside the letterforms before locking onto Page 1 Hero
+const PRELUDE_SPOT_IDS = ['nafakhum-waterfall', 'coxs-bazar'];
 const HERO_SPOT_ID = 'sajek-valley';
+const PORTAL_LETTERS = [...'BANGLADESH'];
 
 function resolveHeroUrl(spot) {
   if (!spot) return '';
   return spot.images?.gallery?.[1] ?? spot.images?.cover ?? '';
 }
 
-function getFrameGeometry(vw, vh) {
-  const isMobile = vw < 768;
-  let frameW = isMobile ? Math.min(vw * 0.78, 320) : Math.min(vw * 0.48, 620);
-  let frameH = isMobile ? frameW * (5 / 4) : frameW * (10 / 16);
+function measureLetterLStem(wordmarkEl) {
+  const style = window.getComputedStyle(wordmarkEl);
+  const fontSize = parseFloat(style.fontSize) || 64;
+  const fontWeight = style.fontWeight || '900';
+  const fontFamily = style.fontFamily || '"Inter Tight", sans-serif';
+  const fallback = { centerOffsetX: fontSize * 0.145, halfWidthX: fontSize * 0.095 };
 
-  if (frameH > vh * 0.56) {
-    frameH = vh * 0.56;
-    frameW = isMobile ? frameH * (4 / 5) : frameH * (16 / 10);
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 240;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return fallback;
+
+    const REF_SIZE = 160;
+    const DRAW_X = 24;
+    const BASELINE_Y = 192;
+
+    ctx.clearRect(0, 0, 240, 240);
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `${fontWeight} ${REF_SIZE}px ${fontFamily}`;
+    ctx.fillText('L', DRAW_X, BASELINE_Y);
+
+    const { data, width, height } = ctx.getImageData(0, 0, 240, 240);
+
+    // Find vertical ink bounds of 'L'
+    let topY = height;
+    let botY = -1;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (data[(y * width + x) * 4 + 3] >= 240) {
+          if (y < topY) topY = y;
+          if (y > botY) botY = y;
+          break;
+        }
+      }
+    }
+    if (botY <= topY) return fallback;
+
+    // Sample strictly across the vertical stem at 42% down from cap top (well above bottom foot)
+    const scanY = Math.round(topY + (botY - topY) * 0.42);
+    let minX = width;
+    let maxX = -1;
+    for (let x = 0; x < width; x++) {
+      if (data[(scanY * width + x) * 4 + 3] >= 240) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+      }
+    }
+    if (maxX <= minX) return fallback;
+
+    const scaleToCss = fontSize / REF_SIZE;
+    const centerOffsetX = ((minX + maxX) * 0.5 - DRAW_X) * scaleToCss;
+    const halfWidthX = (maxX - minX) * 0.5 * scaleToCss;
+    if (halfWidthX < 2) return fallback;
+    return { centerOffsetX, halfWidthX };
+  } catch {
+    return fallback;
   }
-
-  const hPct = Math.max(4, Math.min(44, (((vw - frameW) * 0.5) / Math.max(1, vw)) * 100));
-  const vPct = Math.max(8, Math.min(42, (((vh - frameH) * 0.5) / Math.max(1, vh)) * 100));
-
-  return { hPct, vPct };
 }
 
 function decodeImage(src, highPriority = false) {
@@ -63,13 +110,13 @@ function decodeImage(src, highPriority = false) {
 }
 
 /**
- * Architectural Aperture Opening Sequence (`z-[95]`, ~2.4s):
- * - Pre-decode Gate: Awaits `document.fonts.ready` + `img.decode()` (max 900ms) for zero-stutter first paint.
- * - Act 1 (0.00s -> 1.25s): Weighted vertical mask opens a single centered frame while gliding Hills -> Sea -> Forest
- *   with vertical masked wipes + subtle inner scale, synchronized to a hairline rule & tabular percentage.
- * - Act 2 (1.25s -> 1.45s): Locks seamlessly onto Page 1's exact Sajek Valley Hero frame and exhales footer chrome.
- * - Act 3 (1.45s -> 2.40s): Expands symmetrically edge-to-edge (`power4.inOut` via numeric proxy `clip-path`) with lens
- *   counter-zoom (`1.10 -> 1.05`), handing momentum to `Navbar` & Hero headline reveal before zero-blink dissolve.
+ * Living Typography Fly-Through Portal (`z-[95]`, ~2.6s):
+ * - Pre-decode Gate: Awaits `document.fonts.ready` + `img.decode()` (capped at 900ms) for zero frame drops.
+ * - Beat 1 (0.00s -> 1.15s): Horizontal slit reveal unveils monumental `BANGLADESH` over `mix-blend-mode: multiply`,
+ *   allowing misty hills & sunlit coast to glide vividly inside the letterforms while `বাংলাদেশ` + coordinates enter.
+ * - Beat 2 (1.15s -> 1.45s): Cross-locks onto Page 1's exact Sajek Valley Hero canvas and softly exhales editorial overlays.
+ * - Beat 3 (1.45s -> 2.60s): Measures exact stem of center letter `L` and drives camera straight through (`scale: 1 -> targetScale`,
+ *   `expo.inOut`), handing momentum to Navbar & Hero headline before pixel-locked cross-dissolve.
  */
 export function SeamlessIntro() {
   const [visible, setVisible] = useState(() => {
@@ -83,8 +130,8 @@ export function SeamlessIntro() {
   const [scrollLocked, setScrollLocked] = useState(true);
 
   const rootRef = useRef(null);
+  const stemCharRef = useRef(null);
   const tlRef = useRef(null);
-  const countRef = useRef(null);
   const cancelledRef = useRef(false);
   const revealFiredRef = useRef(false);
   const handoffFiredRef = useRef(false);
@@ -93,17 +140,16 @@ export function SeamlessIntro() {
 
   useScrollLock(visible && scrollLocked);
 
-  const { stripSpots, heroUrl, imageVariant } = useMemo(() => {
+  const { preludePhotos, heroUrl, imageVariant } = useMemo(() => {
     const byId = Object.fromEntries(spotsData.map((s) => [s.id, s]));
     const isSmall = typeof window !== 'undefined' && window.innerWidth < 768;
     const variant = isSmall ? 'card' : 'full';
 
-    const strip = STRIP_SPOT_IDS.map((id) => {
+    const prelude = PRELUDE_SPOT_IDS.map((id) => {
       const spot = byId[id];
       if (!spot) return null;
       return {
         id: spot.id,
-        name: spot.name,
         src: getImageSrc(spot.images?.cover ?? '', variant),
       };
     }).filter(Boolean);
@@ -111,7 +157,7 @@ export function SeamlessIntro() {
     const heroSpot = byId[HERO_SPOT_ID] ?? spotsData[0];
     const resolvedHero = getImageSrc(resolveHeroUrl(heroSpot), variant);
 
-    return { stripSpots: strip, heroUrl: resolvedHero, imageVariant: variant };
+    return { preludePhotos: prelude, heroUrl: resolvedHero, imageVariant: variant };
   }, []);
 
   const fireReveal = useCallback(() => {
@@ -154,10 +200,10 @@ export function SeamlessIntro() {
     }
   }, [visible, fireHandoff]);
 
-  // Hard 4.5s safety fuse guarantees scroll unlock even on backgrounded tabs or stalled networks
+  // Hard 4.7s safety fuse guarantees scroll unlock on stalled networks or backgrounded tabs
   useEffect(() => {
     if (!visible) return undefined;
-    const failsafeId = window.setTimeout(finishIntro, 4500);
+    const failsafeId = window.setTimeout(finishIntro, 4700);
     return () => {
       window.clearTimeout(failsafeId);
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -194,7 +240,7 @@ export function SeamlessIntro() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [visible, handleSkip]);
 
-  // Pre-decode Gate + Single Continuous Architectural Aperture Sequence (~2.4s)
+  // Pre-decode Gate + 3-Beat Living Typography Fly-Through Portal (~2.62s)
   useLayoutEffect(() => {
     if (!visible || !rootRef.current) return undefined;
 
@@ -216,22 +262,16 @@ export function SeamlessIntro() {
 
     const ctx = gsap.context(() => {
       const root = rootRef.current;
-      const backdrop = root.querySelector('[data-intro-backdrop]');
-      const topRule = root.querySelector('[data-intro-top-rule]');
-      const aperture = root.querySelector('[data-intro-aperture]');
-      const stripStage = root.querySelector('[data-intro-strip-stage]');
-      const stripFrames = Array.from(root.querySelectorAll('[data-intro-strip-frame]'));
-      const stripImgs = Array.from(root.querySelectorAll('[data-intro-strip-img]'));
-      const heroLayer = root.querySelector('[data-intro-hero-layer]');
-      const heroImg = root.querySelector('[data-intro-hero-img]');
-      const heroVignette = root.querySelector('[data-intro-hero-vignette]');
-      const footer = root.querySelector('[data-intro-footer]');
-      const progressRule = root.querySelector('[data-intro-progress]');
+      const photoStage = root.querySelector('[data-portal-photo-stage]');
+      const photo0 = root.querySelector('[data-portal-photo="0"]');
+      const photo1 = root.querySelector('[data-portal-photo="1"]');
+      const photo2 = root.querySelector('[data-portal-photo="2"]');
+      const heroVignette = root.querySelector('[data-portal-hero-vignette]');
+      const mask = root.querySelector('[data-portal-mask]');
+      const wordmarkClip = root.querySelector('[data-portal-wordmark-clip]');
+      const wordmark = root.querySelector('[data-portal-wordmark]');
+      const overlay = root.querySelector('[data-portal-overlay]');
       const skipBtn = root.querySelector('[data-intro-skip]');
-
-      const vw = window.innerWidth || 1440;
-      const vh = window.innerHeight || 900;
-      const { hPct, vPct } = getFrameGeometry(vw, vh);
 
       const promotedLayers = [];
       const promote = (el, props) => {
@@ -247,308 +287,229 @@ export function SeamlessIntro() {
       };
       clearWillChangeRef.current = clearWillChange;
 
-      // Promote strictly the animated layers before GPU composition begins
-      promote(aperture, 'clip-path, opacity');
-      promote(heroLayer, 'clip-path');
-      promote(heroImg, 'transform');
-      promote(stripFrames[1], 'clip-path');
-      promote(stripFrames[2], 'clip-path');
-      stripImgs.forEach((img) => promote(img, 'transform'));
-      promote(progressRule, 'transform');
-      promote(footer, 'transform, opacity');
+      // Promote strictly the animated compositor layers before motion starts
+      promote(root, 'opacity');
+      promote(photoStage, 'transform');
+      promote(photo1, 'opacity');
+      promote(photo2, 'opacity');
+      promote(mask, 'transform, opacity');
+      promote(wordmarkClip, 'clip-path');
+      promote(overlay, 'transform, opacity');
 
-      // Numeric proxies prevent Chromium CSS inset() shorthand collapsing from breaking 4-edge symmetry
-      const apertureClip = {
-        top: 100 - vPct,
-        right: hPct,
-        bottom: vPct,
-        left: hPct,
-        radius: 2,
-      };
-      const applyApertureClip = () => {
-        if (!aperture) return;
-        aperture.style.clipPath = `inset(${apertureClip.top.toFixed(3)}% ${apertureClip.right.toFixed(3)}% ${apertureClip.bottom.toFixed(3)}% ${apertureClip.left.toFixed(3)}% round ${apertureClip.radius.toFixed(2)}px)`;
+      // Numeric proxy for Beat 1 slit aperture prevents CSS inset() shorthand collapsing
+      const slitClip = { v: 50 };
+      const applySlitClip = () => {
+        if (!wordmarkClip) return;
+        const pct = slitClip.v.toFixed(3);
+        wordmarkClip.style.clipPath = `inset(${pct}% 0% ${pct}% 0%)`;
       };
 
-      const frame1Clip = { top: 100 };
-      const applyFrame1Clip = () => {
-        if (stripFrames[1]) stripFrames[1].style.clipPath = `inset(${frame1Clip.top.toFixed(3)}% 0% 0% 0%)`;
-      };
-
-      const frame2Clip = { top: 100 };
-      const applyFrame2Clip = () => {
-        if (stripFrames[2]) stripFrames[2].style.clipPath = `inset(${frame2Clip.top.toFixed(3)}% 0% 0% 0%)`;
-      };
-
-      const heroClip = { top: 100 - vPct };
-      const applyHeroClip = () => {
-        if (!heroLayer) return;
-        heroLayer.style.clipPath = `inset(${heroClip.top.toFixed(3)}% 0% ${vPct.toFixed(3)}% 0%)`;
-      };
-
-      // Frame 0 initial paint: pure #09090B stage + closed aperture + 00%
+      // Frame 0 initial paint: pitch-black mask + closed horizontal slit + subtle skip button
       gsap.set(root, { opacity: 1 });
-      gsap.set(backdrop, { opacity: 1 });
-      gsap.set(topRule, { scaleX: 0, opacity: 1, force3D: true });
-      gsap.set(aperture, { opacity: 1 });
-      applyApertureClip();
-      gsap.set(stripStage, {
-        top: `${vPct.toFixed(3)}%`,
-        bottom: `${vPct.toFixed(3)}%`,
-        left: `${hPct.toFixed(3)}%`,
-        right: `${hPct.toFixed(3)}%`,
-        opacity: 1,
-        visibility: 'visible',
-      });
-      if (stripFrames[0]) stripFrames[0].style.clipPath = 'inset(0% 0% 0% 0%)';
-      applyFrame1Clip();
-      applyFrame2Clip();
-      gsap.set(stripImgs, { scale: 1.08, force3D: true });
-      applyHeroClip();
-      gsap.set(heroImg, { scale: 1.1, force3D: true });
-      gsap.set(heroVignette, { opacity: 0.35 });
-      gsap.set(footer, { opacity: 0, y: 8, force3D: true });
-      gsap.set(progressRule, { scaleX: 0, force3D: true });
-      if (countRef.current) countRef.current.textContent = '00%';
+      gsap.set(photoStage, { scale: 1.16, force3D: true });
+      gsap.set(photo0, { opacity: 1 });
+      gsap.set(photo1, { opacity: 0 });
+      gsap.set(photo2, { opacity: 0 });
+      gsap.set(heroVignette, { opacity: 0.22 });
+      gsap.set(mask, { scale: 1, opacity: 1, force3D: true });
+      applySlitClip();
+      gsap.set(overlay, { y: 12, opacity: 0, force3D: true });
 
       const startChoreography = () => {
         if (cancelledRef.current || exitedRef.current || !rootRef.current) return;
 
         ctx.add(() => {
-          const counterState = { val: 0 };
+          const vw = window.innerWidth || 1440;
+          const vh = window.innerHeight || 900;
+
+          // Measure center letter `L` vertical stem at final resting letter-spacing (`-0.02em`)
+          let originX = vw * 0.5;
+          let originY = vh * 0.5;
+          let targetScale = 64;
+
+          if (stemCharRef.current && mask && wordmark) {
+            const stemRect = stemCharRef.current.getBoundingClientRect();
+            const maskRect = mask.getBoundingClientRect();
+            const { centerOffsetX, halfWidthX } = measureLetterLStem(wordmark);
+
+            originX = stemRect.left - maskRect.left + centerOffsetX;
+            originY = stemRect.top - maskRect.top + stemRect.height * 0.5;
+
+            const maxDx = Math.max(originX, vw - originX);
+            const maxDy = Math.max(originY, vh - originY);
+            const safeHalfX = Math.max(3, halfWidthX * 0.85);
+            const safeHalfY = Math.max(10, stemRect.height * 0.28);
+            targetScale = Math.max(
+              64,
+              Math.min(140, Math.ceil(Math.max(maxDx / safeHalfX, maxDy / safeHalfY) * 1.45))
+            );
+          }
+
+          gsap.set(mask, {
+            transformOrigin: `${originX.toFixed(2)}px ${originY.toFixed(2)}px`,
+            scale: 1,
+            opacity: 1,
+            force3D: true,
+          });
+          gsap.set(wordmark, { letterSpacing: '-0.06em' });
+
           const tl = gsap.timeline({ onComplete: finishIntro });
           tlRef.current = tl;
 
           /* =================================================================
-             ACT 1 — WEIGHTED CURTAIN & EDITORIAL FILM STRIP (0.00s -> 1.25s)
+             CONTINUOUS LIVING LENS DRIFT (0.00s -> 2.45s, settles at scale 1.05)
              ================================================================= */
           tl.to(
-            topRule,
+            photoStage,
             {
-              scaleX: 1,
-              duration: 0.55,
-              ease: 'power3.out',
+              scale: 1.05,
+              duration: 2.45,
+              ease: 'power2.out',
               force3D: true,
             },
             0
           );
 
+          /* =================================================================
+             BEAT 1 — SLIT REVEAL & LIVING LETTERS (0.00s -> 1.15s)
+             ================================================================= */
           tl.to(
-            footer,
+            slitClip,
             {
-              opacity: 1,
-              y: 0,
-              duration: 0.45,
-              ease: 'power3.out',
-              force3D: true,
-            },
-            0
-          );
-
-          tl.to(
-            apertureClip,
-            {
-              top: vPct,
+              v: 0,
               duration: 0.75,
               ease: 'power4.out',
-              onUpdate: applyApertureClip,
+              onUpdate: applySlitClip,
             },
             0
           );
 
-          if (stripImgs[0]) {
-            tl.to(
-              stripImgs[0],
-              {
-                scale: 1.02,
-                duration: 0.85,
-                ease: 'power2.out',
-                force3D: true,
-              },
-              0
-            );
-          }
+          tl.call(
+            () => {
+              if (wordmarkClip) {
+                wordmarkClip.style.clipPath = 'none';
+                wordmarkClip.style.willChange = 'auto';
+              }
+            },
+            null,
+            0.78
+          );
 
-          // Continuous hairline progress & tabular-nums percentage
           tl.to(
-            progressRule,
+            wordmark,
             {
-              scaleX: 1,
-              duration: 1.25,
-              ease: 'power2.inOut',
+              letterSpacing: '-0.02em',
+              duration: 1.05,
+              ease: 'power3.out',
+            },
+            0
+          );
+
+          tl.to(
+            overlay,
+            {
+              y: 0,
+              opacity: 0.85,
+              duration: 0.65,
+              ease: 'power3.out',
               force3D: true,
             },
-            0
+            0.16
           );
 
-          tl.to(
-            counterState,
-            {
-              val: 100,
-              duration: 1.25,
-              ease: 'power2.inOut',
-              onUpdate: () => {
-                if (countRef.current) {
-                  countRef.current.textContent = `${String(Math.round(counterState.val)).padStart(2, '0')}%`;
-                }
-              },
-            },
-            0
-          );
-
-          // Frame 2 (Sea) vertical mask wipe + subtle inner glide
-          if (stripFrames[1]) {
+          // Cross-glide misty hills -> sunlit sea inside the giant letters
+          if (photo1) {
             tl.to(
-              frame1Clip,
+              photo1,
               {
-                top: 0,
-                duration: 0.46,
-                ease: 'power3.inOut',
-                onUpdate: applyFrame1Clip,
+                opacity: 1,
+                duration: 0.48,
+                ease: 'power2.inOut',
               },
-              0.48
-            );
-          }
-          if (stripImgs[1]) {
-            tl.to(
-              stripImgs[1],
-              {
-                scale: 1.02,
-                duration: 0.54,
-                ease: 'power2.out',
-                force3D: true,
-              },
-              0.48
-            );
-          }
-
-          // Frame 3 (Forest) vertical mask wipe + subtle inner glide
-          if (stripFrames[2]) {
-            tl.to(
-              frame2Clip,
-              {
-                top: 0,
-                duration: 0.43,
-                ease: 'power3.inOut',
-                onUpdate: applyFrame2Clip,
-              },
-              0.82
-            );
-          }
-          if (stripImgs[2]) {
-            tl.to(
-              stripImgs[2],
-              {
-                scale: 1.02,
-                duration: 0.5,
-                ease: 'power2.out',
-                force3D: true,
-              },
-              0.82
+              0.42
             );
           }
 
           /* =================================================================
-             ACT 2 — HERO FRAME LOCK & CHROME EXHALE (1.12s -> 1.45s)
+             BEAT 2 — HERO LOCK & EXHALE (0.88s -> 1.45s)
              ================================================================= */
-          tl.to(
-            heroClip,
-            {
-              top: vPct,
-              duration: 0.33,
-              ease: 'power3.out',
-              onUpdate: applyHeroClip,
-            },
-            1.12
-          );
+          if (photo2) {
+            tl.to(
+              photo2,
+              {
+                opacity: 1,
+                duration: 0.44,
+                ease: 'power2.inOut',
+              },
+              0.88
+            );
+          }
 
           tl.to(
-            [footer, topRule],
+            overlay,
             {
+              y: -10,
               opacity: 0,
-              y: 10,
               duration: 0.3,
               ease: 'power2.in',
               force3D: true,
             },
-            1.25
+            1.15
           );
 
           tl.to(
             skipBtn,
             {
               opacity: 0,
-              duration: 0.2,
+              duration: 0.22,
               ease: 'power2.out',
             },
-            1.35
+            1.25
           );
 
           /* =================================================================
-             ACT 3 — BUTTERY SEAMLESS MORPH INTO HERO (1.45s -> 2.42s)
+             BEAT 3 — DIVE-THROUGH PORTAL & MOMENTUM HANDOFF (1.45s -> 2.62s)
              ================================================================= */
-          const morphStart = 1.45;
-          const morphDuration = 0.95;
-          const morphEnd = morphStart + morphDuration; // 2.40s
-
-          // Single compositor clip-path during expansion (strip stage hidden cleanly underneath)
-          tl.call(
-            () => {
-              if (stripStage) {
-                stripStage.style.opacity = '0';
-                stripStage.style.visibility = 'hidden';
-              }
-              if (heroLayer) {
-                heroLayer.style.clipPath = 'none';
-                heroLayer.style.willChange = 'auto';
-              }
-            },
-            null,
-            morphStart
-          );
+          const diveStart = 1.45;
+          const diveDuration = 1.15;
+          const diveEnd = diveStart + diveDuration; // 2.60s
 
           tl.to(
-            apertureClip,
+            mask,
             {
-              top: 0,
-              right: 0,
-              bottom: 0,
-              left: 0,
-              radius: 0,
-              duration: morphDuration,
-              ease: 'power4.inOut',
-              onUpdate: applyApertureClip,
-            },
-            morphStart
-          );
-
-          tl.to(
-            heroImg,
-            {
-              scale: 1.05,
-              duration: morphDuration,
-              ease: 'power4.inOut',
+              scale: targetScale,
+              duration: diveDuration,
+              ease: 'expo.inOut',
               force3D: true,
             },
-            morphStart
+            diveStart
           );
 
           tl.to(
             heroVignette,
             {
               opacity: 1,
-              duration: 0.68,
+              duration: 0.72,
               ease: 'power2.out',
             },
-            morphStart + 0.08
+            diveStart
           );
 
-          // Momentum handoff ("-=0.45") overlapping expansion tail velocity into Navbar & Headline
-          const overlapAt = morphEnd - 0.45; // 1.95s
-          tl.call(fireReveal, null, overlapAt);
-          tl.to(backdrop, { opacity: 0, duration: 0.25, ease: 'power2.out' }, overlapAt);
+          // Momentum handoff ("-=0.45") as white letterforms rush past viewport edges
+          tl.call(fireReveal, null, diveEnd - 0.45); // 2.15s
 
-          // Zero-blink cross-dissolve once pixel alignment & scale (1.05) match Hero underneath
+          // Fade multiply mask smoothly once solid white stem fills 100% of screen
+          tl.to(
+            mask,
+            {
+              opacity: 0,
+              duration: 0.18,
+              ease: 'power2.out',
+            },
+            2.28
+          );
+
+          // Final zero-blink cross-dissolve onto matching Page 1 Hero canvas underneath
           tl.to(
             root,
             {
@@ -556,7 +517,7 @@ export function SeamlessIntro() {
               duration: 0.2,
               ease: 'power1.out',
             },
-            2.22
+            2.42
           );
         });
       };
@@ -565,7 +526,7 @@ export function SeamlessIntro() {
       const decodeAll = Promise.all([
         fontsReady,
         decodeImage(heroUrl, true),
-        ...stripSpots.map((item) => decodeImage(item.src, false)),
+        ...preludePhotos.map((item) => decodeImage(item.src, false)),
       ]);
       const timeoutGate = new Promise((resolve) => {
         decodeTimerId = window.setTimeout(resolve, 900);
@@ -587,7 +548,7 @@ export function SeamlessIntro() {
       clearWillChangeRef.current();
       ctx.revert();
     };
-  }, [visible, heroUrl, stripSpots, fireReveal, finishIntro]);
+  }, [visible, heroUrl, preludePhotos, fireReveal, finishIntro]);
 
   if (!visible) return null;
 
@@ -597,122 +558,115 @@ export function SeamlessIntro() {
       data-seamless-intro
       data-variant={imageVariant}
       role="presentation"
-      className="fixed inset-0 z-[95] overflow-hidden select-none"
+      className="fixed inset-0 z-[95] isolate overflow-hidden bg-black select-none"
     >
-      {/* Pure obsidian stage matching Hero opening tone */}
+      {/* LAYER A — Living photographic backdrop matching Page 1 Hero (`inset-0 md:-inset-4` & `scale: 1.05` final) */}
       <div
-        data-intro-backdrop
+        data-portal-backdrop
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[#09090B]"
-      />
-
-      {/* Subtle architectural top framing hairline */}
-      <div
-        data-intro-top-rule
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-5 top-6 z-30 h-px origin-left bg-white/[0.08] sm:inset-x-10 sm:top-8"
-      />
-
-      {/* Single weighted architectural aperture: film strip -> exact Sajek Hero frame */}
-      <div
-        data-intro-aperture
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-20 overflow-hidden bg-[#09090B]"
+        className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[#0A0A0B]"
       >
-        {/* Curated 3-frame Editorial Film Strip (Hills -> Sea -> Forest) */}
         <div
-          data-intro-strip-stage
-          className="pointer-events-none absolute overflow-hidden bg-[#09090B]"
+          data-portal-photo-stage
+          className="pointer-events-none absolute inset-0 md:-inset-4"
         >
-          {stripSpots.map((item, idx) => (
-            <div
-              key={item.id}
-              data-intro-strip-frame={idx}
-              className="absolute inset-0 overflow-hidden"
-            >
-              <img
-                data-intro-strip-img={idx}
-                src={item.src}
-                alt=""
-                loading="eager"
-                decoding="async"
-                draggable={false}
-                className="h-full w-full object-cover object-center"
-              />
-            </div>
-          ))}
-        </div>
-
-        {/* Shared-element Sajek Valley Hero Lock matching Page 1 (`inset-0 md:-inset-4` & `scale-105`) 1:1 */}
-        <div
-          data-intro-hero-layer
-          className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-[#09090B]"
-        >
-          <div className="pointer-events-none absolute inset-0 md:-inset-4">
+          {preludePhotos.map((item, idx) => (
             <img
-              data-intro-hero-img
-              src={heroUrl}
+              key={item.id}
+              data-portal-photo={idx}
+              src={item.src}
               alt=""
               loading="eager"
-              fetchPriority="high"
               decoding="async"
               draggable={false}
-              className="h-full w-full object-cover object-center"
+              className={`absolute inset-0 h-full w-full object-cover object-center ${idx === 0 ? 'z-0' : 'z-10'}`}
             />
+          ))}
 
-            {/* Obsidian Vignettes matched 1:1 with Page 1 Hero */}
-            <div data-intro-hero-vignette className="pointer-events-none absolute inset-0">
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.18) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
-                }}
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.62) 100%)',
-                }}
-              />
-            </div>
+          <img
+            data-portal-photo={2}
+            src={heroUrl}
+            alt=""
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            className="absolute inset-0 z-20 h-full w-full object-cover object-center"
+          />
+
+          {/* Obsidian Vignettes matched 1:1 with Page 1 Hero */}
+          <div data-portal-hero-vignette className="pointer-events-none absolute inset-0 z-30">
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.18) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.62) 100%)',
+              }}
+            />
           </div>
         </div>
       </div>
 
-      {/* Restrained typographic bottom bar + hairline progress + tabular percentage */}
+      {/* LAYER B — Pitch-Black Cutout Mask (`mix-blend-multiply`): white glyphs expose Layer A cleanly */}
       <div
-        data-intro-footer
+        data-portal-mask
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-5 bottom-5 z-40 flex items-center gap-4 border-t border-white/[0.08] pt-3.5 sm:inset-x-10 sm:bottom-7 sm:gap-8 sm:pt-4"
+        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black mix-blend-multiply"
       >
-        <span className="shrink-0 font-mono text-[10px] font-medium tracking-[0.22em] text-stone-300 uppercase sm:text-[11px]">
-          DISCOVER BANGLADESH
-        </span>
-
-        <div className="relative h-px flex-1 overflow-hidden bg-white/15">
+        <div data-portal-wordmark-clip className="overflow-hidden px-2 py-2 sm:px-6">
           <div
-            data-intro-progress
-            className="h-full w-full origin-left bg-white/90"
-          />
+            data-portal-wordmark
+            className="flex items-center justify-center font-display leading-none font-black whitespace-nowrap text-white uppercase select-none"
+            style={{
+              fontSize: 'clamp(2.55rem, 12.8vw, 14rem)',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            {PORTAL_LETTERS.map((ch, idx) => (
+              <span
+                key={`${ch}-${idx}`}
+                data-portal-char={ch}
+                ref={idx === 4 ? stemCharRef : undefined}
+                className="inline-block"
+              >
+                {ch}
+              </span>
+            ))}
+          </div>
         </div>
+      </div>
 
+      {/* LAYER C — Delicate Editorial Subtitle & Coordinates */}
+      <div
+        data-portal-overlay
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-6 top-1/2 z-30 mt-[clamp(2.8rem,9.2vw,9rem)] flex flex-col items-center text-center"
+      >
         <span
-          ref={countRef}
-          data-intro-counter
-          className="min-w-[3.4ch] shrink-0 text-right font-mono text-[10px] font-medium tracking-[0.18em] text-stone-200 tabular-nums sm:text-[11px]"
+          className="pb-1 text-lg leading-[1.3] font-medium tracking-[0.04em] text-white/90 sm:text-2xl"
+          style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
         >
-          00%
+          বাংলাদেশ
+        </span>
+        <span className="my-2 block h-px w-10 bg-white/30 sm:my-2.5 sm:w-14" />
+        <span className="font-mono text-[10px] font-medium tracking-[0.24em] text-stone-300/90 uppercase tabular-nums sm:text-[11px]">
+          23.6850° N · 90.3563° E
         </span>
       </div>
 
-      {/* Quiet corner Skip trigger */}
+      {/* Quiet Bottom-Right Skip Action */}
       <button
         type="button"
         data-intro-skip
         onClick={handleSkip}
-        className="fixed top-8 right-5 z-50 rounded-md px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.18em] text-white uppercase opacity-40 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:top-10 sm:right-10 sm:text-[11px]"
+        className="fixed right-6 bottom-6 z-40 rounded-md px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-white uppercase opacity-40 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:right-10 sm:bottom-8 sm:text-[11px]"
       >
         Skip
       </button>
