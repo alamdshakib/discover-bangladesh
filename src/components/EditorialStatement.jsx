@@ -26,7 +26,7 @@ export function EditorialStatement() {
       const wordEls = section.querySelectorAll('[data-statement-word]');
       if (wordEls.length === 0) return;
 
-      gsap.set(wordEls, { opacity: 0.16 });
+      gsap.set(wordEls, { opacity: 0.18 });
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
@@ -40,7 +40,7 @@ export function EditorialStatement() {
 
       tl.fromTo(
         wordEls,
-        { opacity: 0.16 },
+        { opacity: 0.18 },
         {
           opacity: 1,
           stagger: 0.08,
@@ -73,30 +73,23 @@ export function EditorialStatement() {
         <div className="mx-auto max-w-5xl">
           {/* Swiss editorial eyebrow */}
           <div className="mb-6 flex items-center gap-3 sm:mb-8">
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full transition-colors duration-500"
-              style={{
-                backgroundColor: 'var(--chapter-accent, #10b981)',
-                boxShadow: '0 0 12px var(--chapter-glow, rgba(16, 185, 129, 0.25))',
-              }}
-            />
-            <span className="font-mono text-[11px] font-semibold tracking-[0.26em] text-mist uppercase">
+            <span aria-hidden="true" className="h-px w-6 bg-ink/40 dark:bg-white/30" />
+            <span className="font-mono text-[11px] font-semibold tracking-[0.22em] text-mist uppercase">
               Editorial Manifesto · Bengal Delta &amp; Highlands
             </span>
           </div>
 
-          {/* Word-by-word scroll-scrubbed statement (zero skew / zero 3D tilt) */}
+          {/* Word-by-word scroll-scrubbed statement (zero skew / zero 3D tilt / unclipped descenders) */}
           <p
             data-statement-copy
-            className="font-display leading-[1.12] font-extrabold tracking-[-0.04em] text-ink transition-colors duration-300 dark:text-slate-50"
+            className="pb-[0.12em] -mb-[0.12em] font-display leading-[1.14] font-bold tracking-[-0.035em] text-ink transition-colors duration-300 dark:text-stone-100"
             style={{ fontSize: 'clamp(1.7rem, 4.2vw, 3.75rem)' }}
           >
             {words.map((word, index) => (
               <span
                 key={`${word}-${index}`}
                 data-statement-word
-                className="inline-block will-change-[opacity]"
+                className="inline-block pb-[0.06em] -mb-[0.06em] will-change-[opacity]"
               >
                 {word}
                 {index < words.length - 1 ? '\u00A0' : ''}

@@ -174,7 +174,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
     <header
       ref={bannerRef}
       data-chapter-banner
-      className="relative isolate overflow-hidden rounded-4xl border border-transparent bg-ink px-5 pt-6 pb-7 text-white transition-colors duration-300 will-change-transform dark:border-white/[0.08] dark:bg-[#090c12] sm:px-10 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-12 lg:pb-14"
+      className="relative isolate overflow-hidden rounded-2xl border border-transparent bg-ink px-5 pt-6 pb-7 text-white transition-colors duration-300 will-change-[clip-path,transform] dark:border-white/[0.08] dark:bg-[#090c12] sm:px-10 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-12 lg:pb-14"
     >
       <div
         ref={bgWrapRef}
@@ -212,7 +212,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
         ref={spotlightBorderRef}
         data-chapter-spotlight-border
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 rounded-4xl p-px opacity-0"
+        className="pointer-events-none absolute inset-0 z-10 rounded-2xl p-px opacity-0"
         style={{
           WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
           WebkitMaskComposite: 'xor',
@@ -278,7 +278,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
               <span className="inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
                 <span
                   data-chapter-number
-                  className="block leading-[1.08] font-black tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.55)] will-change-transform"
+                  className="block leading-[1.12] font-bold tracking-[-0.05em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.55)] will-change-transform"
                   style={{ fontSize: 'clamp(2.5rem, 9.5vw, 9.5rem)' }}
                 >
                   {chapter.number}
@@ -287,12 +287,12 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
             </span>
             <span
               data-chapter-title-scrub
-              className="inline-block will-change-transform dark:[text-shadow:0_0_28px_rgba(255,255,255,0.14)]"
+              className="inline-block will-change-transform"
             >
               <span className="inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
                 <span
                   data-chapter-title
-                  className="block leading-[1.08] font-black tracking-[-0.06em] will-change-transform"
+                  className="block leading-[1.12] font-bold tracking-[-0.045em] will-change-transform"
                   style={{ fontSize: 'clamp(2.5rem, 9.5vw, 9.5rem)' }}
                 >
                   {chapter.title}
@@ -322,10 +322,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
             <div className="flex items-center gap-2">
               <span
                 className="h-1.5 w-1.5 shrink-0 rounded-full"
-                style={{
-                  backgroundColor: contour.accentHex,
-                  boxShadow: `0 0 8px ${contour.accentHex}`,
-                }}
+                style={{ backgroundColor: contour.accentHex }}
                 aria-hidden="true"
               />
               <span className="text-[11px] font-medium text-white/90">{contour.quote}</span>

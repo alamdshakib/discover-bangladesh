@@ -32,7 +32,7 @@ export function StatsStrip() {
       const scope = scopeRef.current;
       const cards = scope.querySelectorAll('[data-stat-card]');
       const counters = scope.querySelectorAll('[data-count]');
-      const sheen = scope.querySelector('[data-stat-sheen]');
+      const rules = scope.querySelectorAll('[data-stat-rule]');
       let activeTweens = [];
 
       const killCounters = () => {
@@ -40,7 +40,7 @@ export function StatsStrip() {
         activeTweens = [];
       };
 
-      const playCountersAndSheen = () => {
+      const playCountersAndRules = () => {
         killCounters();
         ctx.add(() => {
           counters.forEach((el) => {
@@ -59,43 +59,42 @@ export function StatsStrip() {
             activeTweens.push(tw);
           });
 
-          if (sheen) {
-            const sheenTw = gsap.fromTo(
-              sheen,
-              { xPercent: -130, opacity: 0.9 },
+          if (rules.length > 0) {
+            const ruleTw = gsap.fromTo(
+              rules,
+              { scaleX: 0 },
               {
-                xPercent: 180,
-                opacity: 0,
-                duration: 1.15,
-                delay: 0.18,
-                ease: 'power2.out',
-                overwrite: 'auto',
+                scaleX: 1,
+                duration: 0.72,
+                stagger: 0.08,
+                delay: 0.06,
+                ease: 'expo.out',
+                clearProps: 'transform',
               }
             );
-            activeTweens.push(sheenTw);
+            activeTweens.push(ruleTw);
           }
         });
       };
 
       gsap.fromTo(
         cards,
-        { y: 44, opacity: 0, scale: 0.95 },
+        { y: 36, opacity: 0, scale: 0.96 },
         {
           y: 0,
           opacity: 1,
           scale: 1,
-          duration: 0.72,
+          duration: 0.68,
           stagger: 0.08,
           ease: 'power3.out',
           immediateRender: false,
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: scope,
             start: 'top 90%',
-            end: 'bottom 8%',
-            toggleActions: 'play reverse play reverse',
+            once: true,
             fastScrollEnd: true,
-            onEnter: playCountersAndSheen,
-            onEnterBack: playCountersAndSheen,
+            onEnter: playCountersAndRules,
           },
         }
       );
@@ -141,8 +140,15 @@ export function StatsStrip() {
                 >
                   <span data-count={stat.value}>{String(stat.value).padStart(2, '0')}</span>
                 </p>
+                <span
+                  data-stat-rule
+                  aria-hidden="true"
+                  className={`mt-3 block h-px w-full origin-left will-change-transform ${
+                    isFeatured ? 'bg-white/25' : 'bg-line dark:bg-white/10'
+                  }`}
+                />
                 <p
-                  className={`mt-2 text-xs sm:text-sm ${
+                  className={`mt-2.5 text-xs sm:text-sm ${
                     isFeatured ? 'text-stone-300' : 'text-ink-soft dark:text-zinc-400'
                   }`}
                 >

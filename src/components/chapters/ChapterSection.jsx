@@ -56,13 +56,18 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
         },
       });
 
-      expandTl.fromTo(banner, { scale: 0.93, transformOrigin: 'center top' }, { scale: 1, immediateRender: false }, 0);
+      expandTl.fromTo(
+        banner,
+        { clipPath: 'inset(12% 0% 12% 0% round 20px)', scale: 0.96, transformOrigin: 'center center' },
+        { clipPath: 'inset(0% 0% 0% 0% round 16px)', scale: 1, immediateRender: false },
+        0
+      );
 
       if (glow) {
         expandTl.fromTo(
           glow,
           { opacity: 0.25, xPercent: -12 },
-          { opacity: 0.95, xPercent: 8, immediateRender: false },
+          { opacity: 0.9, xPercent: 8, immediateRender: false },
           0
         );
       }
@@ -84,14 +89,19 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
         innerScrubTl.fromTo(titleScrub, { x: 20 }, { x: 0, immediateRender: false }, 0);
       }
       if (bgScrub) {
-        innerScrubTl.fromTo(bgScrub, { yPercent: -10 }, { yPercent: 10, immediateRender: false }, 0);
+        innerScrubTl.fromTo(
+          bgScrub,
+          { yPercent: -10, scale: 1.14 },
+          { yPercent: 10, scale: 1.04, immediateRender: false },
+          0
+        );
       }
 
       const detailsTl = gsap.timeline({
         scrollTrigger: {
           trigger: banner,
           start: 'top 88%',
-          toggleActions: 'play none none reverse',
+          once: true,
           fastScrollEnd: true,
         },
       });
@@ -102,7 +112,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
           detailsTl.fromTo(
             path,
             { strokeDasharray: len, strokeDashoffset: len },
-            { strokeDashoffset: 0, duration: 1.35, ease: 'power2.out', immediateRender: false },
+            { strokeDashoffset: 0, duration: 1.25, ease: 'power2.out', immediateRender: false },
             0
           );
         });
@@ -112,42 +122,64 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
         detailsTl.fromTo(
           rule,
           { scaleX: 0 },
-          { scaleX: 1, duration: 0.9, ease: 'power3.out', transformOrigin: 'left center', immediateRender: false },
-          0.05
+          {
+            scaleX: 1,
+            duration: 0.85,
+            ease: 'expo.out',
+            transformOrigin: 'left center',
+            immediateRender: false,
+            clearProps: 'transform',
+          },
+          0.04
         );
       }
 
       if (headlineMasks.length > 0) {
         detailsTl.fromTo(
           headlineMasks,
-          { yPercent: 90, opacity: 0 },
+          { yPercent: 110, opacity: 0 },
           {
             yPercent: 0,
             opacity: 1,
-            duration: 0.85,
+            duration: 0.82,
             stagger: 0.045,
-            ease: 'power4.out',
+            ease: 'expo.out',
             immediateRender: false,
+            clearProps: 'transform,opacity',
           },
-          0.08
+          0.06
         );
       }
 
       if (bannerDesc) {
         detailsTl.fromTo(
           bannerDesc,
-          { y: 22, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.78, ease: 'power3.out', immediateRender: false },
-          0.16
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            ease: 'power3.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+          },
+          0.14
         );
       }
 
       if (hudPill) {
         detailsTl.fromTo(
           hudPill,
-          { y: 16, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.72, ease: 'power3.out', immediateRender: false },
-          0.24
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: 'power3.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+          },
+          0.2
         );
       }
 
