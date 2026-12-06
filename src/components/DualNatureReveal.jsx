@@ -459,10 +459,10 @@ export function DualNatureReveal() {
                     data-cursor="magnetic"
                     aria-pressed={selected}
                     onClick={() => setSelectedIdx(idx)}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 ${
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-200 active:scale-95 ${
                       selected
-                        ? 'border-white bg-white text-[#000000] shadow-md'
-                        : 'border-white/15 bg-white/[0.04] text-white/70 hover:border-white/35 hover:bg-white/[0.09] hover:text-white'
+                        ? 'border-stone-100 bg-stone-100 text-[#0A0A0B]'
+                        : 'border-white/15 bg-white/[0.04] text-white/75 hover:border-white/35 hover:bg-white/[0.08] hover:text-white'
                     }`}
                   >
                     <span
@@ -483,17 +483,11 @@ export function DualNatureReveal() {
           <div className="lg:col-span-6">
             <h2
               data-dual-nature-reveal
-              className="font-display leading-[1.08] font-black tracking-[-0.045em] uppercase"
+              className="font-display leading-[1.08] font-bold tracking-[-0.04em] uppercase"
               style={{ fontSize: 'clamp(3rem, 6.2vw, 5.6rem)' }}
             >
               <span className="block text-white">THE DUAL</span>
-              <span
-                className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent"
-                style={{
-                  backgroundImage: 'linear-gradient(180deg, #faf9f6 0%, #a8a29e 100%)',
-                  WebkitBackgroundClip: 'text',
-                }}
-              >
+              <span className="block pb-[0.12em] -mb-[0.12em] text-stone-300">
                 NATURE
               </span>
             </h2>

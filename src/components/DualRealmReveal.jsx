@@ -360,7 +360,7 @@ export function DualRealmReveal() {
                     data-cursor="magnetic"
                     aria-pressed={selected}
                     onClick={() => setSelectedIdx(idx)}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 active:scale-95 ${
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors duration-200 active:scale-95 ${
                       selected
                         ? 'border-white bg-white text-[#050507] shadow-md'
                         : 'border-white/15 bg-white/[0.04] text-slate-300 hover:border-white/35 hover:bg-white/[0.09] hover:text-white'

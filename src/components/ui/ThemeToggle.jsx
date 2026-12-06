@@ -25,14 +25,14 @@ export function ThemeToggle({ className = '', showLabel = false }) {
     >
       <span className="relative flex h-4 w-4 items-center justify-center">
         <Sun
-          className={`h-4 w-4 transition-all duration-300 ${
+          className={`h-4 w-4 transition-[transform,opacity] duration-200 ${
             isDark ? 'rotate-0 scale-100 opacity-100' : 'rotate-90 scale-0 opacity-0'
           }`}
           strokeWidth={2.2}
           aria-hidden="true"
         />
         <Moon
-          className={`absolute h-4 w-4 text-ink transition-all duration-300 ${
+          className={`absolute h-4 w-4 text-ink transition-[transform,opacity] duration-200 ${
             isDark ? '-rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100'
           }`}
           strokeWidth={2.2}

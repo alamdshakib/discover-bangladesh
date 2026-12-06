@@ -234,8 +234,8 @@ function InfoCard({ icon: Icon, title, children, className = '' }) {
       data-detail-stagger
       className={`rounded-2xl border border-line bg-white p-4 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111113] sm:p-5 ${className}`}
     >
-      <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-mist uppercase">
-        <Icon className="h-3.5 w-3.5 text-ink dark:text-slate-200" strokeWidth={2.2} aria-hidden="true" />
+      <p className="flex items-center gap-2 text-xs font-medium text-ink-soft dark:text-zinc-400">
+        <Icon className="h-3.5 w-3.5 text-ink dark:text-stone-200" strokeWidth={1.85} aria-hidden="true" />
         {title}
       </p>
       <div className="mt-2.5">{children}</div>
@@ -286,7 +286,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
       <h2
         id={titleId}
         data-detail-stagger
-        className="mt-4 font-display leading-[1.08] font-black tracking-[-0.045em] text-ink pb-[0.06em] dark:text-slate-50"
+        className="mt-4 font-display leading-[1.08] font-bold tracking-[-0.035em] text-ink pb-[0.06em] dark:text-stone-100"
         style={{ fontSize: 'clamp(2rem, 4vw, 3.4rem)' }}
       >
         {spot.name}
@@ -298,7 +298,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
         {spot.description}
       </p>
 
-      <h3 data-detail-stagger className="mt-8 text-[11px] font-semibold tracking-[0.2em] text-mist uppercase">
+      <h3 data-detail-stagger className="mt-8 text-xs font-medium text-ink-soft dark:text-zinc-400">
         Highlights
       </h3>
       <ol className="mt-2">
@@ -610,7 +610,7 @@ function DetailDialog() {
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="pointer-events-auto relative flex h-[92svh] w-full flex-col overflow-hidden rounded-t-4xl bg-canvas shadow-[0_-20px_60px_-20px_rgba(15,23,42,0.5)] will-change-transform dark:border-t dark:border-white/10 dark:bg-[#0B111E] dark:shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.85)] lg:h-[min(86vh,860px)] lg:max-w-6xl lg:flex-row lg:rounded-4xl lg:border lg:border-white/70 lg:bg-white/80 lg:shadow-[0_50px_120px_-40px_rgba(15,23,42,0.7)] lg:backdrop-blur-2xl dark:lg:border-white/10 dark:lg:bg-[#131C2E]/90 dark:lg:shadow-[0_50px_120px_-40px_rgba(0,0,0,0.9)]"
+          className="pointer-events-auto relative flex h-[92svh] w-full flex-col overflow-hidden rounded-t-2xl bg-[#FAF9F6] shadow-[0_-20px_60px_-20px_rgba(17,17,17,0.35)] will-change-transform dark:border-t dark:border-white/[0.1] dark:bg-[#0A0A0B] dark:shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.85)] lg:h-[min(86vh,860px)] lg:max-w-6xl lg:flex-row lg:rounded-2xl lg:border lg:border-line lg:bg-[#FAF9F6] lg:shadow-[0_40px_100px_-32px_rgba(17,17,17,0.45)] dark:lg:border-white/[0.1] dark:lg:bg-[#0A0A0B] dark:lg:shadow-[0_44px_110px_-32px_rgba(0,0,0,0.9)]"
         >
           <div
             onPointerDown={onDragStart}

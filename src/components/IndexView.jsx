@@ -493,7 +493,7 @@ export function IndexView({
                       />
                       <span
                         aria-hidden="true"
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas text-ink transition-all duration-200 group-hover:border-ink group-hover:bg-ink group-hover:text-white dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:group-hover:border-white dark:group-hover:bg-white dark:group-hover:text-[#0B111E]"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-canvas text-ink transition-colors duration-200 group-hover:border-ink group-hover:bg-ink group-hover:text-[#FAF9F6] dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-200 dark:group-hover:border-stone-100 dark:group-hover:bg-stone-100 dark:group-hover:text-[#0A0A0B]"
                       >
                         <ArrowUpRight
                           className="h-4 w-4 transition-transform duration-200 group-hover:rotate-45"
@@ -508,7 +508,7 @@ export function IndexView({
           </div>
         </div>
       ) : (
-        <div className="mt-4 flex flex-col items-center rounded-4xl border border-dashed border-haze bg-card px-6 py-16 text-center transition-colors duration-300 dark:border-white/15 dark:bg-[#131C2E]">
+        <div className="mt-4 flex flex-col items-center rounded-2xl border border-dashed border-haze bg-card px-6 py-16 text-center transition-colors duration-300 dark:border-white/15 dark:bg-[#111113]">
           <SearchX className="h-8 w-8 text-mist" strokeWidth={1.6} />
           <p className="mt-3 font-display text-xl font-bold text-ink dark:text-slate-50">
             No destinations match this archive filter

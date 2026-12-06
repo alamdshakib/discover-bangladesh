@@ -14,6 +14,7 @@ import { ChapterDock } from '../chapters/ChapterDock.jsx';
 import { ChapterSection } from '../chapters/ChapterSection.jsx';
 import { ExpoMatrix } from '../spots/ExpoMatrix.jsx';
 import { IndexView } from '../IndexView.jsx';
+import { Tabs, TabsList, TabsTrigger } from '../ui/tabs.jsx';
 
 const CHAPTER_IDS = CHAPTERS.map((c) => c.id);
 
@@ -37,17 +38,11 @@ export function Showcase() {
   const titleWords = useMemo(() => [String(spots.length), 'places,', 'four', 'chapters.'], [spots.length]);
 
   const headerRef = useRef(null);
-  const viewTrackRef = useRef(null);
-  const viewPillRef = useRef(null);
-  const filterTrackRef = useRef(null);
-  const filterPillRef = useRef(null);
   const countBadgeRef = useRef(null);
   const viewRef = useRef(null);
   const pendingTarget = useRef(null);
   const isFirstRender = useRef(true);
   const isFirstFilterRef = useRef(true);
-  const hasPositionedViewPillRef = useRef(false);
-  const hasPositionedFilterPillRef = useRef(false);
 
   const filterCounts = useMemo(
     () =>
@@ -136,84 +131,6 @@ export function Showcase() {
 
     return () => mm.revert();
   }, []);
-
-  // Animated sliding background pill for 3-way Collection View toggle (`Editorial` | `Expo Bento` | `Index`)
-  useLayoutEffect(() => {
-    const track = viewTrackRef.current;
-    const pill = viewPillRef.current;
-    if (!track || !pill) return undefined;
-
-    const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
-
-    const syncViewPill = (instant = false) => {
-      const activeBtn = track.querySelector(`[data-collection-view="${requestedMode}"]`);
-      if (!activeBtn) return;
-
-      const x = activeBtn.offsetLeft;
-      const width = activeBtn.offsetWidth;
-      const height = activeBtn.offsetHeight;
-
-      if (!hasPositionedViewPillRef.current || reduce || instant) {
-        hasPositionedViewPillRef.current = true;
-        gsap.set(pill, { x, width, height, opacity: 1 });
-      } else {
-        gsap.to(pill, {
-          x,
-          width,
-          height,
-          opacity: 1,
-          duration: 0.38,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
-    };
-
-    syncViewPill(false);
-
-    const onResize = () => syncViewPill(true);
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, [requestedMode]);
-
-  // Animated sliding background pill for Season & Vibe filter tabs
-  useLayoutEffect(() => {
-    const track = filterTrackRef.current;
-    const pill = filterPillRef.current;
-    if (!track || !pill) return undefined;
-
-    const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
-
-    const syncPill = (instant = false) => {
-      const activeBtn = track.querySelector(`[data-season-tab="${seasonFilter}"]`);
-      if (!activeBtn) return;
-
-      const x = activeBtn.offsetLeft;
-      const width = activeBtn.offsetWidth;
-      const height = activeBtn.offsetHeight;
-
-      if (!hasPositionedFilterPillRef.current || reduce || instant) {
-        hasPositionedFilterPillRef.current = true;
-        gsap.set(pill, { x, width, height, opacity: 1 });
-      } else {
-        gsap.to(pill, {
-          x,
-          width,
-          height,
-          opacity: 1,
-          duration: 0.42,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
-    };
-
-    syncPill(false);
-
-    const onResize = () => syncPill(true);
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, [seasonFilter]);
 
   // Smooth container transition + ScrollTrigger refresh + live count pop when seasonFilter or searchQuery changes
   useLayoutEffect(() => {
@@ -330,14 +247,14 @@ export function Showcase() {
           <div className="px-1">
             <p
               data-showcase-eyebrow
-              className="text-[11px] font-semibold tracking-[0.24em] text-mist uppercase will-change-transform"
+              className="text-xs font-medium text-ink-soft will-change-transform dark:text-zinc-400"
             >
-              The Collection
+              The collection
             </p>
             <h2
               data-showcase-title
-              className="mt-2 font-display leading-[1.08] font-black tracking-[-0.055em] text-ink transition-colors duration-300 will-change-transform dark:text-slate-50"
-              style={{ fontSize: 'clamp(2.4rem, 6vw, 5.5rem)' }}
+              className="mt-2 font-display leading-[1.08] font-bold tracking-[-0.04em] text-ink transition-colors duration-300 will-change-transform dark:text-stone-100"
+              style={{ fontSize: 'clamp(2.4rem, 6vw, 5.25rem)' }}
             >
               {titleWords.map((word, idx) => (
                 <span
@@ -353,99 +270,60 @@ export function Showcase() {
             </h2>
           </div>
 
-          {/* 3-Way Segmented View Toggle (`Editorial` | `Expo Bento` | `Index`) */}
-          <div
-            ref={viewTrackRef}
-            role="radiogroup"
-            aria-label="Showcase view"
-            data-showcase-view-toggle
-            className="relative flex w-full shrink-0 items-center rounded-full border border-line bg-white p-1 transition-colors duration-300 dark:border-white/10 dark:bg-[#131C2E] sm:w-auto"
-          >
-            <span
-              ref={viewPillRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1 left-0 z-0 rounded-full bg-ink opacity-0 shadow-xs transition-colors duration-300 will-change-transform dark:bg-white"
-            />
-            {COLLECTION_VIEWS.map(({ mode, label, icon: Icon }) => {
-              const selected = requestedMode === mode;
-              return (
-                <button
+          {/* 3-Way shadcn Tabs View Switcher (`Editorial` | `Expo Bento` | `Index`) */}
+          <Tabs value={requestedMode} onValueChange={setViewMode} className="w-full shrink-0 sm:w-auto">
+            <TabsList
+              aria-label="Showcase view"
+              data-showcase-view-toggle
+              className="w-full p-1 sm:w-auto"
+            >
+              {COLLECTION_VIEWS.map(({ mode, label, icon: Icon }) => (
+                <TabsTrigger
                   key={mode}
-                  type="button"
-                  role="radio"
+                  value={mode}
                   data-collection-view={mode}
                   data-cursor="magnetic"
-                  aria-checked={selected}
-                  onClick={() => setViewMode(mode)}
-                  className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors duration-200 active:scale-95 sm:flex-none sm:gap-2 sm:px-5 sm:text-sm ${
-                    selected
-                      ? 'text-white dark:text-[#0B111E]'
-                      : 'text-ink-soft hover:text-ink dark:text-slate-400 dark:hover:text-slate-100'
-                  }`}
+                  className="flex-1 gap-1.5 px-3 py-2 text-xs sm:flex-none sm:px-4 sm:text-sm"
                 >
-                  <Icon className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
                   <span>{label}</span>
-                </button>
-              );
-            })}
-          </div>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
 
-        {/* Sleek Glassmorphic Season & Vibe Filter Bar + Live Count Badge */}
+        {/* Clean shadcn Tabs Season Filter Bar + Live Count */}
         <div
           data-season-filter-bar
           className="mb-5 flex flex-col gap-3 px-1 sm:mb-6 sm:px-3 lg:flex-row lg:items-center lg:justify-between"
         >
-          <div className="glass max-w-full rounded-full border border-white/75 p-1.5 shadow-[0_14px_34px_-20px_rgba(15,23,42,0.35)] transition-colors duration-300 dark:border-white/10 dark:shadow-[0_14px_34px_-18px_rgba(0,0,0,0.75)]">
-            <div
-              ref={filterTrackRef}
-              role="tablist"
+          <Tabs value={seasonFilter} onValueChange={setSeasonFilter} className="max-w-full">
+            <TabsList
               aria-label="Filter destinations by season and vibe"
-              className="no-scrollbar relative flex items-center gap-1 overflow-x-auto"
+              className="no-scrollbar max-w-full justify-start overflow-x-auto p-1"
             >
-              {/* Sliding Background Active Indicator Pill */}
-              <span
-                ref={filterPillRef}
-                data-season-active-pill
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-ink opacity-0 shadow-sm transition-colors duration-300 will-change-transform dark:bg-white"
-              />
-
               {SEASON_FILTER_OPTIONS.map((option) => {
-                const isSelected = seasonFilter === option.key;
                 const count = filterCounts[option.key] ?? 0;
                 return (
-                  <button
+                  <TabsTrigger
                     key={option.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
+                    value={option.key}
                     data-season-tab={option.key}
                     data-cursor="magnetic"
-                    onClick={() => setSeasonFilter(option.key)}
-                    className={`relative z-10 flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors duration-200 active:scale-95 sm:px-4 sm:text-[13px] ${
-                      isSelected
-                        ? 'text-white dark:text-[#0B111E]'
-                        : 'text-ink-soft hover:text-ink dark:text-slate-300 dark:hover:text-white'
-                    }`}
+                    className="group shrink-0 gap-1.5 px-3 py-1.5 text-xs sm:text-[13px]"
                   >
                     <span>{option.key === 'all' ? `${option.label} (${spots.length})` : option.label}</span>
                     {option.key !== 'all' && (
-                      <span
-                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums transition-colors duration-200 ${
-                          isSelected
-                            ? 'bg-white/20 text-white dark:bg-[#0B111E]/15 dark:text-[#0B111E]'
-                            : 'bg-ink/[0.07] text-ink-soft dark:bg-white/10 dark:text-slate-300'
-                        }`}
-                      >
+                      <span className="rounded-md bg-canvas px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-soft tabular-nums group-data-[state=active]:bg-white/20 group-data-[state=active]:text-inherit dark:bg-white/10 dark:text-zinc-300 dark:group-data-[state=active]:bg-black/15">
                         {count}
                       </span>
                     )}
-                  </button>
+                  </TabsTrigger>
                 );
               })}
-            </div>
-          </div>
+            </TabsList>
+          </Tabs>
 
           <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start lg:justify-end">
             <button
@@ -453,7 +331,7 @@ export function Showcase() {
               data-open-trip-finder
               data-cursor="magnetic"
               onClick={openTripFinder}
-              className="group inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-haze active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-stone-100 dark:hover:border-white/25"
+              className="group inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-xs font-medium text-ink transition-colors hover:border-haze active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-stone-100 dark:hover:border-white/25"
             >
               <span>Find My Trip</span>
               <span aria-hidden="true" className="text-ink-soft transition-transform group-hover:translate-x-0.5 dark:text-zinc-400">
@@ -465,15 +343,15 @@ export function Showcase() {
               ref={countBadgeRef}
               data-showcase-count
               aria-live="polite"
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-white/85 px-3.5 py-2 text-xs font-semibold text-ink-soft tabular-nums transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#131C2E] dark:text-slate-300"
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-white px-3.5 text-xs font-medium text-ink-soft tabular-nums transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400"
             >
               <span
                 className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
-                style={{ backgroundColor: 'var(--chapter-accent, #10b981)' }}
+                style={{ backgroundColor: 'var(--chapter-accent, #14532d)' }}
                 aria-hidden="true"
               />
               <span>
-                Showing <strong className="font-bold text-ink dark:text-slate-50">{filteredSpots.length}</strong> of{' '}
+                Showing <strong className="font-semibold text-ink dark:text-stone-100">{filteredSpots.length}</strong> of{' '}
                 {spots.length} destinations
               </span>
             </span>

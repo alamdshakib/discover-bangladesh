@@ -9,6 +9,7 @@ import { countByCategory, formatCoordinates, getImageSrc } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
 import { LiveWeatherPill } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
+import { Tabs, TabsList, TabsTrigger } from '../ui/tabs.jsx';
 
 const AtlasTerrain3D = lazy(() =>
   import('../AtlasTerrain3D.jsx').then((m) => ({ default: m.AtlasTerrain3D }))
@@ -161,9 +162,6 @@ export function SpotAtlas() {
 
   const svgRef = useRef(null);
   const stageRef = useRef(null);
-  const modeTrackRef = useRef(null);
-  const modePillRef = useRef(null);
-  const hasPositionedModePillRef = useRef(false);
   const previewCardRef = useRef(null);
   const coordTextRef = useRef(null);
   const arcGlowRef = useRef(null);
@@ -265,34 +263,6 @@ export function SpotAtlas() {
     if (nextMode === '3d') setHasMounted3D(true);
     setAtlasMode(nextMode);
   }, []);
-
-  // Animated sliding active background pill for 2D Atlas | 3D Radar switcher
-  useLayoutEffect(() => {
-    const track = modeTrackRef.current;
-    const pill = modePillRef.current;
-    if (!track || !pill) return undefined;
-
-    const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
-    const syncModePill = (instant = false) => {
-      const btn = track.querySelector(`[data-atlas-mode="${atlasMode}"]`);
-      if (!btn) return;
-      const x = btn.offsetLeft;
-      const width = btn.offsetWidth;
-      const height = btn.offsetHeight;
-
-      if (!hasPositionedModePillRef.current || reduce || instant) {
-        hasPositionedModePillRef.current = true;
-        gsap.set(pill, { x, width, height, opacity: 1 });
-      } else {
-        gsap.to(pill, { x, width, height, opacity: 1, duration: 0.36, ease: 'power3.out', overwrite: 'auto' });
-      }
-    };
-
-    syncModePill(false);
-    const onResize = () => syncModePill(true);
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, [atlasMode]);
 
   // Animate 2D Flat ⇄ 3D Relief architectural tilt transition (perspective 1300px, rotateX 34deg, rotateZ -4deg)
   useLayoutEffect(() => {
@@ -617,10 +587,10 @@ export function SpotAtlas() {
       className="relative z-0 mt-20 scroll-mt-24 overflow-x-clip px-3 sm:mt-28 sm:px-5"
     >
       <div className="mx-auto grid max-w-[1600px] gap-3 lg:grid-cols-[1fr_1.15fr] lg:gap-4">
-        {/* Left info & live telemetry preview column */}
-        <div className="flex min-w-0 flex-col rounded-4xl border border-line bg-card p-5 transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#090c12] sm:p-8 lg:p-10">
+        {/* Left info & live preview column */}
+        <div className="flex min-w-0 flex-col rounded-2xl border border-line bg-card p-5 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111113] sm:p-8 lg:p-10">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <p className="text-[11px] font-semibold tracking-[0.24em] text-mist uppercase">Interactive Map</p>
+            <p className="text-xs font-medium text-ink-soft dark:text-zinc-400">Interactive map</p>
 
             <div className="flex flex-wrap items-center gap-2">
               {journeySpots.length >= 2 && (
@@ -630,15 +600,15 @@ export function SpotAtlas() {
                   data-cursor="magnetic"
                   aria-pressed={showJourneyRoute}
                   onClick={() => setRouteMode((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold tabular-nums transition-colors duration-200 active:scale-95 ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
                     showJourneyRoute
-                      ? 'border-emerald-500/60 bg-bd-green text-white shadow-[0_8px_20px_-8px_rgba(0,106,78,0.6)] dark:border-emerald-400/50 dark:bg-emerald-500 dark:text-[#081214]'
-                      : 'border-line bg-canvas text-ink hover:border-haze dark:border-white/10 dark:bg-[#0B111E] dark:text-slate-200 dark:hover:border-white/25'
+                      ? 'border-bd-green bg-bd-green text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-[#0A0A0B]'
+                      : 'border-line bg-canvas text-ink hover:border-haze dark:border-white/10 dark:bg-[#0A0A0B] dark:text-stone-200 dark:hover:border-white/25'
                   }`}
                 >
-                  <Route className="h-3 w-3" strokeWidth={2.2} />
+                  <Route className="h-3 w-3" strokeWidth={1.9} />
                   <span>
-                    Show My Route · {journeySpots.length} · {journeyMetrics.totalKm} km
+                    Show my route · {journeySpots.length} · {journeyMetrics.totalKm} km
                   </span>
                 </button>
               )}
@@ -649,20 +619,20 @@ export function SpotAtlas() {
                   role="group"
                   aria-label="Map projection perspective"
                   data-atlas-relief-toggle
-                  className="inline-flex rounded-full border border-line bg-canvas p-0.5 transition-colors duration-300 dark:border-white/10 dark:bg-[#0B111E]"
+                  className="inline-flex rounded-xl border border-line bg-canvas p-0.5 transition-colors duration-300 dark:border-white/10 dark:bg-[#0A0A0B]"
                 >
                   <button
                     type="button"
                     data-cursor="magnetic"
                     aria-pressed={!is3D}
                     onClick={() => setIs3D(false)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors duration-200 ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150 ${
                       !is3D
-                        ? 'bg-ink text-white dark:bg-white dark:text-[#0B111E]'
-                        : 'text-ink-soft hover:text-ink dark:text-slate-400 dark:hover:text-slate-100'
+                        ? 'bg-ink text-[#FAF9F6] dark:bg-stone-100 dark:text-[#0A0A0B]'
+                        : 'text-ink-soft hover:text-ink dark:text-zinc-400 dark:hover:text-stone-100'
                     }`}
                   >
-                    <Layers className="h-3 w-3" strokeWidth={2.2} />
+                    <Layers className="h-3 w-3" strokeWidth={1.85} />
                     2D Flat
                   </button>
                   <button
@@ -670,13 +640,13 @@ export function SpotAtlas() {
                     data-cursor="magnetic"
                     aria-pressed={is3D}
                     onClick={() => setIs3D(true)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors duration-200 ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-150 ${
                       is3D
-                        ? 'bg-ink text-white dark:bg-white dark:text-[#0B111E]'
-                        : 'text-ink-soft hover:text-ink dark:text-slate-400 dark:hover:text-slate-100'
+                        ? 'bg-ink text-[#FAF9F6] dark:bg-stone-100 dark:text-[#0A0A0B]'
+                        : 'text-ink-soft hover:text-ink dark:text-zinc-400 dark:hover:text-stone-100'
                     }`}
                   >
-                    <Box className="h-3 w-3" strokeWidth={2.2} />
+                    <Box className="h-3 w-3" strokeWidth={1.85} />
                     3D Relief
                   </button>
                 </div>
@@ -686,12 +656,12 @@ export function SpotAtlas() {
 
           <h2
             id="atlas-title"
-            className="mt-2 font-display leading-[1.08] font-black tracking-[-0.05em] text-ink pb-[0.06em] transition-colors duration-300 dark:text-slate-50"
-            style={{ fontSize: 'clamp(2rem, 5vw, 4.75rem)' }}
+            className="mt-2 font-display leading-[1.08] font-bold tracking-[-0.04em] text-ink pb-[0.06em] transition-colors duration-300 dark:text-stone-100"
+            style={{ fontSize: 'clamp(2rem, 5vw, 4.5rem)' }}
           >
             Coordinate Atlas
           </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft transition-colors duration-300 dark:text-slate-400">
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft transition-colors duration-300 dark:text-zinc-400">
             Every destination plotted by its verified GPS coordinates. Select any pin to trace a flight arc across
             Bangladesh&apos;s eight divisions and open its travel story.
           </p>
@@ -704,17 +674,17 @@ export function SpotAtlas() {
                 data-cursor="magnetic"
                 aria-pressed={category === null}
                 onClick={() => handleSelectCategory(null)}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold tabular-nums transition-colors duration-200 active:scale-95 ${
+                className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
                   category === null
-                    ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-[#0B111E]'
-                    : 'border-line bg-white text-ink hover:border-haze dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-white/25'
+                    ? 'border-ink bg-ink text-[#FAF9F6] dark:border-stone-100 dark:bg-stone-100 dark:text-[#0A0A0B]'
+                    : 'border-line bg-white text-ink hover:border-haze dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-200 dark:hover:border-white/25'
                 }`}
               >
                 <span>All</span>
-                <span className={category === null ? 'text-white/60 dark:text-[#0B111E]/60' : 'text-mist'} aria-hidden="true">
+                <span className={category === null ? 'opacity-60' : 'text-mist'} aria-hidden="true">
                   ·
                 </span>
-                <span className={category === null ? 'text-white/80 dark:text-[#0B111E]/80' : 'text-mist'}>
+                <span className={category === null ? 'opacity-80' : 'text-mist'}>
                   {spots.length}
                 </span>
               </button>
@@ -729,18 +699,18 @@ export function SpotAtlas() {
                     data-cursor="magnetic"
                     aria-pressed={on}
                     onClick={() => handleSelectCategory(on ? null : chapter.category)}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold tabular-nums transition-colors duration-200 active:scale-95 ${
+                    className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
                       on
-                        ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-[#0B111E]'
-                        : 'border-line bg-white text-ink hover:border-haze dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-white/25'
+                        ? 'border-ink bg-ink text-[#FAF9F6] dark:border-stone-100 dark:bg-stone-100 dark:text-[#0A0A0B]'
+                        : 'border-line bg-white text-ink hover:border-haze dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-200 dark:hover:border-white/25'
                     }`}
                   >
                     <span className={`h-2 w-2 rounded-full ${chapter.dotClass}`} aria-hidden="true" />
                     <span>{chapter.title}</span>
-                    <span className={on ? 'text-white/60 dark:text-[#0B111E]/60' : 'text-mist'} aria-hidden="true">
+                    <span className={on ? 'opacity-60' : 'text-mist'} aria-hidden="true">
                       ·
                     </span>
-                    <span className={on ? 'text-white/80 dark:text-[#0B111E]/80' : 'text-mist'}>
+                    <span className={on ? 'opacity-80' : 'text-mist'}>
                       {counts[chapter.category] ?? 0}
                     </span>
                   </button>
@@ -748,52 +718,23 @@ export function SpotAtlas() {
               })}
             </div>
 
-            {/* Segmented Switcher: 2D Atlas <-> 3D Radar */}
-            <div
-              ref={modeTrackRef}
-              role="tablist"
-              aria-label="Coordinate Atlas visualization engine"
-              data-atlas-mode-toggle
-              className="relative inline-flex shrink-0 items-center rounded-full border border-line bg-canvas p-1 transition-colors duration-300 dark:border-white/10 dark:bg-[#05080f]"
-            >
-              <span
-                ref={modePillRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1 left-0 z-0 rounded-full bg-ink opacity-0 shadow-xs transition-colors duration-300 will-change-transform dark:bg-white"
-              />
-              <button
-                type="button"
-                role="tab"
-                data-atlas-mode="2d"
-                data-cursor="magnetic"
-                aria-selected={atlasMode === '2d'}
-                onClick={() => handleSwitchAtlasMode('2d')}
-                className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-200 ${
-                  atlasMode === '2d'
-                    ? 'text-white dark:text-[#050507]'
-                    : 'text-ink-soft hover:text-ink dark:text-slate-400 dark:hover:text-white'
-                }`}
+            {/* shadcn Tabs Switcher: 2D Atlas <-> 3D Radar */}
+            <Tabs value={atlasMode} onValueChange={handleSwitchAtlasMode}>
+              <TabsList
+                aria-label="Coordinate Atlas visualization engine"
+                data-atlas-mode-toggle
+                className="bg-canvas dark:bg-[#0A0A0B]"
               >
-                <Layers className="h-3.5 w-3.5" strokeWidth={2.1} />
-                <span>2D Atlas</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                data-atlas-mode="3d"
-                data-cursor="magnetic"
-                aria-selected={atlasMode === '3d'}
-                onClick={() => handleSwitchAtlasMode('3d')}
-                className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors duration-200 ${
-                  atlasMode === '3d'
-                    ? 'text-white dark:text-[#050507]'
-                    : 'text-ink-soft hover:text-ink dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                <Radar className="h-3.5 w-3.5" strokeWidth={2.1} />
-                <span>3D Radar</span>
-              </button>
-            </div>
+                <TabsTrigger value="2d" data-atlas-mode="2d" data-cursor="magnetic">
+                  <Layers className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+                  <span>2D Atlas</span>
+                </TabsTrigger>
+                <TabsTrigger value="3d" data-atlas-mode="3d" data-cursor="magnetic">
+                  <Radar className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+                  <span>3D Radar</span>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
 
           {focus && (
@@ -801,7 +742,7 @@ export function SpotAtlas() {
               <div
                 ref={previewCardRef}
                 data-atlas-preview
-                className="overflow-hidden rounded-3xl border border-line bg-canvas transition-colors duration-300 will-change-transform dark:border-white/[0.08] dark:bg-[#05080f]/90"
+                className="overflow-hidden rounded-2xl border border-line bg-canvas transition-colors duration-300 will-change-transform dark:border-white/[0.09] dark:bg-[#0A0A0B]"
               >
                 <div className="relative">
                   <SmartImage
@@ -855,7 +796,7 @@ export function SpotAtlas() {
         </div>
 
         {/* Right interactive 2D Atlas / 3D WebGL Topographic Flight Radar */}
-        <div className="relative min-h-[480px] min-w-0 overflow-hidden rounded-4xl border border-line bg-[#eef2f6] p-3 transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#04070d] sm:min-h-[580px] sm:p-5 lg:min-h-[650px]">
+        <div className="relative min-h-[480px] min-w-0 overflow-hidden rounded-2xl border border-line bg-[#eef2f6] p-3 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#09090b] sm:min-h-[580px] sm:p-5 lg:min-h-[650px]">
           <div
             className={`relative h-full w-full transition-opacity duration-500 ${
               atlasMode === '2d' ? 'opacity-100' : 'pointer-events-none opacity-0'

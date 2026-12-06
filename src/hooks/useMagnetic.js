@@ -48,7 +48,7 @@ export function useMagnetic({ strengthX = 12, strengthY = 10, externalRef } = {}
     return () => {
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
-      gsap.killTweensOf(el);
+      gsap.killTweensOf(el, 'x,y');
       gsap.set(el, { clearProps: 'x,y' });
     };
   }, [strengthX, strengthY, targetRef]);

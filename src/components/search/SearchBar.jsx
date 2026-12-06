@@ -25,23 +25,23 @@ export function SearchBar({ inline = false, onNavigate, className = '' }) {
         data-cursor="magnetic"
         onClick={handleOpenSpotlight}
         aria-label={`Search ${spots.length} destinations or run commands (${isMac ? 'Command K' : 'Control K'})`}
-        className="group flex h-11 w-full items-center justify-between gap-2 rounded-full border border-line bg-white/90 pr-2 pl-4 text-left shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-300 hover:border-ink/35 hover:bg-white active:scale-[0.99] dark:border-white/10 dark:bg-white/[0.06] dark:shadow-none dark:hover:border-white/25 dark:hover:bg-white/10"
+        className="group flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-line bg-white pr-1.5 pl-3 text-left transition-colors duration-200 hover:border-haze active:scale-[0.99] dark:border-white/[0.1] dark:bg-[#111113] dark:hover:border-white/25"
       >
         <span className="flex min-w-0 items-center gap-2">
           <Search
-            className="h-4 w-4 shrink-0 text-mist transition-colors group-hover:text-ink dark:group-hover:text-white"
-            strokeWidth={2.2}
+            className="h-3.5 w-3.5 shrink-0 text-mist transition-colors group-hover:text-ink dark:group-hover:text-stone-100"
+            strokeWidth={1.85}
             aria-hidden="true"
           />
-          <span className="truncate text-sm text-mist transition-colors group-hover:text-ink-soft dark:group-hover:text-slate-200">
-            Search {spots.length} destinations…
+          <span className="truncate text-xs text-mist transition-colors group-hover:text-ink-soft dark:text-zinc-400 dark:group-hover:text-stone-200">
+            Search {spots.length} places…
           </span>
         </span>
 
         <kbd
           data-spotlight-kbd
           aria-hidden="true"
-          className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-canvas px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-ink-soft transition-colors group-hover:border-haze group-hover:text-ink dark:border-white/15 dark:bg-white/[0.08] dark:text-slate-300 dark:group-hover:text-white"
+          className="inline-flex shrink-0 items-center rounded-md border border-line bg-canvas px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-soft transition-colors group-hover:border-haze group-hover:text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:group-hover:text-white"
         >
           {isMac ? '⌘K' : 'Ctrl K'}
         </kbd>

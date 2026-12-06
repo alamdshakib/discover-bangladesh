@@ -62,16 +62,19 @@ export function StudioCursor() {
   const visibleRef = useRef(false);
   const modeRef = useRef('default');
 
-  // Enable strictly on fine-pointer desktop devices when reduced motion is off
+  // Enable strictly on fine-pointer desktop viewports when reduced motion is off
   useEffect(() => {
     const fine = window.matchMedia('(pointer: fine)');
+    const desktop = window.matchMedia('(min-width: 768px)');
     const reduce = window.matchMedia(MEDIA.reduceMotion);
-    const evaluate = () => setEnabled(fine.matches && !reduce.matches);
+    const evaluate = () => setEnabled(fine.matches && desktop.matches && !reduce.matches);
     evaluate();
     fine.addEventListener('change', evaluate);
+    desktop.addEventListener('change', evaluate);
     reduce.addEventListener('change', evaluate);
     return () => {
       fine.removeEventListener('change', evaluate);
+      desktop.removeEventListener('change', evaluate);
       reduce.removeEventListener('change', evaluate);
     };
   }, []);

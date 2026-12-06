@@ -5,10 +5,10 @@ import { gsap, MEDIA } from '@animations';
 import { handleCardPointerLeave, handleCardPointerMove } from '@utils';
 
 const CARD_TONES = [
-  'border-line bg-card text-ink dark:border-white/[0.08] dark:bg-[#090c12] dark:text-slate-50',
-  'border-slate-300/80 bg-slate-200/65 text-ink dark:border-white/[0.08] dark:bg-[#0c1018] dark:text-slate-50',
-  'border-ink bg-ink text-white dark:border-white/15 dark:bg-[#111622] dark:text-white',
-  'border-line bg-card text-ink dark:border-white/[0.08] dark:bg-[#090c12] dark:text-slate-50',
+  'border-line bg-card text-ink dark:border-white/[0.09] dark:bg-[#111113] dark:text-stone-100',
+  'border-line bg-[#f3f1ec] text-ink dark:border-white/[0.09] dark:bg-[#141416] dark:text-stone-100',
+  'border-ink bg-ink text-[#FAF9F6] dark:border-white/[0.14] dark:bg-[#18181b] dark:text-stone-100',
+  'border-line bg-card text-ink dark:border-white/[0.09] dark:bg-[#111113] dark:text-stone-100',
 ];
 
 /**
@@ -122,46 +122,28 @@ export function StatsStrip() {
               data-stat-card
               onPointerMove={handleCardPointerMove}
               onPointerLeave={handleCardPointerLeave}
-              className={`relative flex min-h-[148px] flex-col justify-between overflow-hidden rounded-3xl border p-5 transition-colors duration-300 will-change-transform sm:min-h-[180px] sm:p-7 ${CARD_TONES[index]}`}
+              className={`relative flex min-h-[148px] flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-colors duration-300 will-change-transform sm:min-h-[180px] sm:p-7 ${CARD_TONES[index]}`}
             >
               <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
               <span aria-hidden="true" data-card-luminous-sheen className="luminous-card-sheen" />
-              {/* Subtle luminous hairline sweep across the featured dark spots card (zero skew utility) */}
-              {isFeatured && (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"
-                  />
-                  <span
-                    data-stat-sheen
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 w-1/2 opacity-0 will-change-transform"
-                    style={{
-                      background:
-                        'linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.16) 50%, transparent 80%)',
-                    }}
-                  />
-                </>
-              )}
 
               <span
-                className={`relative z-10 text-[10px] font-semibold tracking-[0.22em] uppercase sm:text-[11px] ${
-                  isFeatured ? 'text-white/60' : 'text-mist dark:text-slate-400'
+                className={`relative z-10 font-mono text-xs font-medium ${
+                  isFeatured ? 'text-stone-300' : 'text-ink-soft dark:text-zinc-400'
                 }`}
               >
-                {String(index + 1).padStart(2, '0')} / {stat.label}
+                {String(index + 1).padStart(2, '0')} · {stat.label}
               </span>
               <div className="relative z-10">
                 <p
-                  className="font-display leading-none font-black tracking-[-0.05em] tabular-nums"
-                  style={{ fontSize: 'clamp(2.75rem, 6vw, 5rem)' }}
+                  className="font-display leading-[1.08] font-semibold tracking-[-0.04em] tabular-nums"
+                  style={{ fontSize: 'clamp(2.6rem, 5.6vw, 4.6rem)' }}
                 >
                   <span data-count={stat.value}>{String(stat.value).padStart(2, '0')}</span>
                 </p>
                 <p
                   className={`mt-2 text-xs sm:text-sm ${
-                    isFeatured ? 'text-white/70' : 'text-ink-soft dark:text-slate-400'
+                    isFeatured ? 'text-stone-300' : 'text-ink-soft dark:text-zinc-400'
                   }`}
                 >
                   {stat.note}

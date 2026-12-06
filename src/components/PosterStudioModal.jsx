@@ -344,10 +344,10 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
       {/* Split Workspace Panel */}
       <div
         ref={panelRef}
-        className="relative flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-[1.75rem] border border-line bg-canvas shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] dark:border-white/12 dark:bg-[#0b101b]"
+        className="relative flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] dark:border-white/[0.1] dark:bg-[#0A0A0B]"
       >
         {/* Top Studio Bar */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-white/80 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-[#0e1525]/90 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 dark:border-white/[0.09] dark:bg-[#111113] sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100">
               <Layers className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
@@ -387,20 +387,20 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
           data-lenis-prevent
         >
           {/* Left / Top — Live Poster Canvas Stage */}
-          <div className="relative flex flex-col items-center justify-center border-b border-line bg-[#e9edf2] p-4 dark:border-white/10 dark:bg-[#06090f] sm:p-6 lg:border-r lg:border-b-0 lg:p-8">
+          <div className="relative flex flex-col items-center justify-center border-b border-line bg-[#ece9e2] p-4 dark:border-white/[0.09] dark:bg-[#060607] sm:p-6 lg:border-r lg:border-b-0 lg:p-8">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-25"
+              className="pointer-events-none absolute inset-0 opacity-40 dark:opacity-20"
               style={{
                 backgroundImage:
-                  'radial-gradient(circle at 1px 1px, rgba(100, 116, 139, 0.28) 1px, transparent 0)',
+                  'radial-gradient(circle at 1px 1px, rgba(120, 113, 108, 0.25) 1px, transparent 0)',
                 backgroundSize: '20px 20px',
               }}
             />
 
             <div className="relative z-10 flex w-full flex-col items-center justify-center">
               <div
-                className={`relative overflow-hidden rounded-2xl shadow-[0_28px_70px_-20px_rgba(0,0,0,0.55)] ring-1 ring-black/10 transition-all duration-300 dark:ring-white/15 ${
+                className={`relative overflow-hidden rounded-xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.5)] ring-1 ring-black/10 transition-[max-height] duration-300 dark:ring-white/15 ${
                   ratio === 'story'
                     ? 'aspect-[9/16] max-h-[46vh] sm:max-h-[54vh] lg:max-h-[70vh]'
                     : 'aspect-[4/5] max-h-[46vh] sm:max-h-[54vh] lg:max-h-[70vh]'

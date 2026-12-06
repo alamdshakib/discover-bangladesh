@@ -101,12 +101,12 @@ export function GoldenHourArc({ spot, className = '' }) {
       ref={cardRef}
       data-detail-stagger
       data-golden-hour-arc
-      className={`rounded-3xl border border-line bg-white p-4 transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#0c111d] sm:p-5 ${className}`}
+      className={`rounded-2xl border border-line bg-white p-4 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111113] sm:p-5 ${className}`}
     >
       {/* Header Row: Title + Live Golden Hour Status & Phase Pill */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] text-mist uppercase">
-          <Sun className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" strokeWidth={2.2} aria-hidden="true" />
+        <p className="flex items-center gap-2 text-xs font-medium text-ink-soft dark:text-zinc-400">
+          <Sun className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" strokeWidth={1.85} aria-hidden="true" />
           <span>Solar &amp; Golden Hour</span>
         </p>
 

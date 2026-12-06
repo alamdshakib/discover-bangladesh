@@ -159,27 +159,21 @@ export function BengalPortal() {
         <div className="relative z-20 mx-auto max-w-4xl px-5 py-16 text-center">
           <p
             data-portal-copy
-            className="font-mono text-[10px] font-medium tracking-[0.24em] text-stone-300 uppercase will-change-transform sm:text-[11px]"
+            className="text-xs font-medium tracking-[0.04em] text-stone-300 will-change-transform sm:text-sm"
           >
-            48 Places Across Eight Divisions · 23.6850° N
+            48 places across eight divisions · 23.6850° N
           </p>
 
           <h2
             data-portal-copy
-            className="mt-5 font-display leading-[1.1] font-black tracking-[-0.045em] text-white will-change-transform"
+            className="mt-4 font-display leading-[1.1] font-bold tracking-[-0.04em] text-white will-change-transform"
             style={{
               fontSize: 'clamp(2.2rem, 5.5vw, 4.9rem)',
               textShadow: '0 12px 36px rgba(4, 5, 7, 0.72)',
             }}
           >
             <span className="block">Forty-eight worlds.</span>
-            <span
-              className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent"
-              style={{
-                backgroundImage: 'linear-gradient(180deg, #faf9f6 0%, #d6d3d1 100%)',
-                WebkitBackgroundClip: 'text',
-              }}
-            >
+            <span className="block pb-[0.12em] -mb-[0.12em] text-stone-300">
               One homeland.
             </span>
           </h2>

@@ -85,7 +85,7 @@ export function MobileMenu({ open, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
-        className={`absolute inset-x-3 top-3 max-h-[calc(100svh-1.5rem)] overflow-y-auto overscroll-contain rounded-4xl border border-white/70 bg-canvas p-4 shadow-[0_30px_80px_-30px_rgba(15,23,42,0.6)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/10 dark:bg-[#0B111E] dark:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.85)] ${
+        className={`absolute inset-x-3 top-3 max-h-[calc(100svh-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-canvas p-4 shadow-[0_24px_60px_-24px_rgba(17,17,17,0.4)] transition-[transform,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/[0.1] dark:bg-[#0A0A0B] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)] ${
           open ? 'translate-y-0 opacity-100' : '-translate-y-6 opacity-0'
         }`}
         data-lenis-prevent

@@ -466,7 +466,7 @@ function TripFinderDialog({ onClose }) {
         aria-modal="true"
         aria-labelledby={titleId}
         data-lenis-prevent
-        className="glass relative z-10 flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-4xl border border-white/80 bg-white/90 shadow-[0_40px_110px_-30px_rgba(15,23,42,0.55)] backdrop-blur-2xl sm:max-w-3xl sm:rounded-4xl dark:border-white/15 dark:bg-[#131C2E]/94 dark:shadow-[0_44px_120px_-28px_rgba(0,0,0,0.9)]"
+        className="relative z-10 flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-[#FAF9F6] shadow-[0_32px_90px_-24px_rgba(17,17,17,0.45)] sm:max-w-3xl sm:rounded-2xl dark:border-white/[0.1] dark:bg-[#0A0A0B] dark:shadow-[0_36px_100px_-24px_rgba(0,0,0,0.9)]"
       >
         {/* Top Modal Header & 3-Segment Progress Bar */}
         <div className="shrink-0 border-b border-line/80 px-5 pt-5 pb-4 sm:px-7 sm:pt-6 dark:border-white/10">
@@ -511,10 +511,10 @@ function TripFinderDialog({ onClose }) {
               return (
                 <div key={idx} className="h-1.5 overflow-hidden rounded-full bg-line dark:bg-white/10">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${
+                    className={`h-full rounded-full transition-[width] duration-300 ${
                       active ? 'w-full' : 'w-0'
                     }`}
-                    style={{ backgroundColor: 'var(--chapter-accent, #10b981)' }}
+                    style={{ backgroundColor: 'var(--chapter-accent, #14532d)' }}
                   />
                 </div>
               );
@@ -529,7 +529,7 @@ function TripFinderDialog({ onClose }) {
               <div>
                 <h2
                   id={titleId}
-                  className="font-display text-2xl leading-tight font-black tracking-[-0.03em] text-ink sm:text-3xl dark:text-slate-50"
+                  className="font-display text-2xl leading-tight font-bold tracking-[-0.03em] text-ink sm:text-3xl dark:text-stone-100"
                 >
                   {currentStep.title}
                 </h2>
@@ -554,12 +554,12 @@ function TripFinderDialog({ onClose }) {
                         data-trip-option={`${currentStep.key}:${opt.value}`}
                         data-cursor="magnetic"
                         onClick={() => handleSelectOption(currentStep.key, opt.value)}
-                        className={`group flex items-start justify-between gap-3.5 rounded-3xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] sm:p-5 ${
+                        className={`group flex items-start justify-between gap-3.5 rounded-2xl border p-4 text-left transition-colors duration-200 active:scale-[0.99] sm:p-5 ${
                           isSurprise ? 'sm:col-span-2' : ''
                         } ${
                           selected
-                            ? 'border-emerald-500 bg-emerald-500/[0.08] shadow-sm dark:border-emerald-400/70 dark:bg-emerald-400/[0.12]'
-                            : 'border-line bg-white/85 hover:border-slate-300 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/25 dark:hover:bg-white/[0.07]'
+                            ? 'border-bd-green/45 bg-emerald-950/[0.04] dark:border-emerald-400/50 dark:bg-emerald-400/[0.08]'
+                            : 'border-line bg-white hover:border-haze dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-start gap-3.5">
@@ -600,7 +600,7 @@ function TripFinderDialog({ onClose }) {
                   <div>
                     <h2
                       id={titleId}
-                      className="font-display text-2xl leading-tight font-black tracking-[-0.03em] text-ink sm:text-3xl dark:text-slate-50"
+                      className="font-display text-2xl leading-tight font-bold tracking-[-0.03em] text-ink sm:text-3xl dark:text-stone-100"
                     >
                       Your Top 3 Bangladesh Matches
                     </h2>
@@ -618,7 +618,7 @@ function TripFinderDialog({ onClose }) {
                       <article
                         key={spot.id}
                         data-trip-result-card={spot.id}
-                        className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-[#0E1626]"
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors duration-200 hover:border-haze dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25"
                       >
                         <div className="relative h-36 w-full overflow-hidden bg-line sm:h-40">
                           <img

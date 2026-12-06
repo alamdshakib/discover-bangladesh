@@ -952,7 +952,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
 
               <div
                 aria-hidden="true"
-                className="mt-4 font-display leading-[1.08] font-black tracking-[-0.045em]"
+                className="mt-4 font-display leading-[1.08] font-bold tracking-[-0.04em]"
                 style={{ fontSize: 'clamp(3rem, 7.8vw, 7.1rem)' }}
               >
                 <span className="block overflow-hidden pt-[0.04em] pb-[0.15em] -mb-[0.15em]">
@@ -963,8 +963,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                 <span className="block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
                   <span
                     data-reel-line="0"
-                    className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent will-change-transform"
-                    style={{ backgroundImage: acts[0].accentGradient, WebkitBackgroundClip: 'text' }}
+                    className="block pb-[0.12em] -mb-[0.12em] text-stone-300 will-change-transform"
                   >
                     {acts[0].headlineAccent}
                   </span>
@@ -1042,7 +1041,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                   </div>
 
                   <h2
-                    className="mt-3 font-display leading-[1.08] font-black tracking-[-0.045em] text-white"
+                    className="mt-3 font-display leading-[1.08] font-bold tracking-[-0.04em] text-white"
                     style={{ fontSize: 'clamp(2.8rem, 6.4vw, 6rem)' }}
                   >
                     <span className="block overflow-hidden pt-[0.04em] pb-[0.15em] -mb-[0.15em]">
@@ -1053,8 +1052,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                     <span className="block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
                       <span
                         data-reel-line={idx}
-                        className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent will-change-transform"
-                        style={{ backgroundImage: act.accentGradient, WebkitBackgroundClip: 'text' }}
+                        className="block pb-[0.12em] -mb-[0.12em] text-stone-300 will-change-transform"
                       >
                         {act.headlineAccent}
                       </span>
@@ -1113,7 +1111,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
               </div>
 
               <h2
-                className="mt-3 font-display leading-[1.08] font-black tracking-[-0.045em] text-white"
+                className="mt-3 font-display leading-[1.08] font-bold tracking-[-0.04em] text-white"
                 style={{ fontSize: 'clamp(2.6rem, 6vw, 5.6rem)' }}
               >
                 <span className="block overflow-hidden pt-[0.04em] pb-[0.15em] -mb-[0.15em]">
@@ -1124,8 +1122,7 @@ export function ReelCinemaStage({ mediaSequence = null }) {
                 <span className="block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
                   <span
                     data-reel-line="3"
-                    className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent will-change-transform"
-                    style={{ backgroundImage: acts[3].accentGradient, WebkitBackgroundClip: 'text' }}
+                    className="block pb-[0.12em] -mb-[0.12em] text-stone-300 will-change-transform"
                   >
                     {acts[3].headlineAccent}
                   </span>
@@ -1267,14 +1264,11 @@ export function ReelCinemaStage({ mediaSequence = null }) {
             </p>
             <div
               aria-hidden="true"
-              className="mt-3 font-display leading-[1.08] font-black tracking-[-0.045em]"
+              className="mt-3 font-display leading-[1.08] font-bold tracking-[-0.04em]"
               style={{ fontSize: 'clamp(2.85rem, 13vw, 4.4rem)' }}
             >
               <span className="block text-white">Discover</span>
-              <span
-                className="block bg-clip-text pb-[0.12em] -mb-[0.12em] text-transparent"
-                style={{ backgroundImage: acts[0].accentGradient, WebkitBackgroundClip: 'text' }}
-              >
+              <span className="block pb-[0.12em] -mb-[0.12em] text-stone-300">
                 Bangladesh
               </span>
             </div>
@@ -1332,12 +1326,9 @@ export function ReelCinemaStage({ mediaSequence = null }) {
               </div>
 
               <div className="p-5">
-                <h2 className="font-display text-2xl leading-[1.12] font-black tracking-[-0.03em] text-white">
+                <h2 className="font-display text-2xl leading-[1.12] font-bold tracking-[-0.03em] text-white">
                   {act.headlineLead}{' '}
-                  <span
-                    className="inline-block bg-clip-text pb-[0.08em] -mb-[0.08em] text-transparent"
-                    style={{ backgroundImage: act.accentGradient, WebkitBackgroundClip: 'text' }}
-                  >
+                  <span className="inline-block pb-[0.08em] -mb-[0.08em] text-stone-300">
                     {act.headlineAccent}
                   </span>
                 </h2>
