@@ -27,7 +27,7 @@ export function Navbar() {
     let failsafeId = 0;
 
     const ctx = gsap.context(() => {
-      gsap.set(header, { y: -16, opacity: 0 });
+      gsap.set(header, { y: -12, opacity: 0, force3D: true });
     }, headerRef);
 
     const runGlide = () => {
@@ -36,13 +36,14 @@ export function Navbar() {
       gsap.to(header, {
         y: 0,
         opacity: 1,
-        duration: 0.55,
+        duration: 0.7,
         ease: 'power3.out',
+        force3D: true,
         clearProps: 'transform,opacity',
       });
     };
 
-    failsafeId = window.setTimeout(runGlide, 2800);
+    failsafeId = window.setTimeout(runGlide, 3800);
     window.addEventListener('db:intro-reveal', runGlide, { once: true });
     window.addEventListener('db:intro-done', runGlide, { once: true });
 

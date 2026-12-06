@@ -202,6 +202,7 @@ export function ReelCinemaStage() {
             duration: 0.78,
             stagger: 0.028,
             ease: 'expo.out',
+            force3D: true,
             clearProps: 'transform,opacity',
           });
         }
@@ -213,12 +214,13 @@ export function ReelCinemaStage() {
             stagger: 0.06,
             delay: 0.16,
             ease: 'power3.out',
+            force3D: true,
             clearProps: 'transform,opacity',
           });
         }
       };
 
-      const failsafeId = window.setTimeout(runArrival, 3100);
+      const failsafeId = window.setTimeout(runArrival, 3800);
       window.addEventListener('db:intro-reveal', runArrival, { once: true });
       window.addEventListener('db:intro-done', runArrival, { once: true });
 
