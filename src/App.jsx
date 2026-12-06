@@ -1,8 +1,10 @@
 import {
+  ArchivalGrain,
   ChapterAtmosphere,
   CinemaLightbox,
   CinemaTimelineBar,
   CommandPalette,
+  EditorialCursor,
   Footer,
   GlobalMotion,
   JourneyDrawer,
@@ -11,7 +13,6 @@ import {
   ScrollCompassHUD,
   SeamlessIntro,
   SpotDetail,
-  StudioCursor,
   TripFinderModal,
 } from '@components';
 import { ShowcaseProvider } from '@context/ShowcaseProvider.jsx';
@@ -33,7 +34,8 @@ export default function App() {
       >
         <SeamlessIntro />
         <GlobalMotion />
-        <StudioCursor />
+        <ArchivalGrain />
+        <EditorialCursor />
         <ChapterAtmosphere />
         <Navbar />
         <main className="relative z-0">

@@ -24,6 +24,7 @@ export function ExpoCard({ spot, tileClass, onOpen }) {
     <article
       data-expo-card
       data-flip-id={spot.id}
+      data-cursor="VIEW ↗"
       onPointerMove={handleCardPointerMove}
       onPointerLeave={handleCardPointerLeave}
       className={`group relative isolate overflow-hidden rounded-2xl border border-neutral-200/80 bg-ink text-white shadow-sm transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-neutral-400/75 hover:shadow-[0_22px_48px_-22px_rgba(17,17,17,0.34)] active:scale-[0.985] dark:border-white/[0.09] dark:hover:border-white/25 dark:hover:shadow-[0_24px_54px_-20px_rgba(0,0,0,0.85)] ${tileClass}`}
@@ -32,7 +33,7 @@ export function ExpoCard({ spot, tileClass, onOpen }) {
       <span aria-hidden="true" data-card-luminous-sheen className="luminous-card-sheen" />
       <button
         type="button"
-        data-cursor="explore"
+        data-cursor="VIEW ↗"
         onClick={() => onOpen(spot.id)}
         aria-label={`Open ${spot.name}, ${spot.district}`}
         className="relative block h-full w-full text-left"

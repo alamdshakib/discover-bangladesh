@@ -44,6 +44,19 @@ const CHAPTER_NUMBERS = {
   Heritage: '04',
 };
 
+const DIVISION_BN = {
+  Dhaka: 'ঢাকা',
+  Chattogram: 'চট্টগ্রাম',
+  Sylhet: 'সিলেট',
+  Khulna: 'খুলনা',
+  Rajshahi: 'রাজশাহী',
+  Barishal: 'বরিশাল',
+  Rangpur: 'রংপুর',
+  Mymensingh: 'ময়মনসিংহ',
+};
+
+const BN_FONT = '"Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif';
+
 const DISPLAY_FONT = '"Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif';
 const MONO_FONT = 'ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace';
 
@@ -685,6 +698,76 @@ function drawMinimalTemplate(ctx, { width, height, spot, img, weather, showCoord
   ctx.fillText(pillLabel, pad + 20, catY + catH / 2 + 1);
 }
 
+function drawArchivalStamp(ctx, width, height, spot, template) {
+  if (!spot) return;
+  const isStory = height > 1500;
+  const stampW = 248;
+  const stampH = 74;
+
+  let sx;
+  let sy;
+
+  if (template === 'swiss') {
+    const photoH = isStory ? 1140 : 750;
+    const photoY = 68 + 18 + 46;
+    sx = width - 68 - 26 - stampW;
+    sy = photoY + photoH - 26 - stampH;
+  } else if (template === 'cinema') {
+    const frameY = isStory ? 164 : 132;
+    const frameH = isStory ? 1480 : 980;
+    sx = width - 64 - 44 - stampW;
+    sy = frameY + frameH - 44 - stampH;
+  } else {
+    sx = width - 72 - stampW;
+    sy = height - 72 - stampH;
+  }
+
+  const bnDiv = DIVISION_BN[spot.division] || 'বাংলাদেশ';
+  const coords = formatCoordinates(spot.coordinates);
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(10, 10, 11, 0.72)';
+  ctx.fillRect(sx, sy, stampW, stampH);
+
+  // Double hairline archival border
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(sx, sy, stampW, stampH);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(sx + 4, sy + 4, stampW - 8, stampH - 8);
+
+  // Bengali + English division header
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `600 16px ${BN_FONT}`;
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  ctx.fillText(bnDiv, sx + 14, sy + 27);
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+  ctx.font = `700 12px ${MONO_FONT}`;
+  ctx.textAlign = 'right';
+  ctx.fillText(spot.division.toUpperCase(), sx + stampW - 14, sy + 26);
+
+  // Mid rule
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.beginPath();
+  ctx.moveTo(sx + 14, sy + 38);
+  ctx.lineTo(sx + stampW - 14, sy + 38);
+  ctx.stroke();
+
+  // Coordinates + BD ARCHIVE
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.font = `600 11px ${MONO_FONT}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(coords, sx + 14, sy + 58);
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+  ctx.textAlign = 'right';
+  ctx.fillText('BD · ARCHIVE', sx + stampW - 14, sy + 58);
+  ctx.restore();
+}
+
 /**
  * Renders the selected editorial poster onto any target `<canvas>` at full resolution.
  */
@@ -698,6 +781,7 @@ export function renderPosterToCanvas(canvas, options) {
     showCoords = true,
     showWeather = true,
     filmGrain = true,
+    showStamp = true,
     caption = '',
   } = options;
 
@@ -721,6 +805,10 @@ export function renderPosterToCanvas(canvas, options) {
     drawMinimalTemplate(ctx, payload);
   } else {
     drawSwissTemplate(ctx, payload);
+  }
+
+  if (showStamp) {
+    drawArchivalStamp(ctx, width, height, spot, template);
   }
 
   if (filmGrain) {

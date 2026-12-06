@@ -386,6 +386,7 @@ export function FourRealmsShowcase() {
                 }}
                 data-realm-col={idx}
                 data-realm-active={isActive ? 'true' : 'false'}
+                data-cursor="VIEW ↗"
                 role="button"
                 tabIndex={0}
                 aria-expanded={isActive}
@@ -480,6 +481,7 @@ export function FourRealmsShowcase() {
                       <button
                         type="button"
                         data-realm-explore={realm.chapterId}
+                        data-cursor="magnetic"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleExploreChapter(realm.chapterId);

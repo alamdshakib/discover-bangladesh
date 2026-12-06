@@ -33,6 +33,7 @@ import { MetaPill } from '../ui/MetaPill.jsx';
 import { WeatherConditionIcon } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
 import { GoldenHourArc } from '../GoldenHourArc.jsx';
+import { ArchivalStamp } from '../ArchivalStamp.jsx';
 
 const chapterByCategory = Object.fromEntries(CHAPTERS.map((c) => [c.category, c]));
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -112,6 +113,7 @@ function DetailGallery({ spot }) {
     <div className="relative h-[44svh] shrink-0 overflow-hidden bg-ink sm:h-[50svh] lg:h-full lg:w-[56%]">
       <div
         ref={stripRef}
+        data-cursor="DRAG"
         onScroll={(e) => {
           const el = e.currentTarget;
           const nextIdx = Math.round(el.scrollLeft / Math.max(el.clientWidth, 1));
@@ -132,7 +134,7 @@ function DetailGallery({ spot }) {
             <div data-gallery-stage={i} className="h-full w-full will-change-transform">
               <button
                 type="button"
-                data-cursor="view"
+                data-cursor="DRAG"
                 data-detail-open-lightbox
                 onClick={() => openLightbox(spot.id, i)}
                 aria-label={`Open ${spot.name} photo ${i + 1} in Cinema Lightbox`}
@@ -283,14 +285,19 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
         </button>
       </div>
 
-      <h2
-        id={titleId}
-        data-detail-stagger
-        className="mt-4 font-display leading-[1.08] font-bold tracking-[-0.035em] text-ink pb-[0.06em] dark:text-stone-100"
-        style={{ fontSize: 'clamp(2rem, 4vw, 3.4rem)' }}
-      >
-        {spot.name}
-      </h2>
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+        <h2
+          id={titleId}
+          data-detail-stagger
+          className="font-display leading-[1.12] font-bold tracking-[-0.035em] text-ink pb-[0.08em] dark:text-stone-100"
+          style={{ fontSize: 'clamp(2rem, 4vw, 3.4rem)' }}
+        >
+          {spot.name}
+        </h2>
+        <div data-detail-stagger className="shrink-0 pt-1">
+          <ArchivalStamp spot={spot} />
+        </div>
+      </div>
       <p data-detail-stagger className="mt-3 text-base leading-snug text-ink-soft dark:text-slate-300 sm:text-lg">
         {spot.tagline}
       </p>

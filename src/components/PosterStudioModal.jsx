@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CloudSun,
+  Compass,
   Download,
   Film,
   Image as ImageIcon,
@@ -84,6 +85,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
   const [showCoords, setShowCoords] = useState(true);
   const [showWeather, setShowWeather] = useState(true);
   const [filmGrain, setFilmGrain] = useState(true);
+  const [showStamp, setShowStamp] = useState(true);
   const [caption, setCaption] = useState('');
 
   const [loadedPhoto, setLoadedPhoto] = useState({ url: null, img: null, corsSafe: true });
@@ -169,6 +171,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
         showCoords,
         showWeather,
         filmGrain,
+        showStamp,
         caption,
       });
     };
@@ -193,6 +196,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
     showCoords,
     showWeather,
     filmGrain,
+    showStamp,
     caption,
   ]);
 
@@ -275,6 +279,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
         showCoords,
         showWeather,
         filmGrain,
+        showStamp,
         caption,
       });
 
@@ -320,6 +325,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
     showCoords,
     showWeather,
     filmGrain,
+    showStamp,
     caption,
   ]);
 
@@ -599,7 +605,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
               <p className="text-[11px] font-semibold tracking-[0.18em] text-mist uppercase">
                 Details &amp; Texture
               </p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <StudioToggle
                   icon={MapPin}
                   label="GPS Coords"
@@ -620,6 +626,13 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                   checked={filmGrain}
                   onChange={setFilmGrain}
                   testId="grain"
+                />
+                <StudioToggle
+                  icon={Compass}
+                  label="Archival Stamp"
+                  checked={showStamp}
+                  onChange={setShowStamp}
+                  testId="stamp"
                 />
               </div>
 

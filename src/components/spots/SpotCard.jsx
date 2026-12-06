@@ -55,6 +55,7 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
     <div data-spot-card-wrap className={SPAN_CLASS[span] ?? SPAN_CLASS[6]}>
       <article
         data-spot-card
+        data-cursor="VIEW ↗"
         onPointerMove={handleCardPointerMove}
         onPointerLeave={handleCardPointerLeave}
         className="group relative flex h-full flex-col rounded-2xl border border-neutral-200/85 bg-card transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-neutral-400/75 hover:shadow-[0_22px_50px_-24px_rgba(17,17,17,0.16)] dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25 dark:hover:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.85)]"
