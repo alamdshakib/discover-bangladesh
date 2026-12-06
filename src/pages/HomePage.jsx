@@ -5,6 +5,7 @@ import {
   KineticMarquee,
   ReelCinemaStage,
   Showcase,
+  SixSeasonsShowcase,
   SpotAtlas,
   StatsStrip,
 } from '@components';
@@ -19,6 +20,7 @@ export function HomePage() {
       <EditorialStatement />
       <Showcase />
       <KineticMarquee className="mt-20 sm:mt-28" />
+      <SixSeasonsShowcase />
       <SpotAtlas />
       <BengalPortal />
     </>

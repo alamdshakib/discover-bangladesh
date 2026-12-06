@@ -41,3 +41,4 @@ export { StudioCursor } from './StudioCursor.jsx';
 export { BengalPortal } from './BengalPortal.jsx';
 export { GoldenHourArc } from './GoldenHourArc.jsx';
 export { PosterStudioModal } from './PosterStudioModal.jsx';
+export { SixSeasonsShowcase } from './SixSeasonsShowcase.jsx';
