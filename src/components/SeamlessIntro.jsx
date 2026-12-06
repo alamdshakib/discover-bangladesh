@@ -1,79 +1,40 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { geoMercator, geoPath } from 'd3-geo';
 import { spotsData } from '@data';
+import bangladeshDivisions from '@data/bangladeshDivisions.json';
 import { useScrollLock } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger } from '@animations';
 import { getImageSrc } from '@utils';
 
-// Curated living landscape sequence gliding inside the letterforms before locking onto Page 1 Hero
-const PRELUDE_SPOT_IDS = ['nafakhum-waterfall', 'coxs-bazar'];
+// Hills · Sea · Forest · Heritage · Tea
+const DESKTOP_STRIP_IDS = [
+  'nafakhum-waterfall',
+  'coxs-bazar',
+  'sundarbans',
+  'paharpur-buddhist-vihara',
+  'sreemangal-tea-gardens',
+];
+const MOBILE_STRIP_IDS = ['nafakhum-waterfall', 'coxs-bazar', 'sundarbans'];
 const HERO_SPOT_ID = 'sajek-valley';
-const PORTAL_LETTERS = [...'BANGLADESH'];
+
+const ATLAS_PROJECTION = geoMercator().fitExtent(
+  [
+    [18, 18],
+    [262, 342],
+  ],
+  bangladeshDivisions
+);
+const ATLAS_PATH_GEN = geoPath(ATLAS_PROJECTION);
+const BANGLADESH_SVG_PATHS = bangladeshDivisions.features
+  .map((feature, idx) => ({
+    id: feature.properties?.name ?? `div-${idx}`,
+    d: ATLAS_PATH_GEN(feature) || '',
+  }))
+  .filter((item) => Boolean(item.d));
 
 function resolveHeroUrl(spot) {
   if (!spot) return '';
   return spot.images?.gallery?.[1] ?? spot.images?.cover ?? '';
-}
-
-function measureLetterLStem(wordmarkEl) {
-  const style = window.getComputedStyle(wordmarkEl);
-  const fontSize = parseFloat(style.fontSize) || 64;
-  const fontWeight = style.fontWeight || '900';
-  const fontFamily = style.fontFamily || '"Inter Tight", sans-serif';
-  const fallback = { centerOffsetX: fontSize * 0.145, halfWidthX: fontSize * 0.095 };
-
-  try {
-    const canvas = document.createElement('canvas');
-    canvas.width = 240;
-    canvas.height = 240;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return fallback;
-
-    const REF_SIZE = 160;
-    const DRAW_X = 24;
-    const BASELINE_Y = 192;
-
-    ctx.clearRect(0, 0, 240, 240);
-    ctx.fillStyle = '#ffffff';
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = `${fontWeight} ${REF_SIZE}px ${fontFamily}`;
-    ctx.fillText('L', DRAW_X, BASELINE_Y);
-
-    const { data, width, height } = ctx.getImageData(0, 0, 240, 240);
-
-    // Find vertical ink bounds of 'L'
-    let topY = height;
-    let botY = -1;
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        if (data[(y * width + x) * 4 + 3] >= 240) {
-          if (y < topY) topY = y;
-          if (y > botY) botY = y;
-          break;
-        }
-      }
-    }
-    if (botY <= topY) return fallback;
-
-    // Sample strictly across the vertical stem at 42% down from cap top (well above bottom foot)
-    const scanY = Math.round(topY + (botY - topY) * 0.42);
-    let minX = width;
-    let maxX = -1;
-    for (let x = 0; x < width; x++) {
-      if (data[(scanY * width + x) * 4 + 3] >= 240) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-      }
-    }
-    if (maxX <= minX) return fallback;
-
-    const scaleToCss = fontSize / REF_SIZE;
-    const centerOffsetX = ((minX + maxX) * 0.5 - DRAW_X) * scaleToCss;
-    const halfWidthX = (maxX - minX) * 0.5 * scaleToCss;
-    if (halfWidthX < 2) return fallback;
-    return { centerOffsetX, halfWidthX };
-  } catch {
-    return fallback;
-  }
 }
 
 function decodeImage(src, highPriority = false) {
@@ -110,13 +71,14 @@ function decodeImage(src, highPriority = false) {
 }
 
 /**
- * Living Typography Fly-Through Portal (`z-[95]`, ~2.6s):
- * - Pre-decode Gate: Awaits `document.fonts.ready` + `img.decode()` (capped at 900ms) for zero frame drops.
- * - Beat 1 (0.00s -> 1.15s): Horizontal slit reveal unveils monumental `BANGLADESH` over `mix-blend-mode: multiply`,
- *   allowing misty hills & sunlit coast to glide vividly inside the letterforms while `বাংলাদেশ` + coordinates enter.
- * - Beat 2 (1.15s -> 1.45s): Cross-locks onto Page 1's exact Sajek Valley Hero canvas and softly exhales editorial overlays.
- * - Beat 3 (1.45s -> 2.60s): Measures exact stem of center letter `L` and drives camera straight through (`scale: 1 -> targetScale`,
- *   `expo.inOut`), handing momentum to Navbar & Hero headline before pixel-locked cross-dissolve.
+ * "Living Atlas 5-Column Cinema Shutter" Opening Intro (`z-[95]`, ~2.94s):
+ * - Pre-decode Guard: Awaits `document.fonts.ready` + `img.decode()` for Hero & strip photos (capped at 900ms).
+ * - Beat 1 (0.00s -> 0.95s): Architectural crosshair hairlines + real Bangladesh GeoJSON contour draw via
+ *   `strokeDashoffset`, paired with `বাংলাদেশ · VISUAL ATLAS` and tabular counter `00 -> 100`.
+ * - Beat 2 (0.85s -> 1.95s): 5 vertical cinema strips (`3` on `< 768px` mobile) enter from opposing directions
+ *   (`1,3,5` bottom-up; `2,4` top-down) with inner counter-zoom (`1.15 -> 1.04`) and tracked `BANGLADESH` reveal.
+ * - Beat 3 (1.88s -> 2.94s): Staggered vertical shutter peel uncovers Page 1's matching Sajek Hero preview
+ *   (`scale: 1.10 -> 1.05`), handing tail momentum to `Navbar` & split-character Hero headline.
  */
 export function SeamlessIntro() {
   const [visible, setVisible] = useState(() => {
@@ -128,10 +90,13 @@ export function SeamlessIntro() {
     return shouldPlay;
   });
   const [scrollLocked, setScrollLocked] = useState(true);
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768
+  );
 
   const rootRef = useRef(null);
-  const stemCharRef = useRef(null);
   const tlRef = useRef(null);
+  const countRef = useRef(null);
   const cancelledRef = useRef(false);
   const revealFiredRef = useRef(false);
   const handoffFiredRef = useRef(false);
@@ -140,25 +105,34 @@ export function SeamlessIntro() {
 
   useScrollLock(visible && scrollLocked);
 
-  const { preludePhotos, heroUrl, imageVariant } = useMemo(() => {
-    const byId = Object.fromEntries(spotsData.map((s) => [s.id, s]));
-    const isSmall = typeof window !== 'undefined' && window.innerWidth < 768;
-    const variant = isSmall ? 'card' : 'full';
+  useEffect(() => {
+    const onResize = () => setIsMobileViewport(window.innerWidth < 768);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
-    const prelude = PRELUDE_SPOT_IDS.map((id) => {
-      const spot = byId[id];
-      if (!spot) return null;
-      return {
-        id: spot.id,
-        src: getImageSrc(spot.images?.cover ?? '', variant),
-      };
-    }).filter(Boolean);
+  const { stripSpots, heroUrl, imageVariant } = useMemo(() => {
+    const byId = Object.fromEntries(spotsData.map((s) => [s.id, s]));
+    const variant = isMobileViewport ? 'card' : 'full';
+    const ids = isMobileViewport ? MOBILE_STRIP_IDS : DESKTOP_STRIP_IDS;
+
+    const strips = ids
+      .map((id) => {
+        const spot = byId[id];
+        if (!spot) return null;
+        return {
+          id: spot.id,
+          name: spot.name,
+          src: getImageSrc(spot.images?.cover ?? '', variant),
+        };
+      })
+      .filter(Boolean);
 
     const heroSpot = byId[HERO_SPOT_ID] ?? spotsData[0];
     const resolvedHero = getImageSrc(resolveHeroUrl(heroSpot), variant);
 
-    return { preludePhotos: prelude, heroUrl: resolvedHero, imageVariant: variant };
-  }, []);
+    return { stripSpots: strips, heroUrl: resolvedHero, imageVariant: variant };
+  }, [isMobileViewport]);
 
   const fireReveal = useCallback(() => {
     if (revealFiredRef.current) return;
@@ -200,10 +174,10 @@ export function SeamlessIntro() {
     }
   }, [visible, fireHandoff]);
 
-  // Hard 4.7s safety fuse guarantees scroll unlock on stalled networks or backgrounded tabs
+  // Hard 5.0s failsafe fuse guarantees scroll unlock on stalled networks or backgrounded tabs
   useEffect(() => {
     if (!visible) return undefined;
-    const failsafeId = window.setTimeout(finishIntro, 4700);
+    const failsafeId = window.setTimeout(finishIntro, 5000);
     return () => {
       window.clearTimeout(failsafeId);
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -240,7 +214,7 @@ export function SeamlessIntro() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [visible, handleSkip]);
 
-  // Pre-decode Gate + 3-Beat Living Typography Fly-Through Portal (~2.62s)
+  // Pre-decode Guard + 3-Beat Living Atlas 5-Column Cinema Shutter (~2.94s)
   useLayoutEffect(() => {
     if (!visible || !rootRef.current) return undefined;
 
@@ -262,15 +236,19 @@ export function SeamlessIntro() {
 
     const ctx = gsap.context(() => {
       const root = rootRef.current;
-      const photoStage = root.querySelector('[data-portal-photo-stage]');
-      const photo0 = root.querySelector('[data-portal-photo="0"]');
-      const photo1 = root.querySelector('[data-portal-photo="1"]');
-      const photo2 = root.querySelector('[data-portal-photo="2"]');
-      const heroVignette = root.querySelector('[data-portal-hero-vignette]');
-      const mask = root.querySelector('[data-portal-mask]');
-      const wordmarkClip = root.querySelector('[data-portal-wordmark-clip]');
-      const wordmark = root.querySelector('[data-portal-wordmark]');
-      const overlay = root.querySelector('[data-portal-overlay]');
+      const heroPreview = root.querySelector('[data-shutter-hero-preview]');
+      const heroImg = root.querySelector('[data-shutter-hero-img]');
+      const stageBg = root.querySelector('[data-shutter-stage-bg]');
+      const crossH = root.querySelector('[data-shutter-cross-h]');
+      const crossV = root.querySelector('[data-shutter-cross-v]');
+      const mapWrap = root.querySelector('[data-shutter-map-wrap]');
+      const outlinePaths = Array.from(root.querySelectorAll('[data-atlas-outline-path]'));
+      const strips = Array.from(root.querySelectorAll('[data-shutter-strip]'));
+      const stripImgs = Array.from(root.querySelectorAll('[data-shutter-strip-img]'));
+      const centerScrim = root.querySelector('[data-shutter-center-scrim]');
+      const wordmark = root.querySelector('[data-shutter-wordmark]');
+      const telemetryBar = root.querySelector('[data-shutter-telemetry]');
+      const telemetryMeta = root.querySelector('[data-shutter-telemetry-meta]');
       const skipBtn = root.querySelector('[data-intro-skip]');
 
       const promotedLayers = [];
@@ -287,237 +265,279 @@ export function SeamlessIntro() {
       };
       clearWillChangeRef.current = clearWillChange;
 
-      // Promote strictly the animated compositor layers before motion starts
+      // Promote strictly the animated GPU compositor layers
       promote(root, 'opacity');
-      promote(photoStage, 'transform');
-      promote(photo1, 'opacity');
-      promote(photo2, 'opacity');
-      promote(mask, 'transform, opacity');
-      promote(wordmarkClip, 'clip-path');
-      promote(overlay, 'transform, opacity');
+      promote(heroPreview, 'opacity');
+      promote(heroImg, 'transform');
+      promote(crossH, 'transform');
+      promote(crossV, 'transform');
+      promote(mapWrap, 'transform, opacity');
+      strips.forEach((el) => promote(el, 'transform'));
+      stripImgs.forEach((el) => promote(el, 'transform'));
+      promote(wordmark, 'transform, opacity');
 
-      // Numeric proxy for Beat 1 slit aperture prevents CSS inset() shorthand collapsing
-      const slitClip = { v: 50 };
-      const applySlitClip = () => {
-        if (!wordmarkClip) return;
-        const pct = slitClip.v.toFixed(3);
-        wordmarkClip.style.clipPath = `inset(${pct}% 0% ${pct}% 0%)`;
-      };
+      // Compute SVG dash lengths once up front for smooth 60fps strokeDashoffset draw
+      outlinePaths.forEach((path) => {
+        try {
+          const len = Math.max(1, path.getTotalLength());
+          path.style.strokeDasharray = `${len.toFixed(2)}`;
+          path.style.strokeDashoffset = `${len.toFixed(2)}`;
+        } catch {
+          path.style.strokeDasharray = '1';
+          path.style.strokeDashoffset = '1';
+        }
+      });
 
-      // Frame 0 initial paint: pitch-black mask + closed horizontal slit + subtle skip button
+      // Frame 0 initial state: #07080A stage + hidden shutters + 00 counter
       gsap.set(root, { opacity: 1 });
-      gsap.set(photoStage, { scale: 1.16, force3D: true });
-      gsap.set(photo0, { opacity: 1 });
-      gsap.set(photo1, { opacity: 0 });
-      gsap.set(photo2, { opacity: 0 });
-      gsap.set(heroVignette, { opacity: 0.22 });
-      gsap.set(mask, { scale: 1, opacity: 1, force3D: true });
-      applySlitClip();
-      gsap.set(overlay, { y: 12, opacity: 0, force3D: true });
+      gsap.set(heroPreview, { opacity: 0 });
+      gsap.set(heroImg, { scale: 1.1, force3D: true });
+      gsap.set(stageBg, { opacity: 1 });
+      gsap.set(crossH, { scaleX: 0, transformOrigin: 'center center', force3D: true });
+      gsap.set(crossV, { scaleY: 0, transformOrigin: 'center center', force3D: true });
+      gsap.set(mapWrap, { scale: 1, opacity: 1, force3D: true });
+      strips.forEach((el, idx) => {
+        gsap.set(el, { yPercent: idx % 2 === 0 ? 100 : -100, force3D: true });
+      });
+      gsap.set(stripImgs, { scale: 1.15, force3D: true });
+      gsap.set(centerScrim, { opacity: 0 });
+      gsap.set(wordmark, { yPercent: 105, opacity: 0, letterSpacing: '0.18em', force3D: true });
+      gsap.set(telemetryBar, { y: 10, opacity: 0, force3D: true });
+      if (countRef.current) countRef.current.textContent = '00';
 
       const startChoreography = () => {
         if (cancelledRef.current || exitedRef.current || !rootRef.current) return;
 
         ctx.add(() => {
-          const vw = window.innerWidth || 1440;
-          const vh = window.innerHeight || 900;
-
-          // Measure center letter `L` vertical stem at final resting letter-spacing (`-0.02em`)
-          let originX = vw * 0.5;
-          let originY = vh * 0.5;
-          let targetScale = 64;
-
-          if (stemCharRef.current && mask && wordmark) {
-            const stemRect = stemCharRef.current.getBoundingClientRect();
-            const maskRect = mask.getBoundingClientRect();
-            const { centerOffsetX, halfWidthX } = measureLetterLStem(wordmark);
-
-            originX = stemRect.left - maskRect.left + centerOffsetX;
-            originY = stemRect.top - maskRect.top + stemRect.height * 0.5;
-
-            const maxDx = Math.max(originX, vw - originX);
-            const maxDy = Math.max(originY, vh - originY);
-            const safeHalfX = Math.max(3, halfWidthX * 0.85);
-            const safeHalfY = Math.max(10, stemRect.height * 0.28);
-            targetScale = Math.max(
-              64,
-              Math.min(140, Math.ceil(Math.max(maxDx / safeHalfX, maxDy / safeHalfY) * 1.45))
-            );
-          }
-
-          gsap.set(mask, {
-            transformOrigin: `${originX.toFixed(2)}px ${originY.toFixed(2)}px`,
-            scale: 1,
-            opacity: 1,
-            force3D: true,
-          });
-          gsap.set(wordmark, { letterSpacing: '-0.06em' });
-
+          const counterState = { val: 0 };
           const tl = gsap.timeline({ onComplete: finishIntro });
           tlRef.current = tl;
 
           /* =================================================================
-             CONTINUOUS LIVING LENS DRIFT (0.00s -> 2.45s, settles at scale 1.05)
+             BEAT 1 — LIVE BANGLADESH SILHOUETTE DRAW (0.00s -> 0.95s)
              ================================================================= */
           tl.to(
-            photoStage,
+            crossH,
             {
-              scale: 1.05,
-              duration: 2.45,
-              ease: 'power2.out',
-              force3D: true,
-            },
-            0
-          );
-
-          /* =================================================================
-             BEAT 1 — SLIT REVEAL & LIVING LETTERS (0.00s -> 1.15s)
-             ================================================================= */
-          tl.to(
-            slitClip,
-            {
-              v: 0,
-              duration: 0.75,
-              ease: 'power4.out',
-              onUpdate: applySlitClip,
-            },
-            0
-          );
-
-          tl.call(
-            () => {
-              if (wordmarkClip) {
-                wordmarkClip.style.clipPath = 'none';
-                wordmarkClip.style.willChange = 'auto';
-              }
-            },
-            null,
-            0.78
-          );
-
-          tl.to(
-            wordmark,
-            {
-              letterSpacing: '-0.02em',
-              duration: 1.05,
-              ease: 'power3.out',
-            },
-            0
-          );
-
-          tl.to(
-            overlay,
-            {
-              y: 0,
-              opacity: 0.85,
+              scaleX: 1,
               duration: 0.65,
               ease: 'power3.out',
               force3D: true,
             },
-            0.16
+            0
           );
 
-          // Cross-glide misty hills -> sunlit sea inside the giant letters
-          if (photo1) {
+          tl.to(
+            crossV,
+            {
+              scaleY: 1,
+              duration: 0.65,
+              ease: 'power3.out',
+              force3D: true,
+            },
+            0
+          );
+
+          if (outlinePaths.length > 0) {
             tl.to(
-              photo1,
+              outlinePaths,
               {
-                opacity: 1,
-                duration: 0.48,
-                ease: 'power2.inOut',
+                strokeDashoffset: 0,
+                duration: 0.85,
+                stagger: 0.02,
+                ease: 'power3.inOut',
               },
-              0.42
+              0
             );
           }
 
+          tl.to(
+            telemetryBar,
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.45,
+              ease: 'power3.out',
+              force3D: true,
+            },
+            0.05
+          );
+
+          tl.to(
+            counterState,
+            {
+              val: 100,
+              duration: 1.75,
+              ease: 'power2.inOut',
+              onUpdate: () => {
+                if (countRef.current) {
+                  countRef.current.textContent = String(Math.round(counterState.val)).padStart(2, '0');
+                }
+              },
+            },
+            0.05
+          );
+
           /* =================================================================
-             BEAT 2 — HERO LOCK & EXHALE (0.88s -> 1.45s)
+             BEAT 2 — 5-COLUMN OPPOSING VERTICAL FILM-GATE (0.85s -> 1.95s)
              ================================================================= */
-          if (photo2) {
+          tl.to(
+            [mapWrap, crossH, crossV],
+            {
+              scale: 1.18,
+              opacity: 0,
+              duration: 0.35,
+              ease: 'power2.in',
+              force3D: true,
+            },
+            0.85
+          );
+
+          if (strips.length > 0) {
             tl.to(
-              photo2,
+              strips,
               {
-                opacity: 1,
-                duration: 0.44,
-                ease: 'power2.inOut',
+                yPercent: 0,
+                duration: 0.75,
+                stagger: 0.055,
+                ease: 'power4.out',
+                force3D: true,
+              },
+              0.88
+            );
+          }
+
+          if (stripImgs.length > 0) {
+            tl.to(
+              stripImgs,
+              {
+                scale: 1.04,
+                duration: 1.05,
+                stagger: 0.04,
+                ease: 'power2.out',
+                force3D: true,
               },
               0.88
             );
           }
 
           tl.to(
-            overlay,
+            centerScrim,
             {
-              y: -10,
+              opacity: 1,
+              duration: 0.45,
+              ease: 'power2.out',
+            },
+            1.1
+          );
+
+          tl.to(
+            wordmark,
+            {
+              yPercent: 0,
+              opacity: 1,
+              letterSpacing: '0.08em',
+              duration: 0.72,
+              ease: 'expo.out',
+              force3D: true,
+            },
+            1.12
+          );
+
+          // Activate Hero-matched layer cleanly behind covered shutters before Beat 3 peel
+          tl.set(heroPreview, { opacity: 1 }, 1.78);
+          tl.set(stageBg, { opacity: 0 }, 1.78);
+
+          /* =================================================================
+             BEAT 3 — MECHANICAL SHUTTER PEEL INTO EXACT HERO (1.85s -> 2.94s)
+             ================================================================= */
+          tl.to(
+            wordmark,
+            {
+              yPercent: -105,
               opacity: 0,
-              duration: 0.3,
+              duration: 0.32,
+              ease: 'power3.in',
+              force3D: true,
+            },
+            1.85
+          );
+
+          tl.to(
+            centerScrim,
+            {
+              opacity: 0,
+              duration: 0.25,
+              ease: 'power2.in',
+            },
+            1.85
+          );
+
+          tl.to(
+            telemetryMeta,
+            {
+              y: 12,
+              opacity: 0,
+              duration: 0.28,
               ease: 'power2.in',
               force3D: true,
             },
-            1.15
+            1.86
           );
 
           tl.to(
             skipBtn,
             {
               opacity: 0,
-              duration: 0.22,
+              duration: 0.2,
               ease: 'power2.out',
             },
-            1.25
+            1.92
           );
 
-          /* =================================================================
-             BEAT 3 — DIVE-THROUGH PORTAL & MOMENTUM HANDOFF (1.45s -> 2.62s)
-             ================================================================= */
-          const diveStart = 1.45;
-          const diveDuration = 1.15;
-          const diveEnd = diveStart + diveDuration; // 2.60s
+          const peelStart = 1.88;
+          const peelDuration = 0.78;
+          const peelStagger = 0.055;
+          const lastPeelEnd = peelStart + peelDuration + Math.max(0, strips.length - 1) * peelStagger; // ~2.88s desktop
 
+          if (strips.length > 0) {
+            tl.to(
+              strips,
+              {
+                yPercent: -105,
+                duration: peelDuration,
+                stagger: peelStagger,
+                ease: 'power4.inOut',
+                force3D: true,
+              },
+              peelStart
+            );
+          }
+
+          // Hero photo cushions gently to Page 1's exact `scale: 1.05`
           tl.to(
-            mask,
+            heroImg,
             {
-              scale: targetScale,
-              duration: diveDuration,
-              ease: 'expo.inOut',
+              scale: 1.05,
+              duration: 0.88,
+              ease: 'power3.out',
               force3D: true,
             },
-            diveStart
+            1.92
           );
 
-          tl.to(
-            heroVignette,
-            {
-              opacity: 1,
-              duration: 0.72,
-              ease: 'power2.out',
-            },
-            diveStart
-          );
+          // Momentum handoff ("-=0.45") as middle shutters clear -> Navbar + Discover Bangladesh arrival
+          tl.call(fireReveal, null, Math.max(2.15, lastPeelEnd - 0.48));
 
-          // Momentum handoff ("-=0.45") as white letterforms rush past viewport edges
-          tl.call(fireReveal, null, diveEnd - 0.45); // 2.15s
-
-          // Fade multiply mask smoothly once solid white stem fills 100% of screen
-          tl.to(
-            mask,
-            {
-              opacity: 0,
-              duration: 0.18,
-              ease: 'power2.out',
-            },
-            2.28
-          );
-
-          // Final zero-blink cross-dissolve onto matching Page 1 Hero canvas underneath
+          // Zero-blink dissolve once shutters clear over matching live Hero canvas
           tl.to(
             root,
             {
               opacity: 0,
-              duration: 0.2,
+              duration: 0.18,
               ease: 'power1.out',
             },
-            2.42
+            Math.max(2.6, lastPeelEnd - 0.1)
           );
         });
       };
@@ -526,7 +546,7 @@ export function SeamlessIntro() {
       const decodeAll = Promise.all([
         fontsReady,
         decodeImage(heroUrl, true),
-        ...preludePhotos.map((item) => decodeImage(item.src, false)),
+        ...stripSpots.map((item) => decodeImage(item.src, false)),
       ]);
       const timeoutGate = new Promise((resolve) => {
         decodeTimerId = window.setTimeout(resolve, 900);
@@ -548,7 +568,7 @@ export function SeamlessIntro() {
       clearWillChangeRef.current();
       ctx.revert();
     };
-  }, [visible, heroUrl, preludePhotos, fireReveal, finishIntro]);
+  }, [visible, heroUrl, stripSpots, fireReveal, finishIntro]);
 
   if (!visible) return null;
 
@@ -558,118 +578,177 @@ export function SeamlessIntro() {
       data-seamless-intro
       data-variant={imageVariant}
       role="presentation"
-      className="fixed inset-0 z-[95] isolate overflow-hidden bg-black select-none"
+      className="fixed inset-0 z-[95] overflow-hidden bg-[#07080A] select-none"
     >
-      {/* LAYER A — Living photographic backdrop matching Page 1 Hero (`inset-0 md:-inset-4` & `scale: 1.05` final) */}
+      {/* LAYER 0 — Exact Page 1 Sajek Hero Preview (`inset-0 md:-inset-4`) uncovered cleanly by Beat 3 peel */}
       <div
-        data-portal-backdrop
+        data-shutter-hero-preview
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[#0A0A0B]"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#0A0A0B]"
       >
-        <div
-          data-portal-photo-stage
-          className="pointer-events-none absolute inset-0 md:-inset-4"
-        >
-          {preludePhotos.map((item, idx) => (
-            <img
-              key={item.id}
-              data-portal-photo={idx}
-              src={item.src}
-              alt=""
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              className={`absolute inset-0 h-full w-full object-cover object-center ${idx === 0 ? 'z-0' : 'z-10'}`}
-            />
-          ))}
-
+        <div className="pointer-events-none absolute inset-0 md:-inset-4">
           <img
-            data-portal-photo={2}
+            data-shutter-hero-img
             src={heroUrl}
             alt=""
             loading="eager"
             fetchPriority="high"
             decoding="async"
             draggable={false}
-            className="absolute inset-0 z-20 h-full w-full object-cover object-center"
+            className="h-full w-full object-cover object-center"
           />
 
           {/* Obsidian Vignettes matched 1:1 with Page 1 Hero */}
-          <div data-portal-hero-vignette className="pointer-events-none absolute inset-0 z-30">
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.18) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
-              }}
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.62) 100%)',
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* LAYER B — Pitch-Black Cutout Mask (`mix-blend-multiply`): white glyphs expose Layer A cleanly */}
-      <div
-        data-portal-mask
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black mix-blend-multiply"
-      >
-        <div data-portal-wordmark-clip className="overflow-hidden px-2 py-2 sm:px-6">
           <div
-            data-portal-wordmark
-            className="flex items-center justify-center font-display leading-none font-black whitespace-nowrap text-white uppercase select-none"
+            className="absolute inset-0"
             style={{
-              fontSize: 'clamp(2.55rem, 12.8vw, 14rem)',
-              letterSpacing: '-0.02em',
+              background:
+                'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.18) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
             }}
-          >
-            {PORTAL_LETTERS.map((ch, idx) => (
-              <span
-                key={`${ch}-${idx}`}
-                data-portal-char={ch}
-                ref={idx === 4 ? stemCharRef : undefined}
-                className="inline-block"
-              >
-                {ch}
-              </span>
-            ))}
-          </div>
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.62) 100%)',
+            }}
+          />
         </div>
       </div>
 
-      {/* LAYER C — Delicate Editorial Subtitle & Coordinates */}
+      {/* LAYER 1 — Beat 1 Stage (`#07080A`): Architectural Crosshairs + Real Bangladesh GeoJSON Contour */}
       <div
-        data-portal-overlay
+        data-shutter-stage-bg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 top-1/2 z-30 mt-[clamp(2.8rem,9.2vw,9rem)] flex flex-col items-center text-center"
+        className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#07080A]"
       >
-        <span
-          className="pb-1 text-lg leading-[1.3] font-medium tracking-[0.04em] text-white/90 sm:text-2xl"
-          style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
-        >
-          বাংলাদেশ
-        </span>
-        <span className="my-2 block h-px w-10 bg-white/30 sm:my-2.5 sm:w-14" />
-        <span className="font-mono text-[10px] font-medium tracking-[0.24em] text-stone-300/90 uppercase tabular-nums sm:text-[11px]">
-          23.6850° N · 90.3563° E
-        </span>
+        <div data-shutter-cross-h className="absolute inset-x-0 top-1/2 h-px bg-white/10" />
+        <div data-shutter-cross-v className="absolute inset-y-0 left-1/2 w-px bg-white/10" />
+
+        <div data-shutter-map-wrap className="relative flex items-center justify-center px-6">
+          <svg
+            data-shutter-outline-svg
+            viewBox="0 0 280 360"
+            fill="none"
+            className="h-[46vh] max-h-[380px] min-h-[240px] w-auto"
+          >
+            {BANGLADESH_SVG_PATHS.map((item) => (
+              <path
+                key={item.id}
+                data-atlas-outline-path
+                d={item.d}
+                fill="none"
+                stroke="#F5F5F4"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeOpacity="0.9"
+              />
+            ))}
+          </svg>
+        </div>
       </div>
 
-      {/* Quiet Bottom-Right Skip Action */}
-      <button
-        type="button"
-        data-intro-skip
-        onClick={handleSkip}
-        className="fixed right-6 bottom-6 z-40 rounded-md px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-white uppercase opacity-40 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:right-10 sm:bottom-8 sm:text-[11px]"
+      {/* LAYER 2 — Beat 2 & 3 Opposing Vertical Cinema Shutter Grid (5 desktop / 3 mobile) */}
+      <div
+        data-shutter-grid
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-20 grid h-full w-full ${
+          isMobileViewport ? 'grid-cols-3' : 'grid-cols-5'
+        }`}
       >
-        Skip
-      </button>
+        {stripSpots.map((item, idx) => (
+          <div
+            key={item.id}
+            data-shutter-strip={idx}
+            className="relative h-full w-full overflow-hidden border-r border-black/40 bg-[#07080A] last:border-r-0"
+          >
+            <img
+              data-shutter-strip-img={idx}
+              src={item.src}
+              alt=""
+              loading="eager"
+              decoding="async"
+              draggable={false}
+              className="h-full w-full object-cover object-center"
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to bottom, rgba(7, 8, 10, 0.34) 0%, rgba(7, 8, 10, 0.14) 50%, rgba(7, 8, 10, 0.45) 100%)',
+              }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* LAYER 3 — Centered Tracked BANGLADESH Over the 5 Cinema Strips */}
+      <div
+        data-shutter-title-layer
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
+      >
+        <div
+          data-shutter-center-scrim
+          className="pointer-events-none absolute inset-x-0 top-1/2 h-44 -translate-y-1/2 bg-gradient-to-b from-transparent via-[#07080A]/65 to-transparent sm:h-56"
+        />
+
+        <div className="relative overflow-hidden px-4 pt-[0.06em] pb-[0.16em] -mb-[0.16em]">
+          <span
+            data-shutter-wordmark
+            className="inline-block font-display leading-[1.12] font-bold text-white uppercase"
+            style={{ fontSize: 'clamp(1.75rem, 6.4vw, 6.8rem)', letterSpacing: '0.18em' }}
+          >
+            BANGLADESH
+          </span>
+        </div>
+      </div>
+
+      {/* LAYER 4 — Bottom Editorial Telemetry + Quiet Skip Trigger */}
+      <div
+        data-shutter-telemetry
+        className="pointer-events-none fixed inset-x-5 bottom-5 z-40 flex items-center justify-between gap-4 border-t border-white/10 pt-3.5 sm:inset-x-10 sm:bottom-7"
+      >
+        <div
+          data-shutter-telemetry-meta
+          aria-hidden="true"
+          className="flex items-center gap-2.5 text-stone-300"
+        >
+          <span
+            className="pb-0.5 text-xs leading-[1.3] font-medium text-white/90 sm:text-sm"
+            style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
+          >
+            বাংলাদেশ
+          </span>
+          <span aria-hidden="true" className="text-white/30">
+            ·
+          </span>
+          <span className="font-mono text-[10px] font-medium tracking-[0.22em] text-stone-300 uppercase sm:text-[11px]">
+            VISUAL ATLAS
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3 sm:gap-4">
+          <span
+            ref={countRef}
+            data-shutter-counter
+            aria-hidden="true"
+            className="min-w-[2.4ch] text-right font-mono text-[11px] font-medium tracking-[0.18em] text-stone-200 tabular-nums sm:text-xs"
+          >
+            00
+          </span>
+          <span aria-hidden="true" className="h-3 w-px bg-white/20" />
+          <button
+            type="button"
+            data-intro-skip
+            onClick={handleSkip}
+            className="pointer-events-auto rounded-md px-2 py-1 font-mono text-[10px] font-medium tracking-[0.18em] text-white uppercase opacity-45 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:text-[11px]"
+          >
+            Skip
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

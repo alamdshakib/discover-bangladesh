@@ -220,7 +220,7 @@ export function ReelCinemaStage() {
         }
       };
 
-      const failsafeId = window.setTimeout(runArrival, 4000);
+      const failsafeId = window.setTimeout(runArrival, 4200);
       window.addEventListener('db:intro-reveal', runArrival, { once: true });
       window.addEventListener('db:intro-done', runArrival, { once: true });
 

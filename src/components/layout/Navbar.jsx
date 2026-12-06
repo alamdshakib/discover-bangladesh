@@ -43,7 +43,7 @@ export function Navbar() {
       });
     };
 
-    failsafeId = window.setTimeout(runGlide, 4000);
+    failsafeId = window.setTimeout(runGlide, 4200);
     window.addEventListener('db:intro-reveal', runGlide, { once: true });
     window.addEventListener('db:intro-done', runGlide, { once: true });
 
