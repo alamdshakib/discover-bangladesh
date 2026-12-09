@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { spotsData } from '@data';
 import { useScrollLock } from '@hooks';
-import { gsap, MEDIA, ScrollTrigger } from '@animations';
+import { gsap, MEDIA, ScrollTrigger, getLenis } from '@animations';
 import { getImageSrc } from '@utils';
 
 const HERO_SPOT_ID = 'sajek-valley';
@@ -73,6 +73,7 @@ export function SeamlessIntro() {
   });
   const [scrollLocked, setScrollLocked] = useState(true);
   const [readyToPlay, setReadyToPlay] = useState(false);
+  const [replayNonce, setReplayNonce] = useState(0);
 
   const rootRef = useRef(null);
   const tlRef = useRef(null);
@@ -137,6 +138,32 @@ export function SeamlessIntro() {
   }, [fireHandoff]);
 
   useEffect(() => {
+    const onReplay = () => {
+      if (window.matchMedia(MEDIA.reduceMotion).matches) return;
+      tlRef.current?.kill();
+      tlRef.current = null;
+      cancelledRef.current = false;
+      exitedRef.current = false;
+      partFiredRef.current = false;
+      revealFiredRef.current = false;
+      handoffFiredRef.current = false;
+
+      window.__dbIntroState = 'playing';
+      window.__dbIntroParting = false;
+      window.__dbIntroRevealed = false;
+      window.__dbIntroDone = false;
+
+      setScrollLocked(true);
+      setReadyToPlay(true);
+      setVisible(true);
+      setReplayNonce((n) => n + 1);
+    };
+
+    window.addEventListener('db:intro-replay', onReplay);
+    return () => window.removeEventListener('db:intro-replay', onReplay);
+  }, []);
+
+  useEffect(() => {
     if (!visible) {
       fireHandoff();
     }
@@ -150,7 +177,7 @@ export function SeamlessIntro() {
       window.clearTimeout(failsafeId);
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
     };
-  }, [visible, finishIntro]);
+  }, [visible, replayNonce, finishIntro]);
 
   const handleSkip = useCallback(() => {
     if (exitedRef.current) return;
@@ -222,13 +249,13 @@ export function SeamlessIntro() {
       const barBottom = root.querySelector('[data-intro-bar-bottom]');
       const bengali = root.querySelector('[data-intro-bengali]');
 
-      gsap.set(root, { yPercent: 0, opacity: 1, force3D: true });
+      gsap.set(root, { yPercent: 0, opacity: replayNonce > 0 ? 0 : 1, force3D: true });
       gsap.set(barTop, { x: -22, scaleX: 0.35, opacity: 0, transformOrigin: '100% 50%', force3D: true });
       gsap.set(barBottom, { x: 22, scaleX: 0.35, opacity: 0, transformOrigin: '0% 50%', force3D: true });
       gsap.set(bengali, { yPercent: 115, opacity: 0, force3D: true });
     }, rootRef);
     return () => ctx.revert();
-  }, [visible]);
+  }, [visible, replayNonce]);
 
   // 3-Beat Weighted Choreography (~2.0s)
   useLayoutEffect(() => {
@@ -270,6 +297,21 @@ export function SeamlessIntro() {
       const tl = gsap.timeline({ onComplete: finishIntro });
       tlRef.current = tl;
 
+      if (replayNonce > 0) {
+        tl.to(root, { opacity: 1, duration: 0.16, ease: 'power2.out', force3D: true }, 0);
+        // Silently jump scroll back to page top behind the matte black curtain once opaque
+        tl.call(
+          () => {
+            const lenis = getLenis();
+            if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+            window.scrollTo(0, 0);
+            ScrollTrigger.refresh();
+          },
+          null,
+          0.18
+        );
+      }
+
       /* BEAT 1 — Architectural Twin-Bar Arrival & Bengali Mark (0.00s -> 0.82s) */
       tl.to(
         [barTop, barBottom],
@@ -282,7 +324,7 @@ export function SeamlessIntro() {
           ease: 'power4.out',
           force3D: true,
         },
-        0
+        replayNonce > 0 ? 0.12 : 0
       );
 
       tl.to(
@@ -294,7 +336,7 @@ export function SeamlessIntro() {
           ease: 'power3.out',
           force3D: true,
         },
-        0.14
+        replayNonce > 0 ? 0.24 : 0.14
       );
 
       /* BEAT 2 — Quiet Poise & Exhale (0.82s -> 1.12s) */
@@ -307,13 +349,14 @@ export function SeamlessIntro() {
           ease: 'power3.in',
           force3D: true,
         },
-        0.84
+        replayNonce > 0 ? 0.94 : 0.84
       );
 
-      tl.to(skipBtn, { opacity: 0, duration: 0.22, ease: 'power2.out' }, 0.88);
+      tl.to(skipBtn, { opacity: 0, duration: 0.22, ease: 'power2.out' }, replayNonce > 0 ? 0.98 : 0.88);
 
       /* BEAT 3 — Weighted Curtain Lift Over Live Hero (1.12s -> 1.98s) */
-      tl.call(firePart, null, 1.12);
+      const liftAt = replayNonce > 0 ? 1.22 : 1.12;
+      tl.call(firePart, null, liftAt);
 
       tl.to(
         root,
@@ -323,11 +366,11 @@ export function SeamlessIntro() {
           ease: 'power4.inOut',
           force3D: true,
         },
-        1.12
+        liftAt
       );
 
-      // Overlap Hero manifesto & Navbar wake ("-=0.50" from 1.98s -> 1.48s)
-      tl.call(fireReveal, null, 1.48);
+      // Overlap Hero manifesto & Navbar wake right as curtain lifts so 100% settles by detach
+      tl.call(fireReveal, null, liftAt + 0.12);
     }, rootRef);
 
     return () => {
@@ -337,7 +380,7 @@ export function SeamlessIntro() {
       clearWillChangeRef.current();
       ctx.revert();
     };
-  }, [visible, readyToPlay, firePart, fireReveal, finishIntro]);
+  }, [visible, readyToPlay, replayNonce, firePart, fireReveal, finishIntro]);
 
   if (!visible) return null;
 

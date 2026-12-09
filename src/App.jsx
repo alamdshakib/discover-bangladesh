@@ -10,6 +10,7 @@ import {
   JourneyDrawer,
   Navbar,
   PosterStudioModal,
+  PresenterShortcutsModal,
   ScrollCompassHUD,
   SeamlessIntro,
   SpotDetail,
@@ -49,6 +50,7 @@ export default function App() {
         <CommandPalette />
         <SpotDetail />
         <PosterStudioModal />
+        <PresenterShortcutsModal />
         <CinemaLightbox />
       </div>
     </ShowcaseProvider>

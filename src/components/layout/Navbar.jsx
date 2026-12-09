@@ -4,6 +4,7 @@ import { SITE_META, SECTION_IDS } from '@data';
 import { useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
 import { SearchBar } from '../search/SearchBar.jsx';
+import { AmbientAudioToggle } from '../ui/AmbientAudioToggle.jsx';
 import { ExpoSwitch } from '../ui/ExpoSwitch.jsx';
 import { ThemeToggle } from '../ui/ThemeToggle.jsx';
 import { MobileMenu } from './MobileMenu.jsx';
@@ -131,12 +132,13 @@ export function Navbar() {
                 }
               }}
             />
+            <AmbientAudioToggle />
             <ThemeToggle />
             <button
               ref={mapBtnRef}
               type="button"
               data-cursor="magnetic"
-              onClick={() => scrollToTarget(`#${SECTION_IDS.atlas}`)}
+              onClick={() => scrollToTarget(`#${SECTION_IDS.atlas}`, { offset: -88 })}
               className="hidden h-9 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-xs font-medium whitespace-nowrap text-[#FAF9F6] transition-colors duration-200 hover:bg-neutral-800 active:scale-[0.98] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200 md:inline-flex"
             >
               <Map className="h-3.5 w-3.5" strokeWidth={1.85} />

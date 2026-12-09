@@ -35,9 +35,9 @@ const PALETTES = {
     hemiGround: 0x09090b,
     hemiIntensity: 0.85,
     keyColor: 0xf8fafc,
-    keyIntensity: 1.55,
+    keyIntensity: 1.68,
     rimColor: 0x94a3b8,
-    rimIntensity: 0.48,
+    rimIntensity: 0.56,
     lowCol: 0x14161a,
     midCol: 0x1b2027,
     hillCol: 0x262f3a,
@@ -46,7 +46,7 @@ const PALETTES = {
     roughness: 0.86,
     metalness: 0.06,
     borderHex: 0xffffff,
-    borderOpacity: 0.18,
+    borderOpacity: 0.24,
     arcColor: 0xe7e5e4,
     arcOpacity: 0.72,
     journeyArcColor: 0x34d399,
@@ -72,9 +72,9 @@ const PALETTES = {
     hemiGround: 0xd6d0c4,
     hemiIntensity: 1.05,
     keyColor: 0xfffdf8,
-    keyIntensity: 1.45,
+    keyIntensity: 1.52,
     rimColor: 0xcbd5e1,
-    rimIntensity: 0.42,
+    rimIntensity: 0.48,
     lowCol: 0xefece6,
     midCol: 0xe7e2d9,
     hillCol: 0xdbd5ca,
@@ -83,7 +83,7 @@ const PALETTES = {
     roughness: 0.88,
     metalness: 0.02,
     borderHex: 0x111111,
-    borderOpacity: 0.16,
+    borderOpacity: 0.22,
     arcColor: 0x18181b,
     arcOpacity: 0.65,
     journeyArcColor: 0x14532d,
@@ -756,7 +756,8 @@ export function BangladeshReliefMap3D({
     const keyLight = new THREE.DirectionalLight(initPalette.keyColor, initPalette.keyIntensity);
     keyLight.position.set(-8.5, 11.5, 6.5);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    const shadowRes = (typeof window !== 'undefined' && window.innerWidth >= 1024) ? 2048 : 1024;
+    keyLight.shadow.mapSize.set(shadowRes, shadowRes);
     keyLight.shadow.camera.near = 2;
     keyLight.shadow.camera.far = 30;
     keyLight.shadow.camera.left = -7.5;

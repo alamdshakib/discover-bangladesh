@@ -8,9 +8,9 @@
   --color-canvas: #faf9f6;
   --color-ink: #111111;
   --color-ink-soft: #57534e;
-  --color-mist: #78716c;
-  --color-haze: #d6d3d1;
-  --color-line: #e7e5e4;
+  --color-mist: #5c5752;
+  --color-haze: #c8c4c0;
+  --color-line: #dfdcdc;
   --color-card: #ffffff;
   --color-midnight: #0a0a0b;
   --color-midnight-card: #111113;
@@ -152,10 +152,10 @@ html.theme-transitioning *::after {
     color-scheme: dark;
     --color-canvas: #0a0a0b;
     --color-card: #111113;
-    --color-ink-soft: #a1a1aa;
-    --color-mist: #a1a1aa;
-    --color-line: rgb(255 255 255 / 0.09);
-    --color-haze: rgb(255 255 255 / 0.16);
+    --color-ink-soft: #b4b4bd;
+    --color-mist: #b4b4bd;
+    --color-line: rgb(255 255 255 / 0.11);
+    --color-haze: rgb(255 255 255 / 0.2);
   }
 
   body {
@@ -262,4 +262,19 @@ html.theme-transitioning *::after {
 
 .dark .luminous-card-sheen {
   opacity: 0;
+}
+
+@keyframes ambient-eq {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.ambient-eq-bar {
+  transform-origin: bottom center;
+  animation: ambient-eq 1.15s ease-in-out infinite;
 }

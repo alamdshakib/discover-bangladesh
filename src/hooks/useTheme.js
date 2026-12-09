@@ -2,8 +2,8 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { gsap, MEDIA } from '@animations';
 
 const STORAGE_KEY = 'discover-bd-theme';
-const DARK_THEME_COLOR = '#050507';
-const LIGHT_THEME_COLOR = '#F4F6F8';
+const DARK_THEME_COLOR = '#0A0A0B';
+const LIGHT_THEME_COLOR = '#FAF9F6';
 
 const listeners = new Set();
 let mediaListenerAttached = false;
@@ -61,6 +61,17 @@ function resolveOrigin(origin) {
   const fallbackX = typeof window !== 'undefined' ? window.innerWidth - 64 : 0;
   const fallbackY = 36;
   if (!origin) return { x: fallbackX, y: fallbackY };
+
+  if (origin.fromToggle && typeof document !== 'undefined') {
+    const toggleEl = document.querySelector('[data-theme-toggle]');
+    if (toggleEl) {
+      const rect = toggleEl.getBoundingClientRect();
+      if (rect.width > 0 || rect.height > 0) {
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      }
+    }
+    return { x: fallbackX, y: fallbackY };
+  }
 
   if (origin.currentTarget instanceof Element) {
     const rect = origin.currentTarget.getBoundingClientRect();
@@ -136,7 +147,7 @@ export function useTheme() {
                   ],
                 },
                 {
-                  duration: 620,
+                  duration: 550,
                   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                   pseudoElement: '::view-transition-new(root)',
                 }
@@ -174,7 +185,7 @@ export function useTheme() {
       });
       tl.to(overlay, {
         clipPath: `circle(${endRadius.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`,
-        duration: 0.5,
+        duration: 0.55,
         ease: 'power3.out',
         onComplete: () => commitTheme(resolved),
       });

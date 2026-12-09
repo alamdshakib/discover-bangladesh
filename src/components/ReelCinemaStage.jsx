@@ -283,9 +283,11 @@ export function ReelCinemaStage() {
     const arrivalCtx = gsap.context(() => {
       if (window.matchMedia(MEDIA.reduceMotion).matches) return;
 
-      const introScaleEls = root.querySelectorAll('[data-hero-intro-scale]');
-      const manifestoLines = root.querySelectorAll('[data-hero-manifesto-line]');
-      const fades = root.querySelectorAll('[data-hero-arrival-fade]');
+      const isDesktopNow = typeof window !== 'undefined' && window.innerWidth >= 768 && !window.matchMedia(MEDIA.reduceMotion).matches;
+      const scopeContainer = isDesktopNow ? pinStageRef.current : mobileWrapRef.current;
+      const introScaleEls = (scopeContainer || root).querySelectorAll('[data-hero-intro-scale]');
+      const manifestoLines = (scopeContainer || root).querySelectorAll('[data-hero-manifesto-line]');
+      const fades = (scopeContainer || root).querySelectorAll('[data-hero-arrival-fade]');
 
       const shouldWaitPart = window.__dbIntroState === 'playing' && !window.__dbIntroParting;
       const shouldWaitReveal = window.__dbIntroState === 'playing' && !window.__dbIntroRevealed;
@@ -322,8 +324,8 @@ export function ReelCinemaStage() {
           gsap.to(manifestoLines, {
             yPercent: 0,
             opacity: 1,
-            duration: 0.88,
-            stagger: 0.08,
+            duration: 0.72,
+            stagger: 0.06,
             ease: 'power4.out',
             force3D: true,
             clearProps: 'transform,opacity',
@@ -333,9 +335,9 @@ export function ReelCinemaStage() {
           gsap.to(fades, {
             y: 0,
             opacity: 1,
-            duration: 0.65,
-            stagger: 0.06,
-            delay: 0.16,
+            duration: 0.56,
+            stagger: 0.05,
+            delay: 0.1,
             ease: 'power3.out',
             force3D: true,
             clearProps: 'transform,opacity',
