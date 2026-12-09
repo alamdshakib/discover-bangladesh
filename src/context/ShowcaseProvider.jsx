@@ -59,7 +59,6 @@ export function ShowcaseProvider({ children }) {
   const [tripFinderOpen, setTripFinderOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [posterStudioState, setPosterStudioState] = useState({ open: false, spotId: null });
-  const [exhibitionState, setExhibitionState] = useState({ open: false, spotId: null });
   const [presentationOpen, setPresentationOpen] = useState(false);
 
   // Sync journey to localStorage (`db_my_journey`) & shareable URL `?trip=...`
@@ -144,26 +143,12 @@ export function ShowcaseProvider({ children }) {
   const openPosterStudio = useCallback((spotId = null) => {
     const validId = spotId && spotsById.has(spotId) ? spotId : null;
     setActiveSpotId(null);
-    setExhibitionState((prev) => ({ ...prev, open: false }));
     setPosterStudioState({ open: true, spotId: validId });
   }, []);
   const closePosterStudio = useCallback(() => {
     setPosterStudioState((prev) => ({ ...prev, open: false }));
   }, []);
-  const openExhibition = useCallback((spotId = null) => {
-    const validId = spotId && spotsById.has(spotId) ? spotId : null;
-    setActiveSpotId(null);
-    setCommandPaletteOpen(false);
-    setJourneyDrawerOpen(false);
-    setTripFinderOpen(false);
-    setPresentationOpen(false);
-    setExhibitionState({ open: true, spotId: validId });
-  }, []);
-  const closeExhibition = useCallback(() => {
-    setExhibitionState((prev) => ({ ...prev, open: false }));
-  }, []);
   const openPresentation = useCallback(() => {
-    setExhibitionState({ open: false, spotId: null });
     setCommandPaletteOpen(false);
     setTripFinderOpen(false);
     setPresentationOpen(true);
@@ -174,7 +159,6 @@ export function ShowcaseProvider({ children }) {
   const togglePresentation = useCallback(() => {
     setPresentationOpen((prev) => {
       if (!prev) {
-        setExhibitionState({ open: false, spotId: null });
         setCommandPaletteOpen(false);
         setTripFinderOpen(false);
       }
@@ -261,10 +245,6 @@ export function ShowcaseProvider({ children }) {
       posterStudioSpotId: posterStudioState.spotId,
       openPosterStudio,
       closePosterStudio,
-      exhibitionOpen: exhibitionState.open,
-      exhibitionSpotId: exhibitionState.spotId,
-      openExhibition,
-      closeExhibition,
       presentationOpen,
       openPresentation,
       closePresentation,
@@ -301,9 +281,6 @@ export function ShowcaseProvider({ children }) {
     posterStudioState,
     openPosterStudio,
     closePosterStudio,
-    exhibitionState,
-    openExhibition,
-    closeExhibition,
     presentationOpen,
     openPresentation,
     closePresentation,

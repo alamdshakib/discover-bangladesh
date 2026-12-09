@@ -33,8 +33,6 @@ export function usePresenterKeys() {
     commandPaletteOpen,
     posterStudioOpen,
     journeyDrawerOpen,
-    exhibitionOpen,
-    openExhibition,
     presentationOpen,
     togglePresentation,
   } = useShowcase();
@@ -50,7 +48,6 @@ export function usePresenterKeys() {
         commandPaletteOpen ||
         posterStudioOpen ||
         journeyDrawerOpen ||
-        exhibitionOpen ||
         presentationOpen
     );
 
@@ -108,13 +105,6 @@ export function usePresenterKeys() {
         return;
       }
 
-      if (lower === 'e' && !e.shiftKey) {
-        e.preventDefault();
-        playTactileClick();
-        openExhibition();
-        return;
-      }
-
       if (lower === 'p' && !e.shiftKey) {
         e.preventDefault();
         playTactileClick();
@@ -140,8 +130,6 @@ export function usePresenterKeys() {
     commandPaletteOpen,
     posterStudioOpen,
     journeyDrawerOpen,
-    exhibitionOpen,
-    openExhibition,
     presentationOpen,
     togglePresentation,
     toggleTheme,

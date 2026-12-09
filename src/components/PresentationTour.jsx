@@ -105,7 +105,6 @@ function PresentationDock({ closePresentation }) {
     closePosterStudio,
     closeTripFinder,
     closeCommandPalette,
-    closeExhibition,
   } = useShowcase();
   const { toggleTheme } = useTheme();
 
@@ -129,7 +128,6 @@ function PresentationDock({ closePresentation }) {
       closePosterStudio,
       closeTripFinder,
       closeCommandPalette,
-      closeExhibition,
       toggleTheme,
     };
   });
@@ -153,7 +151,6 @@ function PresentationDock({ closePresentation }) {
     a.closePosterStudio?.();
     a.closeTripFinder?.();
     a.closeCommandPalette?.();
-    a.closeExhibition?.();
 
     if (themeFlippedRef.current) {
       themeFlippedRef.current = false;

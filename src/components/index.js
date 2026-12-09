@@ -48,6 +48,5 @@ export { SixSeasonsShowcase } from './SixSeasonsShowcase.jsx';
 export { PresenterShortcutsModal } from './PresenterShortcutsModal.jsx';
 export { BrandLogoMark } from './BrandLogoMark.jsx';
 export { MagneticWrap } from './MagneticWrap.jsx';
-export { ExhibitionMode } from './ExhibitionMode.jsx';
 export { RouteElevationVisualizer } from './RouteElevationVisualizer.jsx';
 export { PresentationTour } from './PresentationTour.jsx';

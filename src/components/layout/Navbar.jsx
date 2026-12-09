@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GalleryHorizontalEnd, Map, Menu, Presentation, Route } from 'lucide-react';
+import { Map, Menu, Presentation, Route } from 'lucide-react';
 import { SITE_META, SECTION_IDS } from '@data';
 import { useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
@@ -15,7 +15,6 @@ export function Navbar() {
   const {
     viewMode,
     setViewMode,
-    openExhibition,
     presentationOpen,
     togglePresentation,
     journeySpots,
@@ -161,22 +160,6 @@ export function Navbar() {
               >
                 <Presentation className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
                 <span>Present</span>
-              </button>
-            </MagneticWrap>
-            <MagneticWrap maxOffset={5} className="hidden md:inline-flex">
-              <button
-                type="button"
-                data-nav-exhibition
-                data-cursor="magnetic"
-                onClick={() => {
-                  playTactileClick();
-                  openExhibition();
-                }}
-                aria-label="Open Fullscreen Exhibition Mode (E)"
-                title="Exhibition Mode (E)"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-ink transition-colors duration-200 hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:bg-white/[0.12]"
-              >
-                <GalleryHorizontalEnd className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
               </button>
             </MagneticWrap>
             <MagneticWrap maxOffset={5} className="hidden md:inline-flex">

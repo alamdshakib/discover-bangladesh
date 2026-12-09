@@ -6,7 +6,6 @@ const SHORTCUT_ITEMS = [
   { keys: ['S'], label: 'Six Seasons (ষড়ঋতু) Gallery' },
   { keys: ['M'], label: '3D Bangladesh Relief Map' },
   { keys: ['P'], label: '10-Step Guided Presentation Mode' },
-  { keys: ['E'], label: 'Fullscreen Exhibition Mode' },
   { keys: ['T'], label: 'Light / Dark Theme Ripple' },
   { keys: ['Shift', 'I'], label: 'Replay Opening Intro from Top' },
   { keys: ['Ctrl / ⌘', 'K'], label: 'Open Command Palette' },

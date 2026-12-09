@@ -5,7 +5,6 @@ import {
   CinemaTimelineBar,
   CommandPalette,
   EditorialCursor,
-  ExhibitionMode,
   Footer,
   GlobalMotion,
   JourneyDrawer,
@@ -53,7 +52,6 @@ export default function App() {
         <SpotDetail />
         <PosterStudioModal />
         <PresenterShortcutsModal />
-        <ExhibitionMode />
         <PresentationTour />
         <CinemaLightbox />
       </div>
