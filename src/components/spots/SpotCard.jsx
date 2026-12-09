@@ -55,10 +55,10 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
     <div data-spot-card-wrap className={SPAN_CLASS[span] ?? SPAN_CLASS[6]}>
       <article
         data-spot-card
-        data-cursor="VIEW ↗"
+        data-cursor-circle="See place"
         onPointerMove={handleCardPointerMove}
         onPointerLeave={handleCardPointerLeave}
-        className="group relative flex h-full flex-col rounded-2xl border border-neutral-200/85 bg-card transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-neutral-400/75 hover:shadow-[0_22px_50px_-24px_rgba(17,17,17,0.16)] dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25 dark:hover:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.85)]"
+        className="group relative flex h-full flex-col rounded-2xl border border-neutral-200/85 bg-card transition-[background-color,border-color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-neutral-400/75 hover:shadow-[0_18px_42px_-24px_rgba(17,17,17,0.14)] dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25 dark:hover:shadow-[0_22px_50px_-24px_rgba(0,0,0,0.82)]"
       >
         <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
         <span aria-hidden="true" data-card-luminous-sheen className="luminous-card-sheen" />
@@ -67,7 +67,7 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
           <div data-card-shutter className="absolute inset-0 overflow-hidden rounded-t-2xl bg-line">
             <button
               type="button"
-              data-cursor="explore"
+              data-cursor-circle="See place"
               onClick={open}
               aria-label={`Open ${spot.name} details`}
               className="absolute inset-0 block h-full w-full cursor-zoom-in"
@@ -80,7 +80,7 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
                       fallbackSrc={images[active]}
                       alt={`${spot.name} — photo ${active + 1} of ${images.length}`}
                       className="h-full w-full"
-                      imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                      imgClassName="h-full w-full object-cover transition-transform duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
                     />
                   </div>
                 </div>
@@ -151,11 +151,15 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
             <h3 className="mt-2.5 font-display text-[1.55rem] leading-[1.12] font-bold tracking-[-0.03em] text-ink transition-colors duration-300 dark:text-stone-100 sm:text-[1.75rem]">
               <button
                 type="button"
-                data-cursor="explore"
+                data-cursor-circle="See place"
                 onClick={open}
-                className="text-left transition hover:text-ink-soft dark:hover:text-zinc-300"
+                className="relative inline-block pb-0.5 text-left transition-colors hover:text-ink-soft dark:hover:text-zinc-300"
               >
-                {spot.name}
+                <span>{spot.name}</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-ink/45 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 dark:bg-stone-200/45"
+                />
               </button>
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft transition-colors duration-300 dark:text-zinc-400">

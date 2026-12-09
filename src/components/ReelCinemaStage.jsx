@@ -11,6 +11,8 @@ const HERO_SCENE_SPECS = [
     spotId: 'sajek-valley',
     indexLabel: '01',
     realmLabel: 'Hills',
+    chapterId: 'chapter-hills',
+    cursorLabel: 'Explore Hills',
     locationCaption: 'Sajek Valley · Rangamati · 23.38° N',
     useSunriseGallery: true,
   },
@@ -18,6 +20,8 @@ const HERO_SCENE_SPECS = [
     spotId: 'coxs-bazar',
     indexLabel: '02',
     realmLabel: 'Sea',
+    chapterId: 'chapter-sea',
+    cursorLabel: 'Explore Sea',
     locationCaption: "Cox's Bazar · Chattogram · 21.43° N",
     useSunriseGallery: false,
   },
@@ -25,6 +29,8 @@ const HERO_SCENE_SPECS = [
     spotId: 'sundarbans',
     indexLabel: '03',
     realmLabel: 'Forest',
+    chapterId: 'chapter-forest',
+    cursorLabel: 'Explore Forest',
     locationCaption: 'Sundarbans · Bagerhat · 21.95° N',
     useSunriseGallery: false,
   },
@@ -32,6 +38,8 @@ const HERO_SCENE_SPECS = [
     spotId: 'paharpur-buddhist-vihara',
     indexLabel: '04',
     realmLabel: 'Heritage',
+    chapterId: 'chapter-heritage',
+    cursorLabel: 'Explore Heritage',
     locationCaption: 'Paharpur Buddhist Vihara · Naogaon · 25.03° N',
     useSunriseGallery: false,
   },
@@ -63,35 +71,18 @@ const TRIPTYCH_PANEL_SPECS = [
 
 const STATEMENT_WORDS = ['Eight', 'divisions.', 'Six', 'seasons.', 'Forty-eight', 'living', 'worlds.'];
 
-function splitChars(text, keyPrefix) {
-  return [...text].map((ch, idx) => (
-    <span
-      key={`${keyPrefix}-${idx}`}
-      data-hero-char
-      className="inline-block pb-[0.14em] -mb-[0.14em] will-change-transform"
-    >
-      {ch === ' ' ? '\u00A0' : ch}
-    </span>
-  ));
-}
-
 function getActMeta(progress) {
-  if (progress < 0.36) return '01 ARRIVAL';
+  if (progress < 0.36) return '01 MANIFESTO';
   if (progress < 0.78) return '02 TRIPTYCH';
   return '03 RELEASE';
 }
 
 /**
- * Interactive Live-Switcher Hero + 3-Act Panoramic Triptych Scroll (`~340vh` desktop pin,
- * non-trapping vertical stage on `< 768px` mobile):
- * - Seamless handoff from `SeamlessIntro` via `db:intro-part` (`scale: 1.14 -> 1.04`) & `db:intro-reveal`.
- * - Resting Stage: Asymmetric oversized `Discover` (upper-left) & `Bangladesh` (lower-right),
- *   damped 3-plane mouse parallax, Live Weather + Solar telemetry, and interactive 4-Scene
- *   Filmstrip Dock switching the full-bleed Hero via a numeric-proxy horizontal `clip-path` wipe.
- * - Act A (`0% -> 38%`): Opposing typography split, backdrop push (`1.04 -> 1.20`), Filmstrip recede.
- * - Act B (`30% -> 78%`): 3 architectural vertical photo panels with multi-velocity parallax +
- *   opposite inner counter-parallax framing "Eight divisions. Six seasons. Forty-eight living worlds."
- * - Act C (`78% -> 100%`): Curved cinema frame release (`scale: 0.94`, `borderRadius: 26px`).
+ * Editorial Manifesto Hero + Weighted 3-Act Panoramic Triptych Scroll (`+=220%` desktop pin):
+ * - Embodying evensix.com restraint: quiet muted connective grammar contrasted against high-contrast
+ *   underlined interactive realm nouns (`Hills`, `Sea`, `Forest`, `Heritage`) that trigger a live
+ *   numeric-proxy horizontal `clip-path` wipe across iconic Bangladesh photography on hover/focus,
+ *   pair with the floating circular cursor badge (`↗ Explore Hills`), and Lenis-scroll on click.
  */
 export function ReelCinemaStage() {
   const { spots, openSpot, openTripFinder, journeySpots } = useShowcase();
@@ -116,10 +107,11 @@ export function ReelCinemaStage() {
   const wipeImgTweenRef = useRef(null);
   const pendingWipeTargetRef = useRef(null);
 
-  const enterAtlasBtnRef = useMagnetic({ strengthX: 12, strengthY: 8 });
-  const tripFinderBtnRef = useMagnetic({ strengthX: 10, strengthY: 7 });
+  const enterAtlasBtnRef = useMagnetic({ strengthX: 10, strengthY: 7 });
+  const tripFinderBtnRef = useMagnetic({ strengthX: 9, strengthY: 6 });
 
   const [activeSceneIdx, setActiveSceneIdx] = useState(0);
+  const [hoveredRealmIdx, setHoveredRealmIdx] = useState(null);
   const [baseSceneIdx, setBaseSceneIdx] = useState(0);
   const [wipeSceneIdx, setWipeSceneIdx] = useState(null);
   const [wipeNonce, setWipeNonce] = useState(0);
@@ -184,7 +176,7 @@ export function ReelCinemaStage() {
     });
   }, [scenes, triptychPanels]);
 
-  // Interactive 4-Scene Filmstrip switcher triggering numeric-proxy horizontal clip-path wipe
+  // Interactive 4-Scene switcher triggering numeric-proxy horizontal clip-path wipe
   const selectScene = useCallback(
     (nextIdx) => {
       if (nextIdx < 0 || nextIdx >= scenes.length) return;
@@ -204,7 +196,23 @@ export function ReelCinemaStage() {
     [scenes.length, safeActiveIdx]
   );
 
-  // Numeric-proxy horizontal clip-path wipe: inset(0% 0% 0% 100%) -> none (avoids Chromium shorthand collapse)
+  const handleRealmEnter = useCallback(
+    (idx) => {
+      setHoveredRealmIdx(idx);
+      selectScene(idx);
+    },
+    [selectScene]
+  );
+
+  const handleRealmLeave = useCallback(() => {
+    setHoveredRealmIdx(null);
+  }, []);
+
+  const handleRealmClick = useCallback((chapterId) => {
+    scrollToTarget(`#${chapterId}`, { offset: -88 });
+  }, []);
+
+  // Numeric-proxy horizontal clip-path wipe: inset(0% 0% 0% 100%) -> none
   useLayoutEffect(() => {
     if (wipeNonce === 0 || wipeSceneIdx === null) return undefined;
 
@@ -228,11 +236,11 @@ export function ReelCinemaStage() {
     };
 
     applyClip();
-    gsap.set(imgs, { scale: 1.08, force3D: true });
+    gsap.set(imgs, { scale: 1.07, force3D: true });
 
     const wipeTween = gsap.to(proxy, {
       left: 0,
-      duration: 0.75,
+      duration: 0.72,
       ease: 'power3.inOut',
       onUpdate: applyClip,
       onComplete: () => {
@@ -262,7 +270,7 @@ export function ReelCinemaStage() {
     };
   }, [wipeNonce, wipeSceneIdx]);
 
-  // Intro Parting Settle (`1.14 -> 1.04`) + Split-Char Arrival + Desktop Pinned 3-Act Triptych + Mouse Parallax
+  // Intro Settle + Weighted Manifesto Line Wake + Desktop Pinned Triptych Runway
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root || !activeScene) return undefined;
@@ -270,30 +278,25 @@ export function ReelCinemaStage() {
     const onIntroDone = () => ScrollTrigger.refresh();
     window.addEventListener('db:intro-done', onIntroDone, { once: true });
 
-    // 1. Synchronized Intro Parting Scale + Split-Character Reveal
+    // 1. Synchronized Intro Backdrop Settle & Weighted Line-Mask Manifesto Rise
     let introCleanup = null;
     const arrivalCtx = gsap.context(() => {
       if (window.matchMedia(MEDIA.reduceMotion).matches) return;
 
       const introScaleEls = root.querySelectorAll('[data-hero-intro-scale]');
-      const chars = root.querySelectorAll('[data-hero-char]');
+      const manifestoLines = root.querySelectorAll('[data-hero-manifesto-line]');
       const fades = root.querySelectorAll('[data-hero-arrival-fade]');
 
       const shouldWaitPart = window.__dbIntroState === 'playing' && !window.__dbIntroParting;
       const shouldWaitReveal = window.__dbIntroState === 'playing' && !window.__dbIntroRevealed;
 
       if (shouldWaitPart && introScaleEls.length > 0) {
-        // Inner zoom starts at 1.04; 1.04 * 1.0962 = 1.14 visual scale before shutters part
-        gsap.set(introScaleEls, { scale: 1.0962, force3D: true });
+        // 1.04 * 1.0577 = 1.10 subtle optical settle as curtain lifts
+        gsap.set(introScaleEls, { scale: 1.0577, force3D: true });
       }
-      if (shouldWaitReveal && (chars.length > 0 || fades.length > 0)) {
-        gsap.set(chars, {
-          yPercent: 112,
-          rotateX: -28,
-          opacity: 0,
-          transformOrigin: '50% 100%',
-        });
-        gsap.set(fades, { y: 16, opacity: 0 });
+      if (shouldWaitReveal && (manifestoLines.length > 0 || fades.length > 0)) {
+        gsap.set(manifestoLines, { yPercent: 108, opacity: 0, force3D: true });
+        gsap.set(fades, { y: 14, opacity: 0, force3D: true });
       }
 
       let didPart = false;
@@ -302,8 +305,8 @@ export function ReelCinemaStage() {
         didPart = true;
         gsap.to(introScaleEls, {
           scale: 1,
-          duration: 1.15,
-          ease: 'power4.inOut',
+          duration: 1.05,
+          ease: 'power3.out',
           force3D: true,
           clearProps: 'transform',
         });
@@ -315,14 +318,13 @@ export function ReelCinemaStage() {
         if (didReveal) return;
         didReveal = true;
 
-        if (chars.length > 0) {
-          gsap.to(chars, {
+        if (manifestoLines.length > 0) {
+          gsap.to(manifestoLines, {
             yPercent: 0,
-            rotateX: 0,
             opacity: 1,
-            duration: 0.78,
-            stagger: 0.025,
-            ease: 'expo.out',
+            duration: 0.88,
+            stagger: 0.08,
+            ease: 'power4.out',
             force3D: true,
             clearProps: 'transform,opacity',
           });
@@ -331,9 +333,9 @@ export function ReelCinemaStage() {
           gsap.to(fades, {
             y: 0,
             opacity: 1,
-            duration: 0.56,
-            stagger: 0.05,
-            delay: 0.14,
+            duration: 0.65,
+            stagger: 0.06,
+            delay: 0.16,
             ease: 'power3.out',
             force3D: true,
             clearProps: 'transform,opacity',
@@ -376,9 +378,8 @@ export function ReelCinemaStage() {
 
           const bgZoom = stage.querySelector('[data-hero-bg-zoom]');
           const vignetteShift = stage.querySelector('[data-hero-vignette-shift]');
-          const lineTop = stage.querySelector('[data-hero-line-top]');
-          const lineBottom = stage.querySelector('[data-hero-line-bottom]');
-          const editorialMeta = stage.querySelector('[data-hero-editorial-meta]');
+          const manifestoWrap = stage.querySelector('[data-hero-manifesto-wrap]');
+          const subActions = stage.querySelector('[data-hero-sub-actions]');
           const filmstripDock = stage.querySelector('[data-hero-filmstrip-dock]');
           const triptychWrap = stage.querySelector('[data-hero-triptych-wrap]');
           const triptychScrim = stage.querySelector('[data-hero-triptych-scrim]');
@@ -393,7 +394,7 @@ export function ReelCinemaStage() {
             scrollTrigger: {
               trigger: stage,
               start: 'top top',
-              end: '+=240%',
+              end: '+=220%',
               pin: true,
               scrub: 1,
               anticipatePin: 1,
@@ -412,37 +413,30 @@ export function ReelCinemaStage() {
             },
           });
 
-          /* --- ACT A (0.00 -> 0.38): Opposing Split Typography, Backdrop Push & Dock Recede --- */
+          /* --- ACT A (0.00 -> 0.38): Weighted Manifesto Lift, Backdrop Push & Dock Recede --- */
           if (bgZoom) {
-            tl.fromTo(bgZoom, { scale: 1.04 }, { scale: 1.2, duration: 0.42, ease: 'none' }, 0);
+            tl.fromTo(bgZoom, { scale: 1.04 }, { scale: 1.18, duration: 0.42, ease: 'none' }, 0);
           }
           if (vignetteShift) {
             tl.fromTo(vignetteShift, { opacity: 0 }, { opacity: 0.62, duration: 0.34, ease: 'none' }, 0.1);
           }
-          if (lineTop) {
+          if (manifestoWrap) {
             tl.fromTo(
-              lineTop,
-              { xPercent: 0, scale: 1, opacity: 1 },
-              { xPercent: -28, scale: 1.24, opacity: 0, duration: 0.34, ease: 'power2.in' },
+              manifestoWrap,
+              { y: 0, opacity: 1 },
+              { y: -36, opacity: 0, duration: 0.32, ease: 'power2.in' },
               0.02
             );
+            tl.fromTo(manifestoWrap, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01 }, 0.32);
           }
-          if (lineBottom) {
+          if (subActions) {
             tl.fromTo(
-              lineBottom,
-              { xPercent: 0, scale: 1, opacity: 1 },
-              { xPercent: 28, scale: 1.24, opacity: 0, duration: 0.34, ease: 'power2.in' },
-              0.02
-            );
-          }
-          if (editorialMeta) {
-            tl.fromTo(
-              editorialMeta,
+              subActions,
               { y: 0, opacity: 1 },
               { y: -22, opacity: 0, duration: 0.22, ease: 'power2.in' },
               0.02
             );
-            tl.fromTo(editorialMeta, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01 }, 0.24);
+            tl.fromTo(subActions, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01 }, 0.24);
           }
           if (filmstripDock) {
             tl.fromTo(
@@ -511,11 +505,11 @@ export function ReelCinemaStage() {
           tl.fromTo(
             aperture,
             { scale: 1, y: 0, borderRadius: '0px' },
-            { scale: 0.94, y: -14, borderRadius: '26px', duration: 0.22, ease: 'power2.inOut' },
+            { scale: 0.95, y: -12, borderRadius: '24px', duration: 0.22, ease: 'power2.inOut' },
             0.78
           );
 
-          // Damped mouse parallax shifting backdrop & display typography in opposite directions
+          // Restrained damped pointer parallax between backdrop & editorial plane
           let cleanupParallax = null;
           if (finePointer) {
             const bgEl = bgParallaxRef.current;
@@ -534,12 +528,12 @@ export function ReelCinemaStage() {
               if (!rect.width || !rect.height) return;
               const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
               const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-              bgX?.(-nx * 14);
-              bgY?.(-ny * 10);
-              metaX?.(nx * 7);
-              metaY?.(ny * 5);
-              typeX?.(nx * 9);
-              typeY?.(ny * 6);
+              bgX?.(-nx * 10);
+              bgY?.(-ny * 8);
+              metaX?.(nx * 5);
+              metaY?.(ny * 4);
+              typeX?.(nx * 6);
+              typeY?.(ny * 4);
             };
 
             const onLeave = () => {
@@ -598,24 +592,58 @@ export function ReelCinemaStage() {
       arrivalCtx.revert();
       mm.revert();
     };
-    // Intentionally omit `activeScene` object identity changes; spot/triptych lengths remain stable
+    // Intentionally omit `activeScene` identity changes; triptychPanels count remains stable
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [triptychPanels]);
 
   if (!activeScene || !baseScene) return null;
+
+  const renderRealmNoun = (idx, keyPrefix, trailing = null) => {
+    const sc = scenes[idx];
+    if (!sc) return null;
+    const isHighlighted = hoveredRealmIdx === idx || (hoveredRealmIdx === null && safeActiveIdx === idx);
+    const isHovered = hoveredRealmIdx === idx;
+    return (
+      <span key={`${keyPrefix}-${sc.spot.id}`} className="inline-block whitespace-nowrap">
+        <button
+          type="button"
+          data-hero-realm-btn={idx}
+          data-realm-highlighted={isHovered ? 'solid' : isHighlighted ? 'underline' : 'rest'}
+          data-cursor-circle={sc.cursorLabel}
+          onMouseEnter={() => handleRealmEnter(idx)}
+          onMouseLeave={handleRealmLeave}
+          onFocus={() => handleRealmEnter(idx)}
+          onBlur={handleRealmLeave}
+          onClick={() => handleRealmClick(sc.chapterId)}
+          className={`inline-block cursor-pointer rounded-[4px] border-b-[1.5px] px-[0.14em] pb-[0.04em] transition-[background-color,color,border-color] duration-200 focus-visible:outline-none ${
+            isHovered
+              ? 'border-transparent bg-[#FAF9F6] text-[#0A0A0B]'
+              : isHighlighted
+                ? 'border-[#FAF9F6] text-[#FAF9F6] hover:border-transparent hover:bg-[#FAF9F6] hover:text-[#0A0A0B]'
+                : 'border-white/45 text-[#FAF9F6]/90 hover:border-transparent hover:bg-[#FAF9F6] hover:text-[#0A0A0B]'
+          }`}
+        >
+          {sc.realmLabel}
+        </button>
+        {trailing}
+      </span>
+    );
+  };
 
   return (
     <section
       id={SECTION_IDS.top}
       ref={rootRef}
       data-reel-cinema-stage
-      aria-label="Discover Bangladesh — Kinetic Hero Showcase"
+      aria-label="Discover Bangladesh — Editorial Manifesto Showcase"
       className="relative bg-canvas text-white transition-colors duration-300 dark:bg-[#0A0A0B]"
     >
-      <h1 className="sr-only">Discover Bangladesh — Explore the Beauty of Bengal</h1>
+      <h1 className="sr-only">
+        Discover the Hills, Sea, Forest &amp; Heritage of Bangladesh
+      </h1>
 
       {/* =====================================================================
-          DESKTOP PINNED 3-ACT PANORAMIC TRIPTYCH RUNWAY (~340vh total)
+          DESKTOP PINNED 3-ACT MANIFESTO -> PANORAMIC TRIPTYCH (~320vh total)
           ===================================================================== */}
       <div
         ref={pinStageRef}
@@ -627,7 +655,7 @@ export function ReelCinemaStage() {
           data-hero-aperture-frame
           className="relative h-full w-full overflow-hidden bg-[#0A0A0B] will-change-transform"
         >
-          {/* 3-LAYER ZERO-CONFLICT BACKDROP STACK: Parallax -> Intro Scale (1.14->1.04) -> Scroll Zoom (1.04->1.20) */}
+          {/* 3-LAYER ZERO-CONFLICT BACKDROP STACK */}
           <div
             ref={bgParallaxRef}
             aria-hidden="true"
@@ -673,14 +701,14 @@ export function ReelCinemaStage() {
                   className="pointer-events-none absolute inset-0"
                   style={{
                     background:
-                      'linear-gradient(to bottom, rgba(10, 10, 11, 0.56) 0%, rgba(10, 10, 11, 0.16) 38%, rgba(10, 10, 11, 0.34) 70%, rgba(10, 10, 11, 0.88) 100%)',
+                      'linear-gradient(to bottom, rgba(10, 10, 11, 0.62) 0%, rgba(10, 10, 11, 0.34) 42%, rgba(10, 10, 11, 0.48) 72%, rgba(10, 10, 11, 0.90) 100%)',
                   }}
                 />
                 <div
                   className="pointer-events-none absolute inset-0"
                   style={{
                     background:
-                      'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 34%, rgba(10, 10, 11, 0.64) 100%)',
+                      'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0.14) 30%, rgba(10, 10, 11, 0.72) 100%)',
                   }}
                 />
                 <div data-hero-vignette-shift className="pointer-events-none absolute inset-0 bg-[#07080A] opacity-0" />
@@ -726,7 +754,7 @@ export function ReelCinemaStage() {
             </div>
           </div>
 
-          {/* ACT B SUBTLE READABILITY SCRIM BEHIND STATEMENT */}
+          {/* ACT B SUBTLE READABILITY SCRIM */}
           <div
             data-hero-triptych-scrim
             aria-hidden="true"
@@ -809,40 +837,61 @@ export function ReelCinemaStage() {
             </div>
           </div>
 
-          {/* RESTING STAGE ARCHITECTURAL ASYMMETRIC DISPLAY TYPOGRAPHY & CTAs */}
+          {/* RESTING STAGE: MONUMENTAL EDITORIAL MANIFESTO & ARCHITECTURAL ACTIONS */}
           <div
             ref={typeParallaxRef}
-            className="relative z-20 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-center px-8 pt-14 pb-24 will-change-transform sm:px-14 sm:pb-28"
+            className="relative z-20 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-center px-8 pt-16 pb-28 will-change-transform sm:px-14"
           >
-            <div className="flex w-full flex-col">
-              {/* Upper-Left Oversized DISCOVER */}
+            <div className="max-w-[1260px]">
+              {/* Interactive Multi-Line Architectural Manifesto */}
               <div
-                data-hero-line-top
-                aria-label="Discover"
-                className="self-start overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em] font-display leading-[1.12] font-bold tracking-[-0.04em] text-white uppercase [perspective:900px] will-change-transform"
-                style={{ fontSize: 'clamp(3.15rem, 8.1vw, 7.2rem)' }}
+                data-hero-manifesto-wrap
+                className="font-display leading-[1.13] font-semibold tracking-[-0.038em] will-change-transform"
+                style={{ fontSize: 'clamp(2.45rem, 5.5vw, 5.35rem)' }}
               >
-                <span className="inline-block">{splitChars('Discover', 'dsk-top')}</span>
+                <div className="overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
+                  <div data-hero-manifesto-line className="will-change-transform">
+                    <span className="text-[#FAF9F6]">Discover</span>{' '}
+                    <span className="text-white/50">the</span>{' '}
+                    {renderRealmNoun(0, 'dsk', <span className="text-white/50">,</span>)}
+                  </div>
+                </div>
+
+                <div className="overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em]">
+                  <div data-hero-manifesto-line className="will-change-transform">
+                    {renderRealmNoun(1, 'dsk', <span className="text-white/50">,</span>)}{' '}
+                    {renderRealmNoun(2, 'dsk')}{' '}
+                    <span className="text-white/50">&amp;</span>{' '}
+                    {renderRealmNoun(3, 'dsk')}
+                  </div>
+                </div>
+
+                <div className="overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em]">
+                  <div data-hero-manifesto-line className="will-change-transform">
+                    <span className="text-white/50">of</span>{' '}
+                    <span className="text-[#FAF9F6]">Bangladesh.</span>
+                  </div>
+                </div>
               </div>
 
-              {/* Balanced Editorial Band Between Opposing Headlines */}
+              {/* Subcopy & Underlined Architectural Navigation Band */}
               <div
-                data-hero-editorial-meta
+                data-hero-sub-actions
                 data-hero-arrival-fade
-                className="my-4 flex flex-wrap items-center justify-between gap-5 border-y border-white/12 py-3.5 will-change-transform sm:my-5"
+                className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-white/15 pt-5 will-change-transform sm:mt-10 sm:pt-6"
               >
-                <p className="max-w-md text-sm leading-relaxed text-white/82 sm:text-[15px]">
-                  Rivers, ridges, mangroves &amp; a thousand years of living heritage.
+                <p className="max-w-xl text-sm leading-relaxed text-[#C4C5CA] sm:text-base">
+                  Eight divisions. Six seasons. Forty-eight curated landscapes across the Bengal delta and eastern highlands.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-6">
                   <button
                     ref={enterAtlasBtnRef}
                     type="button"
                     data-reel-cta="atlas"
                     data-cursor="magnetic"
                     onClick={() => scrollToTarget(`#${SECTION_IDS.showcase}`, { offset: -88 })}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#FAF9F6] px-5 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#FAF9F6] px-5 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
                   >
                     <span>Enter Atlas</span>
                     <ArrowDown className="h-4 w-4" strokeWidth={2} />
@@ -854,22 +903,15 @@ export function ReelCinemaStage() {
                     data-reel-cta="finder"
                     data-cursor="magnetic"
                     onClick={openTripFinder}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/20 bg-black/45 px-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:border-white/45 hover:bg-black/65 active:scale-95"
+                    className="group inline-flex h-10 items-center gap-1.5 border-b border-white/45 px-1 text-sm font-medium text-[#FAF9F6] transition-colors hover:border-[#FAF9F6] active:scale-95"
                   >
                     <span>Find My Trip</span>
-                    <ArrowUpRight className="h-4 w-4 text-stone-300" strokeWidth={1.85} />
+                    <ArrowUpRight
+                      className="h-4 w-4 text-stone-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      strokeWidth={1.85}
+                    />
                   </button>
                 </div>
-              </div>
-
-              {/* Lower-Right Oversized BANGLADESH */}
-              <div
-                data-hero-line-bottom
-                aria-label="Bangladesh"
-                className="self-end overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em] text-right font-display leading-[1.14] font-bold tracking-[-0.04em] text-stone-200 uppercase [perspective:900px] will-change-transform"
-                style={{ fontSize: 'clamp(3.15rem, 8.1vw, 7.2rem)' }}
-              >
-                <span className="inline-block">{splitChars('Bangladesh', 'dsk-bot')}</span>
               </div>
             </div>
           </div>
@@ -882,7 +924,7 @@ export function ReelCinemaStage() {
               hasJourneyDock ? 'bottom-20 sm:bottom-24' : 'bottom-8 sm:bottom-9'
             }`}
           >
-            <div className="mx-auto flex max-w-[1600px] items-end justify-between gap-6 px-8 sm:px-14 lg:pr-28">
+            <div className="mx-auto flex max-w-[1600px] items-end justify-between gap-6 border-t border-white/[0.1] px-8 pt-3.5 sm:px-14 lg:pr-28">
               {/* Quiet Live Location Caption */}
               <div className="min-w-0">
                 <p
@@ -898,7 +940,7 @@ export function ReelCinemaStage() {
                   <span>{activeScene.locationCaption}</span>
                 </p>
                 <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-white/50 uppercase">
-                  Scroll to explore ↓
+                  Hover realms above or select frame ↓
                 </p>
               </div>
 
@@ -918,7 +960,7 @@ export function ReelCinemaStage() {
                       aria-selected={isActive}
                       data-hero-scene-btn={idx}
                       data-scene-active={isActive ? 'true' : 'false'}
-                      data-cursor="pointer"
+                      data-cursor="magnetic"
                       onClick={() => selectScene(idx)}
                       className={`group relative flex items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors ${
                         isActive ? 'bg-white/10' : 'hover:bg-white/[0.06]'
@@ -972,7 +1014,7 @@ export function ReelCinemaStage() {
             className={`pointer-events-none absolute inset-x-0 z-30 ${hasJourneyDock ? 'bottom-14 sm:bottom-16' : 'bottom-0'}`}
           >
             <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-8 pb-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-white/60 uppercase tabular-nums sm:px-14">
-              <span ref={actLabelRef}>01 ARRIVAL</span>
+              <span ref={actLabelRef}>01 MANIFESTO</span>
               <span ref={pctRef}>00%</span>
             </div>
             <div className="h-[2px] w-full bg-white/15">
@@ -986,7 +1028,7 @@ export function ReelCinemaStage() {
       </div>
 
       {/* =====================================================================
-          MOBILE (< 768px) & REDUCED MOTION: Clean Vertical Stage + Live Switcher
+          MOBILE (< 768px) & REDUCED MOTION: Interactive Manifesto + Switcher
           ===================================================================== */}
       <div ref={mobileWrapRef} data-reel-mobile className="bg-[#0A0A0B] md:hidden motion-reduce:block">
         <div className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#0A0A0B] px-4 pt-20 pb-6">
@@ -1028,14 +1070,14 @@ export function ReelCinemaStage() {
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.58) 0%, rgba(10, 10, 11, 0.2) 38%, rgba(10, 10, 11, 0.36) 70%, rgba(10, 10, 11, 0.9) 100%)',
+                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.64) 0%, rgba(10, 10, 11, 0.34) 40%, rgba(10, 10, 11, 0.46) 72%, rgba(10, 10, 11, 0.92) 100%)',
               }}
             />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.62) 100%)',
+                  'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0.14) 30%, rgba(10, 10, 11, 0.7) 100%)',
               }}
             />
           </div>
@@ -1051,36 +1093,48 @@ export function ReelCinemaStage() {
             </span>
           </div>
 
-          {/* Mobile Opposing Display Typography + CTAs */}
+          {/* Mobile Editorial Manifesto + CTAs */}
           <div className="relative z-10 my-auto py-6">
             <div
-              aria-label="Discover"
-              className="overflow-hidden pt-[0.04em] pb-[0.12em] -mb-[0.12em] font-display leading-[1.12] font-bold tracking-[-0.04em] text-white uppercase [perspective:800px]"
-              style={{ fontSize: 'clamp(2.55rem, 12vw, 4.1rem)' }}
+              className="font-display leading-[1.14] font-semibold tracking-[-0.035em]"
+              style={{ fontSize: 'clamp(2.05rem, 9.2vw, 3.2rem)' }}
             >
-              <span className="inline-block">{splitChars('Discover', 'mob-top')}</span>
-            </div>
+              <div className="overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
+                <div data-hero-manifesto-line className="will-change-transform">
+                  <span className="text-[#FAF9F6]">Discover</span>{' '}
+                  <span className="text-white/50">the</span>{' '}
+                  {renderRealmNoun(0, 'mob', <span className="text-white/50">,</span>)}
+                </div>
+              </div>
 
-            <div
-              aria-label="Bangladesh"
-              className="mt-1 overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em] text-right font-display leading-[1.14] font-bold tracking-[-0.04em] text-stone-200 uppercase [perspective:800px]"
-              style={{ fontSize: 'clamp(2.55rem, 12vw, 4.1rem)' }}
-            >
-              <span className="inline-block">{splitChars('Bangladesh', 'mob-bot')}</span>
+              <div className="overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
+                <div data-hero-manifesto-line className="will-change-transform">
+                  {renderRealmNoun(1, 'mob', <span className="text-white/50">,</span>)}{' '}
+                  {renderRealmNoun(2, 'mob')} <span className="text-white/50">&amp;</span>{' '}
+                  {renderRealmNoun(3, 'mob')}
+                </div>
+              </div>
+
+              <div className="overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em]">
+                <div data-hero-manifesto-line className="will-change-transform">
+                  <span className="text-white/50">of</span>{' '}
+                  <span className="text-[#FAF9F6]">Bangladesh.</span>
+                </div>
+              </div>
             </div>
 
             <p
               data-hero-arrival-fade
-              className="mt-4 max-w-md text-sm leading-relaxed text-white/82 will-change-transform"
+              className="mt-5 max-w-md border-t border-white/15 pt-4 text-sm leading-relaxed text-[#C4C5CA] will-change-transform"
             >
-              Rivers, ridges, mangroves &amp; a thousand years of living heritage.
+              Eight divisions. Six seasons. Forty-eight curated landscapes across Bengal.
             </p>
 
-            <div data-hero-arrival-fade className="mt-5 flex flex-wrap items-center gap-2.5 will-change-transform">
+            <div data-hero-arrival-fade className="mt-5 flex flex-wrap items-center gap-4 will-change-transform">
               <button
                 type="button"
                 onClick={() => scrollToTarget(`#${SECTION_IDS.showcase}`, { offset: -80 })}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FAF9F6] px-5 text-xs font-semibold text-[#0A0A0B] active:scale-95"
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#FAF9F6] px-5 text-xs font-semibold text-[#0A0A0B] active:scale-95"
               >
                 <span>Enter Atlas</span>
                 <ArrowDown className="h-3.5 w-3.5" strokeWidth={2} />
@@ -1088,7 +1142,7 @@ export function ReelCinemaStage() {
               <button
                 type="button"
                 onClick={openTripFinder}
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-black/45 px-4 text-xs font-medium text-white active:scale-95"
+                className="inline-flex h-11 items-center gap-1.5 border-b border-white/45 px-1 text-xs font-medium text-[#FAF9F6] active:scale-95"
               >
                 <span>Find My Trip</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-stone-300" strokeWidth={1.85} />
@@ -1097,7 +1151,7 @@ export function ReelCinemaStage() {
           </div>
 
           {/* Mobile 4-Scene Filmstrip Dock */}
-          <div data-hero-arrival-fade className="relative z-10 space-y-2.5 will-change-transform">
+          <div data-hero-arrival-fade className="relative z-10 space-y-2.5 border-t border-white/[0.1] pt-3 will-change-transform">
             <p
               data-hero-scene-caption-mobile
               className="truncate font-mono text-[10px] font-medium tracking-[0.14em] text-[#FAF9F6]/85 uppercase tabular-nums"

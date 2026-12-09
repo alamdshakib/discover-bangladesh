@@ -67,10 +67,10 @@ export function EditorialStatement() {
       ref={sectionRef}
       data-editorial-statement
       aria-label="Editorial statement"
-      className="relative px-4 py-14 sm:px-6 sm:py-24 lg:py-32"
+      className="relative px-3 py-6 sm:px-5 sm:py-10"
     >
-      <div className="mx-auto max-w-[1600px]">
-        <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-[1600px] border-y border-line/85 py-14 dark:border-white/[0.08] sm:py-24 lg:py-28">
+        <div className="mx-auto max-w-5xl px-1 sm:px-4">
           {/* Swiss editorial eyebrow */}
           <div className="mb-6 flex items-center gap-3 sm:mb-8">
             <span aria-hidden="true" className="h-px w-6 bg-ink/40 dark:bg-white/30" />
