@@ -274,7 +274,51 @@ html.theme-transitioning *::after {
   }
 }
 
-.ambient-eq-bar {
+  .ambient-eq-bar {
   transform-origin: bottom center;
   animation: ambient-eq 1.15s ease-in-out infinite;
+}
+
+/* Editorial hairlines using modern color-mix() in oklab across Light & Dark palettes */
+:root {
+  --hairline-editorial: color-mix(in oklab, #111111 12%, transparent);
+}
+
+html.dark {
+  --hairline-editorial: color-mix(in oklab, #faf9f6 13%, transparent);
+}
+
+.border-hairline-editorial {
+  border-color: var(--hairline-editorial);
+}
+
+/* Native CSS @starting-style modal & slide-over entry transitions */
+.modal-starting-enter {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@starting-style {
+  .modal-starting-enter {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+.sheet-starting-enter {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@starting-style {
+  .sheet-starting-enter {
+    opacity: 0;
+    transform: translateX(28px);
+  }
 }

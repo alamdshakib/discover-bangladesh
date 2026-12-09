@@ -4,6 +4,7 @@ import { CHAPTERS } from '@data';
 import { useLiveWeather, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
 import { getImageSrc } from '@utils';
+import { MagneticWrap } from './MagneticWrap.jsx';
 
 const REALMS_SPEC = [
   {
@@ -478,22 +479,24 @@ export function FourRealmsShowcase() {
                     </div>
 
                     <div data-realm-stagger className="mt-6">
-                      <button
-                        type="button"
-                        data-realm-explore={realm.chapterId}
-                        data-cursor="magnetic"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleExploreChapter(realm.chapterId);
-                        }}
-                        className="group/btn inline-flex h-10 items-center gap-2 rounded-xl bg-[#FAF9F6] px-4.5 text-xs font-semibold tracking-[0.02em] text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-[0.98]"
-                      >
-                        <span>Explore {realm.count} Places</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-1"
-                          strokeWidth={2}
-                        />
-                      </button>
+                      <MagneticWrap maxOffset={5}>
+                        <button
+                          type="button"
+                          data-realm-explore={realm.chapterId}
+                          data-cursor="magnetic"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleExploreChapter(realm.chapterId);
+                          }}
+                          className="group/btn inline-flex h-10 items-center gap-2 rounded-xl bg-[#FAF9F6] px-4.5 text-xs font-semibold tracking-[0.02em] text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-[0.98]"
+                        >
+                          <span>Explore {realm.count} Places</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-1"
+                            strokeWidth={2}
+                          />
+                        </button>
+                      </MagneticWrap>
                     </div>
                   </div>
                 </div>

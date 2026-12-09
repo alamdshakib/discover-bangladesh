@@ -4,6 +4,7 @@ import { gsap, MEDIA, ScrollTrigger } from '@animations';
 import { getBentoSpans } from '@utils';
 import { ChapterHeader } from './ChapterHeader.jsx';
 import { SpotCard } from '../spots/SpotCard.jsx';
+import { MagneticWrap } from '../MagneticWrap.jsx';
 
 const DEFAULT_VISIBLE = 6;
 
@@ -468,29 +469,31 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
 
       {hasOverflow && (
         <div className="mt-6 flex justify-center sm:mt-8">
-          <button
-            ref={expandBtnRef}
-            type="button"
-            data-chapter-expand={chapter.id}
-            data-cursor="magnetic"
-            aria-expanded={isExpanded}
-            onClick={handleToggleExpand}
-            className="glass inline-flex items-center gap-2 rounded-full border border-white/80 px-5 py-3 text-xs font-semibold tracking-wide text-ink shadow-[0_14px_34px_-16px_rgba(15,23,42,0.32)] transition-[transform,background-color,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-haze hover:shadow-[0_18px_40px_-16px_rgba(15,23,42,0.4)] active:scale-95 dark:border-white/15 dark:text-slate-100 dark:hover:border-white/30 dark:shadow-[0_14px_34px_-16px_rgba(0,0,0,0.85)] sm:px-6 sm:py-3.5 sm:text-sm"
-          >
-            {isExpanded ? (
-              <>
-                <span>Show less</span>
-                <ChevronUp className="h-4 w-4 text-bd-green dark:text-emerald-400" strokeWidth={2.2} />
-              </>
-            ) : (
-              <>
-                <span>
-                  Show all {spots.length} in {chapter.title} (+{hiddenCount})
-                </span>
-                <ChevronDown className="h-4 w-4 text-bd-green dark:text-emerald-400" strokeWidth={2.2} />
-              </>
-            )}
-          </button>
+          <MagneticWrap maxOffset={5}>
+            <button
+              ref={expandBtnRef}
+              type="button"
+              data-chapter-expand={chapter.id}
+              data-cursor="magnetic"
+              aria-expanded={isExpanded}
+              onClick={handleToggleExpand}
+              className="glass inline-flex items-center gap-2 rounded-full border border-white/80 px-5 py-3 text-xs font-semibold tracking-wide text-ink shadow-[0_14px_34px_-16px_rgba(15,23,42,0.32)] transition-[transform,background-color,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-haze hover:shadow-[0_18px_40px_-16px_rgba(15,23,42,0.4)] active:scale-95 dark:border-white/15 dark:text-slate-100 dark:hover:border-white/30 dark:shadow-[0_14px_34px_-16px_rgba(0,0,0,0.85)] sm:px-6 sm:py-3.5 sm:text-sm"
+            >
+              {isExpanded ? (
+                <>
+                  <span>Show less</span>
+                  <ChevronUp className="h-4 w-4 text-bd-green dark:text-emerald-400" strokeWidth={2.2} />
+                </>
+              ) : (
+                <>
+                  <span>
+                    Show all {spots.length} in {chapter.title} (+{hiddenCount})
+                  </span>
+                  <ChevronDown className="h-4 w-4 text-bd-green dark:text-emerald-400" strokeWidth={2.2} />
+                </>
+              )}
+            </button>
+          </MagneticWrap>
         </div>
       )}
     </section>

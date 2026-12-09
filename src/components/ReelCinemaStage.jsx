@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { SECTION_IDS } from '@data';
-import { useBangladeshTime, useLiveWeather, useMagnetic, useShowcase } from '@hooks';
+import { useBangladeshTime, useDhakaTelemetry, useLiveWeather, useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
 import { formatCoordinates, getImageSrc, getSolarTimes } from '@utils';
 import { WeatherConditionIcon } from './ui/WeatherBadge.jsx';
@@ -87,6 +87,7 @@ function getActMeta(progress) {
 export function ReelCinemaStage() {
   const { spots, openSpot, openTripFinder, journeySpots } = useShowcase();
   const bstTime = useBangladeshTime();
+  const dhakaTelemetry = useDhakaTelemetry();
 
   const rootRef = useRef(null);
   const pinStageRef = useRef(null);
@@ -824,9 +825,17 @@ export function ReelCinemaStage() {
                 <span className="inline-flex items-center gap-1.5 text-white/90">
                   <WeatherConditionIcon icon={weather?.icon} className="h-3.5 w-3.5 text-stone-200" />
                   <span>{weather?.temperature ?? '--'}°C</span>
-                  <span className="hidden text-stone-400 lg:inline">· {bstTime}</span>
+                  <span className="hidden text-stone-400 lg:inline">
+                    · {dhakaTelemetry.clock} · {dhakaTelemetry.utcLabel}
+                  </span>
                 </span>
               )}
+              <span
+                data-hero-daylight-phase
+                className="hidden items-center rounded-lg border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10px] text-stone-200 backdrop-blur-xs xl:inline-flex"
+              >
+                {dhakaTelemetry.daylightPhase}
+              </span>
               {solar && (
                 <span
                   data-hero-solar-badge

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Crosshair } from 'lucide-react';
 import { CHAPTERS, SITE_META } from '@data';
-import { useMagnetic, useShowcase } from '@hooks';
+import { useDhakaTelemetry, useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
 
 const WORDMARK_LETTERS = 'BANGLADESH'.split('');
@@ -14,6 +14,7 @@ const WORDMARK_LETTERS = 'BANGLADESH'.split('');
  */
 export function Footer() {
   const { spots, viewMode, setViewMode, journeySpots, openPosterStudio } = useShowcase();
+  const dhakaTelemetry = useDhakaTelemetry();
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const footerRef = useRef(null);
   const cardRef = useRef(null);
@@ -47,7 +48,7 @@ export function Footer() {
             ease: 'power3.out',
             immediateRender: false,
             clearProps: 'transform,opacity',
-            scrollTrigger: { trigger: scope, start: 'top 94%', once: true, fastScrollEnd: true },
+            scrollTrigger: { trigger: scope, start: 'top 98%', once: true, fastScrollEnd: true },
           }
         );
       }
@@ -72,16 +73,16 @@ export function Footer() {
       if (reveals.length > 0) {
         gsap.fromTo(
           reveals,
-          { y: 20, opacity: 0 },
+          { y: 16, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.72,
-            stagger: 0.06,
+            duration: 0.48,
+            stagger: 0.035,
             ease: 'power3.out',
             immediateRender: false,
             clearProps: 'transform,opacity',
-            scrollTrigger: { trigger: scope, start: 'top 90%', once: true, fastScrollEnd: true },
+            scrollTrigger: { trigger: scope, start: 'top 98%', once: true, fastScrollEnd: true },
           }
         );
       }
@@ -216,13 +217,26 @@ export function Footer() {
               Commons contributors; tap the credit on any photo for its source and license.
             </p>
             <div data-footer-reveal className="mt-5">
-              <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#111113] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wide text-stone-300 tabular-nums">
-                <Crosshair className="h-3.5 w-3.5 shrink-0 text-stone-400" strokeWidth={1.85} aria-hidden="true" />
+              <span
+                data-footer-dhaka-telemetry
+                className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-[#16171B] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wide text-stone-200 tabular-nums"
+              >
+                <Crosshair className="h-3.5 w-3.5 shrink-0 text-stone-300" strokeWidth={1.85} aria-hidden="true" />
                 <span>23.6850° N, 90.3563° E</span>
-                <span className="text-white/25" aria-hidden="true">
+                <span className="text-white/35" aria-hidden="true">
                   ·
                 </span>
                 <span>{spots.length} Curated Destinations</span>
+                <span className="text-white/35" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-[#FAF9F6]">
+                  {dhakaTelemetry.clock} {dhakaTelemetry.utcLabel}
+                </span>
+                <span className="text-white/35" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-stone-200">{dhakaTelemetry.daylightPhase}</span>
               </span>
             </div>
           </div>

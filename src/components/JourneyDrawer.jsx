@@ -11,6 +11,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { SAMPLE_GRAND_TOUR_IDS } from '@data';
 import { useScrollLock, useShowcase } from '@hooks';
 import { gsap, MEDIA } from '@animations';
 import { getImageSrc } from '@utils';
@@ -22,11 +23,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from './ui/sheet.jsx';
+import { MagneticWrap } from './MagneticWrap.jsx';
+import { RouteElevationVisualizer } from './RouteElevationVisualizer.jsx';
 
 function JourneySheet({ open, onOpenChange }) {
   const {
     journeySpots,
     journeyMetrics,
+    addManyToJourney,
     moveJourneySpot,
     removeJourneySpot,
     clearJourney,
@@ -89,7 +93,7 @@ function JourneySheet({ open, onOpenChange }) {
         data-journey-drawer
         side="right"
         showCloseButton={false}
-        className="w-full max-w-md border-l border-line bg-[#FAF9F6] p-0 dark:border-white/[0.09] dark:bg-[#0A0A0B]"
+        className="w-full max-w-md border-l border-line bg-[#FAF9F6] p-0 dark:border-white/[0.09] dark:bg-[#0A0A0B] sm:max-w-[500px]"
       >
         {/* Sheet Header */}
         <SheetHeader className="flex-row items-start justify-between gap-3 border-b border-line px-5 pt-5 pb-4 dark:border-white/[0.09] sm:px-6">
@@ -147,11 +151,30 @@ function JourneySheet({ open, onOpenChange }) {
               <p className="mt-4 font-display text-lg font-semibold text-ink dark:text-stone-100">Your trip is empty</p>
               <p className="mt-1 max-w-xs text-xs leading-relaxed text-ink-soft dark:text-zinc-400">
                 Tap the <strong className="font-semibold text-ink dark:text-white">+</strong> bookmark button on any
-                destination card to build a shareable route across Bangladesh.
+                destination card to build a shareable route, or load a curated tour.
               </p>
+              <div className="mt-5">
+                <MagneticWrap maxOffset={5}>
+                  <button
+                    type="button"
+                    data-journey-sample-tour
+                    onClick={() => addManyToJourney(SAMPLE_GRAND_TOUR_IDS)}
+                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink px-4 text-xs font-semibold text-[#FAF9F6] transition-colors hover:bg-neutral-800 active:scale-[0.98] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
+                  >
+                    <Route className="h-3.5 w-3.5" strokeWidth={1.9} />
+                    <span>Load Sample Grand Tour</span>
+                  </button>
+                </MagneticWrap>
+              </div>
             </div>
           ) : (
-            <ol className="flex flex-col">
+            <>
+              <RouteElevationVisualizer
+                spots={journeySpots}
+                totalKm={journeyMetrics.totalKm}
+                onSelectSpot={openSpot}
+              />
+              <ol className="flex flex-col">
               {journeySpots.map((spot, idx) => {
                 const legKm = journeyMetrics.legDistances[idx];
                 return (
@@ -233,7 +256,8 @@ function JourneySheet({ open, onOpenChange }) {
                   </Fragment>
                 );
               })}
-            </ol>
+              </ol>
+            </>
           )}
         </div>
 
@@ -265,17 +289,19 @@ function JourneySheet({ open, onOpenChange }) {
               )}
             </button>
 
-            <button
-              type="button"
-              data-journey-visualize
-              data-cursor="magnetic"
-              disabled={stopCount < 2}
-              onClick={visualizeJourneyOnMap}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-neutral-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
-            >
-              <MapIcon className="h-4 w-4" strokeWidth={1.9} />
-              {stopCount < 2 ? 'Add 1 more stop for map route' : 'Visualize route on map'}
-            </button>
+            <MagneticWrap maxOffset={5} className="inline-flex w-full" disabled={stopCount < 2}>
+              <button
+                type="button"
+                data-journey-visualize
+                data-cursor="magnetic"
+                disabled={stopCount < 2}
+                onClick={visualizeJourneyOnMap}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-neutral-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
+              >
+                <MapIcon className="h-4 w-4" strokeWidth={1.9} />
+                {stopCount < 2 ? 'Add 1 more stop for map route' : 'Visualize route on map'}
+              </button>
+            </MagneticWrap>
           </SheetFooter>
         )}
       </SheetContent>

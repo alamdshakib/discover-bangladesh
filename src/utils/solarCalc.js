@@ -207,3 +207,25 @@ export function getSolarTimes(lat, lng, date = new Date()) {
     nextEventMinutes: Math.max(0, Math.round(nextEventMinutes)),
   };
 }
+
+/**
+ * Computes the editorial Bangladesh daylight phase in Asia/Dhaka (`UTC+6`) anchored at Dhaka.
+ */
+export function getDhakaDaylightPhase(date = new Date()) {
+  const solar = getSolarTimes(23.8103, 90.4125, date);
+  const { nowMin, dawnMin, sunriseMin, morningGoldenEndMin, eveningGoldenStartMin, sunsetMin, duskMin } = solar;
+
+  if (nowMin >= dawnMin && nowMin < sunriseMin + 75) {
+    return 'Morning Mist';
+  }
+  if ((nowMin >= sunriseMin && nowMin <= morningGoldenEndMin) || (nowMin >= eveningGoldenStartMin && nowMin <= sunsetMin)) {
+    return 'Golden Hour';
+  }
+  if (nowMin > morningGoldenEndMin && nowMin < eveningGoldenStartMin) {
+    return 'High Sun';
+  }
+  if (nowMin > sunsetMin && nowMin <= duskMin) {
+    return 'Twilight';
+  }
+  return 'Night Sky';
+}

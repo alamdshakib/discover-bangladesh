@@ -51,7 +51,7 @@ export function SheetContent({
       <SheetOverlay />
       <DialogPrimitive.Content
         className={cn(
-          'fixed z-[75] flex h-full w-full max-w-md flex-col border-line bg-[#FAF9F6] shadow-[-20px_0_60px_-24px_rgba(17,17,17,0.35)] outline-none dark:border-white/[0.09] dark:bg-[#0A0A0B] dark:shadow-[-20px_0_60px_-24px_rgba(0,0,0,0.9)]',
+          'sheet-starting-enter fixed z-[75] flex h-full w-full max-w-md flex-col border-hairline-editorial bg-[#FAF9F6] shadow-[-20px_0_60px_-24px_rgba(17,17,17,0.35)] outline-none dark:bg-[#0A0A0B] dark:shadow-[-20px_0_60px_-24px_rgba(0,0,0,0.9)]',
           sideClasses,
           className
         )}

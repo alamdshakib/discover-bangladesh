@@ -403,7 +403,7 @@ function CommandPaletteDialog({ onClose }) {
         aria-modal="true"
         aria-labelledby={labelId}
         data-lenis-prevent
-        className="relative z-10 flex max-h-[78svh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-[#FAF9F6] shadow-[0_28px_80px_-24px_rgba(17,17,17,0.45)] dark:border-white/[0.1] dark:bg-[#111113] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)]"
+        className="modal-starting-enter relative z-10 flex max-h-[78svh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-hairline-editorial bg-[#FAF9F6] shadow-[0_28px_80px_-24px_rgba(17,17,17,0.45)] dark:bg-[#111113] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)]"
       >
         <span id={labelId} className="sr-only">
           Spotlight Command Palette

@@ -59,6 +59,7 @@ export function ShowcaseProvider({ children }) {
   const [tripFinderOpen, setTripFinderOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [posterStudioState, setPosterStudioState] = useState({ open: false, spotId: null });
+  const [exhibitionState, setExhibitionState] = useState({ open: false, spotId: null });
 
   // Sync journey to localStorage (`db_my_journey`) & shareable URL `?trip=...`
   useEffect(() => {
@@ -142,10 +143,22 @@ export function ShowcaseProvider({ children }) {
   const openPosterStudio = useCallback((spotId = null) => {
     const validId = spotId && spotsById.has(spotId) ? spotId : null;
     setActiveSpotId(null);
+    setExhibitionState((prev) => ({ ...prev, open: false }));
     setPosterStudioState({ open: true, spotId: validId });
   }, []);
   const closePosterStudio = useCallback(() => {
     setPosterStudioState((prev) => ({ ...prev, open: false }));
+  }, []);
+  const openExhibition = useCallback((spotId = null) => {
+    const validId = spotId && spotsById.has(spotId) ? spotId : null;
+    setActiveSpotId(null);
+    setCommandPaletteOpen(false);
+    setJourneyDrawerOpen(false);
+    setTripFinderOpen(false);
+    setExhibitionState({ open: true, spotId: validId });
+  }, []);
+  const closeExhibition = useCallback(() => {
+    setExhibitionState((prev) => ({ ...prev, open: false }));
   }, []);
 
   const moveJourneySpot = useCallback((index, direction) => {
@@ -227,6 +240,10 @@ export function ShowcaseProvider({ children }) {
       posterStudioSpotId: posterStudioState.spotId,
       openPosterStudio,
       closePosterStudio,
+      exhibitionOpen: exhibitionState.open,
+      exhibitionSpotId: exhibitionState.spotId,
+      openExhibition,
+      closeExhibition,
     };
   }, [
     viewMode,
@@ -259,6 +276,9 @@ export function ShowcaseProvider({ children }) {
     posterStudioState,
     openPosterStudio,
     closePosterStudio,
+    exhibitionState,
+    openExhibition,
+    closeExhibition,
   ]);
 
   return <ShowcaseContext.Provider value={value}>{children}</ShowcaseContext.Provider>;

@@ -33,6 +33,8 @@ export function usePresenterKeys() {
     commandPaletteOpen,
     posterStudioOpen,
     journeyDrawerOpen,
+    exhibitionOpen,
+    openExhibition,
   } = useShowcase();
   const { toggleTheme } = useTheme();
 
@@ -45,7 +47,8 @@ export function usePresenterKeys() {
         tripFinderOpen ||
         commandPaletteOpen ||
         posterStudioOpen ||
-        journeyDrawerOpen
+        journeyDrawerOpen ||
+        exhibitionOpen
     );
 
     const onKeyDown = (e) => {
@@ -102,6 +105,13 @@ export function usePresenterKeys() {
         return;
       }
 
+      if (lower === 'e' && !e.shiftKey) {
+        e.preventDefault();
+        playTactileClick();
+        openExhibition();
+        return;
+      }
+
       if (lower === 'i' && e.shiftKey) {
         e.preventDefault();
         playTactileClick();
@@ -120,6 +130,8 @@ export function usePresenterKeys() {
     commandPaletteOpen,
     posterStudioOpen,
     journeyDrawerOpen,
+    exhibitionOpen,
+    openExhibition,
     toggleTheme,
   ]);
 

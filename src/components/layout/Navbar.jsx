@@ -1,22 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Map, Menu } from 'lucide-react';
+import { GalleryHorizontalEnd, Map, Menu, Route } from 'lucide-react';
 import { SITE_META, SECTION_IDS } from '@data';
-import { useMagnetic, useShowcase } from '@hooks';
+import { useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
+import { playTactileClick } from '@utils';
 import { SearchBar } from '../search/SearchBar.jsx';
 import { AmbientAudioToggle } from '../ui/AmbientAudioToggle.jsx';
 import { ExpoSwitch } from '../ui/ExpoSwitch.jsx';
 import { ThemeToggle } from '../ui/ThemeToggle.jsx';
+import { MagneticWrap } from '../MagneticWrap.jsx';
 import { MobileMenu } from './MobileMenu.jsx';
 
 export function Navbar() {
-  const { viewMode, setViewMode } = useShowcase();
+  const {
+    viewMode,
+    setViewMode,
+    openExhibition,
+    journeySpots,
+    setJourneyDrawerOpen,
+  } = useShowcase();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const headerRef = useRef(null);
-  const logoRef = useMagnetic({ strengthX: 8, strengthY: 6 });
-  const mapBtnRef = useMagnetic({ strengthX: 10, strengthY: 7 });
 
   // Glide Navbar smoothly into place overlapped with SeamlessIntro Beat 3
   useLayoutEffect(() => {
@@ -89,35 +95,36 @@ export function Navbar() {
           }`}
         >
           {/* Timeless editorial brand mark — zero pill badges, zero pulsing dots */}
-          <button
-            ref={logoRef}
-            type="button"
-            data-cursor="magnetic"
-            onClick={() => scrollToTarget(0, { offset: 0 })}
-            className="group flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80 active:scale-[0.98]"
-            aria-label={`${SITE_META.name} — back to top`}
-          >
-            <img
-              src={`${import.meta.env.BASE_URL}favicon.svg`}
-              alt=""
-              width="20"
-              height="20"
-              aria-hidden="true"
-              className="h-5 w-5 shrink-0 rounded-[5px]"
-            />
-            <span className="flex items-center gap-2">
-              <span className="font-display text-[0.82rem] font-bold tracking-[0.16em] text-ink uppercase dark:text-stone-100 sm:text-[0.88rem]">
-                DISCOVER
+          <MagneticWrap maxOffset={5}>
+            <button
+              type="button"
+              data-cursor="magnetic"
+              onClick={() => scrollToTarget(0, { offset: 0 })}
+              className="group flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80 active:scale-[0.98]"
+              aria-label={`${SITE_META.name} — back to top`}
+            >
+              <img
+                src={`${import.meta.env.BASE_URL}favicon.svg`}
+                alt=""
+                width="20"
+                height="20"
+                aria-hidden="true"
+                className="h-5 w-5 shrink-0 rounded-[5px]"
+              />
+              <span className="flex items-center gap-2">
+                <span className="font-display text-[0.82rem] font-bold tracking-[0.16em] text-ink uppercase dark:text-stone-100 sm:text-[0.88rem]">
+                  DISCOVER
+                </span>
+                <span aria-hidden="true" className="h-3.5 w-px bg-neutral-300 dark:bg-white/15" />
+                <span className="hidden font-sans text-[0.72rem] font-medium tracking-[0.18em] text-ink-soft uppercase dark:text-zinc-400 sm:inline">
+                  BANGLADESH
+                </span>
+                <span className="font-mono text-[0.68rem] font-medium tracking-[0.14em] text-ink-soft uppercase dark:text-zinc-400 sm:hidden">
+                  BD
+                </span>
               </span>
-              <span aria-hidden="true" className="h-3.5 w-px bg-neutral-300 dark:bg-white/15" />
-              <span className="hidden font-sans text-[0.72rem] font-medium tracking-[0.18em] text-ink-soft uppercase dark:text-zinc-400 sm:inline">
-                BANGLADESH
-              </span>
-              <span className="font-mono text-[0.68rem] font-medium tracking-[0.14em] text-ink-soft uppercase dark:text-zinc-400 sm:hidden">
-                BD
-              </span>
-            </span>
-          </button>
+            </button>
+          </MagneticWrap>
 
           <SearchBar className="mx-auto hidden w-full max-w-xs md:block lg:max-w-sm xl:max-w-md" />
 
@@ -132,18 +139,56 @@ export function Navbar() {
                 }
               }}
             />
+            <MagneticWrap maxOffset={5} className="hidden md:inline-flex">
+              <button
+                type="button"
+                data-nav-exhibition
+                data-cursor="magnetic"
+                onClick={() => {
+                  playTactileClick();
+                  openExhibition();
+                }}
+                aria-label="Open Fullscreen Exhibition Mode (E)"
+                title="Exhibition Mode (E)"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-ink transition-colors duration-200 hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:bg-white/[0.12]"
+              >
+                <GalleryHorizontalEnd className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </MagneticWrap>
+            <MagneticWrap maxOffset={5} className="hidden md:inline-flex">
+              <button
+                type="button"
+                data-nav-journey
+                data-cursor="magnetic"
+                onClick={() => {
+                  playTactileClick();
+                  setJourneyDrawerOpen(true);
+                }}
+                aria-label="Open My Journey & Route Visualizer"
+                title="Route & Elevation Visualizer"
+                className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-ink transition-colors duration-200 hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:bg-white/[0.12]"
+              >
+                <Route className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                {journeySpots.length > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-ink px-1 font-mono text-[9px] font-bold text-[#FAF9F6] tabular-nums dark:bg-stone-100 dark:text-[#0A0A0B]">
+                    {journeySpots.length}
+                  </span>
+                )}
+              </button>
+            </MagneticWrap>
             <AmbientAudioToggle />
             <ThemeToggle />
-            <button
-              ref={mapBtnRef}
-              type="button"
-              data-cursor="magnetic"
-              onClick={() => scrollToTarget(`#${SECTION_IDS.atlas}`, { offset: -88 })}
-              className="hidden h-9 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-xs font-medium whitespace-nowrap text-[#FAF9F6] transition-colors duration-200 hover:bg-neutral-800 active:scale-[0.98] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200 md:inline-flex"
-            >
-              <Map className="h-3.5 w-3.5" strokeWidth={1.85} />
-              <span>Atlas</span>
-            </button>
+            <MagneticWrap maxOffset={6} className="hidden md:inline-flex">
+              <button
+                type="button"
+                data-cursor="magnetic"
+                onClick={() => scrollToTarget(`#${SECTION_IDS.atlas}`, { offset: -88 })}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-xs font-medium whitespace-nowrap text-[#FAF9F6] transition-colors duration-200 hover:bg-neutral-800 active:scale-[0.98] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
+              >
+                <Map className="h-3.5 w-3.5" strokeWidth={1.85} />
+                <span>Atlas</span>
+              </button>
+            </MagneticWrap>
             <button
               type="button"
               onClick={() => setMenuOpen(true)}

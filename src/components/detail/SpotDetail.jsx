@@ -34,6 +34,7 @@ import { WeatherConditionIcon } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
 import { GoldenHourArc } from '../GoldenHourArc.jsx';
 import { ArchivalStamp } from '../ArchivalStamp.jsx';
+import { MagneticWrap } from '../MagneticWrap.jsx';
 
 const chapterByCategory = Object.fromEntries(CHAPTERS.map((c) => [c.category, c]));
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -274,15 +275,17 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
         <MetaPill icon={MapPin}>{spot.division} Division</MetaPill>
         <MetaPill>{spot.district}</MetaPill>
         <JourneyBookmarkButton spotId={spot.id} spotName={spot.name} showLabel />
-        <button
-          type="button"
-          data-create-poster-btn
-          onClick={() => openPosterStudio(spot.id)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-emerald-500/45 hover:bg-emerald-500/[0.06] hover:text-emerald-700 active:scale-95 dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
-        >
-          <ImageIcon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-          <span>Create Poster</span>
-        </button>
+        <MagneticWrap maxOffset={4}>
+          <button
+            type="button"
+            data-create-poster-btn
+            onClick={() => openPosterStudio(spot.id)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-emerald-500/45 hover:bg-emerald-500/[0.06] hover:text-emerald-700 active:scale-95 dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
+          >
+            <ImageIcon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+            <span>Create Poster</span>
+          </button>
+        </MagneticWrap>
       </div>
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
@@ -340,16 +343,18 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
           <p className="font-mono text-sm font-semibold text-ink tabular-nums dark:text-slate-50">
             {formatCoordinates(spot.coordinates)}
           </p>
-          <a
-            href={getMapsUrl(spot.coordinates)}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor="magnetic"
-            className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-ink-soft active:scale-95 dark:bg-white dark:text-[#0B111E] dark:hover:bg-slate-200"
-          >
-            Open in Google Maps
-            <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.2} />
-          </a>
+          <MagneticWrap maxOffset={4}>
+            <a
+              href={getMapsUrl(spot.coordinates)}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="magnetic"
+              className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-ink-soft active:scale-95 dark:bg-white dark:text-[#0B111E] dark:hover:bg-slate-200"
+            >
+              Open in Google Maps
+              <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.2} />
+            </a>
+          </MagneticWrap>
         </InfoCard>
 
         <InfoCard icon={CloudSun} title="Live Weather" className="sm:col-span-2">
@@ -617,7 +622,7 @@ function DetailDialog() {
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="pointer-events-auto relative flex h-[92svh] w-full flex-col overflow-hidden rounded-t-2xl bg-[#FAF9F6] shadow-[0_-20px_60px_-20px_rgba(17,17,17,0.35)] will-change-transform dark:border-t dark:border-white/[0.1] dark:bg-[#0A0A0B] dark:shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.85)] lg:h-[min(86vh,860px)] lg:max-w-6xl lg:flex-row lg:rounded-2xl lg:border lg:border-line lg:bg-[#FAF9F6] lg:shadow-[0_40px_100px_-32px_rgba(17,17,17,0.45)] dark:lg:border-white/[0.1] dark:lg:bg-[#0A0A0B] dark:lg:shadow-[0_44px_110px_-32px_rgba(0,0,0,0.9)]"
+          className="modal-starting-enter pointer-events-auto relative flex h-[92svh] w-full flex-col overflow-hidden rounded-t-2xl bg-[#FAF9F6] shadow-[0_-20px_60px_-20px_rgba(17,17,17,0.35)] will-change-transform dark:border-t dark:border-white/[0.1] dark:bg-[#0A0A0B] dark:shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.85)] lg:h-[min(86vh,860px)] lg:max-w-6xl lg:flex-row lg:rounded-2xl lg:border lg:border-hairline-editorial lg:bg-[#FAF9F6] lg:shadow-[0_40px_100px_-32px_rgba(17,17,17,0.45)] dark:lg:bg-[#0A0A0B] dark:lg:shadow-[0_44px_110px_-32px_rgba(0,0,0,0.9)]"
         >
           <div
             onPointerDown={onDragStart}

@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { spotsData } from '@data';
-import { getBangladeshMonth, getCoordCacheKey, getSpotLatLng } from '@utils';
+import { getBangladeshMonth, getCoordCacheKey, getDhakaDaylightPhase, getSpotLatLng } from '@utils';
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const FALLBACK_TTL_MS = 2 * 60 * 1000;
@@ -253,4 +253,36 @@ export function useBangladeshTime() {
   }, []);
 
   return time;
+}
+
+function readDhakaTelemetrySnapshot() {
+  const now = new Date();
+  let clock;
+  try {
+    clock = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Dhaka',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    }).format(now);
+  } catch {
+    clock = 'BST';
+  }
+  return {
+    clock,
+    utcLabel: 'BST · UTC+6',
+    daylightPhase: getDhakaDaylightPhase(now),
+  };
+}
+
+/** Live Dhaka clock (`BST · UTC+6`) + editorial daylight phase (`Asia/Dhaka`). */
+export function useDhakaTelemetry() {
+  const [telemetry, setTelemetry] = useState(() => readDhakaTelemetrySnapshot());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTelemetry(readDhakaTelemetrySnapshot()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return telemetry;
 }

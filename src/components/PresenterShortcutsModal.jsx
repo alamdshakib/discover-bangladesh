@@ -5,6 +5,7 @@ const SHORTCUT_ITEMS = [
   { keys: ['1', '2', '3', '4'], label: 'Chapters 01–04 (Hills · Sea · Forest · Heritage)' },
   { keys: ['S'], label: 'Six Seasons (ষড়ঋতু) Gallery' },
   { keys: ['M'], label: '3D Bangladesh Relief Map' },
+  { keys: ['E'], label: 'Fullscreen Exhibition Mode' },
   { keys: ['T'], label: 'Light / Dark Theme Ripple' },
   { keys: ['Shift', 'I'], label: 'Replay Opening Intro from Top' },
   { keys: ['Ctrl / ⌘', 'K'], label: 'Open Command Palette' },
@@ -32,7 +33,7 @@ export function PresenterShortcutsModal() {
       }}
       className="fixed inset-0 z-[110] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-canvas text-ink shadow-[0_28px_72px_-20px_rgba(0,0,0,0.45)] dark:border-white/[0.12] dark:bg-[#0D0E10] dark:text-stone-100">
+      <div className="modal-starting-enter w-full max-w-lg overflow-hidden rounded-2xl border border-hairline-editorial bg-canvas text-ink shadow-[0_28px_72px_-20px_rgba(0,0,0,0.45)] dark:bg-[#0D0E10] dark:text-stone-100">
         <div className="flex items-center justify-between border-b border-line px-6 py-4 dark:border-white/[0.1]">
           <div>
             <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-mist uppercase">
