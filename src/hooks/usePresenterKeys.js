@@ -35,6 +35,8 @@ export function usePresenterKeys() {
     journeyDrawerOpen,
     exhibitionOpen,
     openExhibition,
+    presentationOpen,
+    togglePresentation,
   } = useShowcase();
   const { toggleTheme } = useTheme();
 
@@ -48,7 +50,8 @@ export function usePresenterKeys() {
         commandPaletteOpen ||
         posterStudioOpen ||
         journeyDrawerOpen ||
-        exhibitionOpen
+        exhibitionOpen ||
+        presentationOpen
     );
 
     const onKeyDown = (e) => {
@@ -112,6 +115,13 @@ export function usePresenterKeys() {
         return;
       }
 
+      if (lower === 'p' && !e.shiftKey) {
+        e.preventDefault();
+        playTactileClick();
+        togglePresentation();
+        return;
+      }
+
       if (lower === 'i' && e.shiftKey) {
         e.preventDefault();
         playTactileClick();
@@ -132,6 +142,8 @@ export function usePresenterKeys() {
     journeyDrawerOpen,
     exhibitionOpen,
     openExhibition,
+    presentationOpen,
+    togglePresentation,
     toggleTheme,
   ]);
 

@@ -35,6 +35,8 @@ export function SheetContent({
   children,
   side = 'right',
   showCloseButton = false,
+  nonModalBackdrop = false,
+  onCloseBackdrop,
   ...props
 }) {
   const sideClasses =
@@ -48,8 +50,21 @@ export function SheetContent({
 
   return (
     <SheetPortal>
-      <SheetOverlay />
+      {nonModalBackdrop ? (
+        <div
+          aria-hidden="true"
+          onClick={onCloseBackdrop}
+          className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-[2px] animate-[fade-in_200ms_ease-out]"
+        />
+      ) : (
+        <SheetOverlay />
+      )}
       <DialogPrimitive.Content
+        onInteractOutside={(e) => {
+          if (e.target instanceof Element && e.target.closest('[data-presentation-dock]')) {
+            e.preventDefault();
+          }
+        }}
         className={cn(
           'sheet-starting-enter fixed z-[75] flex h-full w-full max-w-md flex-col border-hairline-editorial bg-[#FAF9F6] shadow-[-20px_0_60px_-24px_rgba(17,17,17,0.35)] outline-none dark:bg-[#0A0A0B] dark:shadow-[-20px_0_60px_-24px_rgba(0,0,0,0.9)]',
           sideClasses,

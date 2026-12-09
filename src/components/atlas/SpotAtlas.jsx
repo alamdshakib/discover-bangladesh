@@ -39,6 +39,18 @@ export function SpotAtlas() {
     setFocusId((current) => (current === nextId ? current : nextId));
   }, []);
 
+  useEffect(() => {
+    const onTourSpot = (e) => {
+      const spotId = e?.detail?.spotId;
+      if (!spotId) return;
+      setRouteMode(false);
+      setCategory(null);
+      selectSpot(spotId);
+    };
+    window.addEventListener('db:tour-atlas-spot', onTourSpot);
+    return () => window.removeEventListener('db:tour-atlas-spot', onTourSpot);
+  }, [selectSpot, setRouteMode]);
+
   const handleSelectCategory = useCallback(
     (nextCategory) => {
       setCategory(nextCategory);

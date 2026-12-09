@@ -104,8 +104,16 @@ function DetailGallery({ spot }) {
       if (e.key === 'ArrowRight') goTo(indexRef.current + 1);
       if (e.key === 'ArrowLeft') goTo(indexRef.current - 1);
     };
+    const onTourSlide = (e) => {
+      const idx = Number(e?.detail?.index);
+      if (Number.isInteger(idx)) goTo(idx);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('db:tour-detail-slide', onTourSlide);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('db:tour-detail-slide', onTourSlide);
+    };
   }, [goTo]);
 
   const credit = getCommonsPage(images[index]);

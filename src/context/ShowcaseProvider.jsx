@@ -60,6 +60,7 @@ export function ShowcaseProvider({ children }) {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [posterStudioState, setPosterStudioState] = useState({ open: false, spotId: null });
   const [exhibitionState, setExhibitionState] = useState({ open: false, spotId: null });
+  const [presentationOpen, setPresentationOpen] = useState(false);
 
   // Sync journey to localStorage (`db_my_journey`) & shareable URL `?trip=...`
   useEffect(() => {
@@ -155,10 +156,30 @@ export function ShowcaseProvider({ children }) {
     setCommandPaletteOpen(false);
     setJourneyDrawerOpen(false);
     setTripFinderOpen(false);
+    setPresentationOpen(false);
     setExhibitionState({ open: true, spotId: validId });
   }, []);
   const closeExhibition = useCallback(() => {
     setExhibitionState((prev) => ({ ...prev, open: false }));
+  }, []);
+  const openPresentation = useCallback(() => {
+    setExhibitionState({ open: false, spotId: null });
+    setCommandPaletteOpen(false);
+    setTripFinderOpen(false);
+    setPresentationOpen(true);
+  }, []);
+  const closePresentation = useCallback(() => {
+    setPresentationOpen(false);
+  }, []);
+  const togglePresentation = useCallback(() => {
+    setPresentationOpen((prev) => {
+      if (!prev) {
+        setExhibitionState({ open: false, spotId: null });
+        setCommandPaletteOpen(false);
+        setTripFinderOpen(false);
+      }
+      return !prev;
+    });
   }, []);
 
   const moveJourneySpot = useCallback((index, direction) => {
@@ -244,6 +265,10 @@ export function ShowcaseProvider({ children }) {
       exhibitionSpotId: exhibitionState.spotId,
       openExhibition,
       closeExhibition,
+      presentationOpen,
+      openPresentation,
+      closePresentation,
+      togglePresentation,
     };
   }, [
     viewMode,
@@ -279,6 +304,10 @@ export function ShowcaseProvider({ children }) {
     exhibitionState,
     openExhibition,
     closeExhibition,
+    presentationOpen,
+    openPresentation,
+    closePresentation,
+    togglePresentation,
   ]);
 
   return <ShowcaseContext.Provider value={value}>{children}</ShowcaseContext.Provider>;

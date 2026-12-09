@@ -338,6 +338,21 @@ export function SixSeasonsShowcase() {
 
   useEffect(() => cancelHoverSelect, []);
 
+  useEffect(() => {
+    const onTourSeason = (e) => {
+      const idx = Number(e?.detail?.index);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= seasons.length) return;
+      setActiveIndex((curr) => {
+        if (curr === idx) return curr;
+        prevIndexRef.current = curr;
+        setPrevIndex(curr);
+        return idx;
+      });
+    };
+    window.addEventListener('db:tour-season', onTourSeason);
+    return () => window.removeEventListener('db:tour-season', onTourSeason);
+  }, [seasons.length]);
+
   // Slide active architectural indicator bar smoothly along the desktop list
   useLayoutEffect(() => {
     const list = desktopListRef.current;

@@ -680,6 +680,15 @@ export function BangladeshReliefMap3D({
     callbacksRef.current = { onSelectSpot, onOpenSpot };
   }, [onSelectSpot, onOpenSpot]);
 
+  useEffect(() => {
+    const onTourHub = (e) => {
+      const nextHub = e?.detail?.hubId;
+      if (nextHub && HUBS[nextHub]) setHubId(nextHub);
+    };
+    window.addEventListener('db:tour-atlas-hub', onTourHub);
+    return () => window.removeEventListener('db:tour-atlas-hub', onTourHub);
+  }, []);
+
   const activeHub = HUBS[hubId] ?? HUBS.dhaka;
   const flightKm = useMemo(() => {
     if (!focusSpot?.coordinates) return 0;
