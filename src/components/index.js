@@ -46,3 +46,4 @@ export { GoldenHourArc } from './GoldenHourArc.jsx';
 export { PosterStudioModal } from './PosterStudioModal.jsx';
 export { SixSeasonsShowcase } from './SixSeasonsShowcase.jsx';
 export { PresenterShortcutsModal } from './PresenterShortcutsModal.jsx';
+export { BrandLogoMark } from './BrandLogoMark.jsx';
