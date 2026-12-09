@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Map, Menu, Presentation, Route } from 'lucide-react';
+import { Map, Menu, Route } from 'lucide-react';
 import { SITE_META, SECTION_IDS } from '@data';
 import { useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
@@ -15,8 +15,6 @@ export function Navbar() {
   const {
     viewMode,
     setViewMode,
-    presentationOpen,
-    togglePresentation,
     journeySpots,
     setJourneyDrawerOpen,
   } = useShowcase();
@@ -127,7 +125,7 @@ export function Navbar() {
             </button>
           </MagneticWrap>
 
-          <SearchBar className="mx-auto hidden w-full max-w-[220px] md:block lg:max-w-[260px] xl:max-w-[340px]" />
+          <SearchBar className="mx-auto hidden w-full max-w-xs md:block lg:max-w-sm xl:max-w-md" />
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
             <ExpoSwitch
@@ -140,28 +138,6 @@ export function Navbar() {
                 }
               }}
             />
-            <MagneticWrap maxOffset={5} className="hidden md:inline-flex">
-              <button
-                type="button"
-                data-nav-present
-                data-cursor="magnetic"
-                aria-pressed={presentationOpen}
-                onClick={() => {
-                  playTactileClick();
-                  togglePresentation();
-                }}
-                aria-label="Toggle 10-Step Guided Presentation Mode (P)"
-                title="Guided Presentation (P)"
-                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-200 active:scale-[0.98] ${
-                  presentationOpen
-                    ? 'border-ink bg-ink text-[#FAF9F6] dark:border-stone-100 dark:bg-stone-100 dark:text-[#0A0A0B]'
-                    : 'border-neutral-200 bg-white text-ink hover:bg-neutral-100 dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:bg-white/[0.12]'
-                }`}
-              >
-                <Presentation className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
-                <span>Present</span>
-              </button>
-            </MagneticWrap>
             <MagneticWrap maxOffset={5} className="hidden md:inline-flex">
               <button
                 type="button"

@@ -197,15 +197,6 @@ export function ReelCinemaStage() {
     [scenes.length, safeActiveIdx]
   );
 
-  useEffect(() => {
-    const onTourScene = (e) => {
-      const idx = Number(e?.detail?.index);
-      if (Number.isInteger(idx)) selectScene(idx);
-    };
-    window.addEventListener('db:tour-hero-scene', onTourScene);
-    return () => window.removeEventListener('db:tour-hero-scene', onTourScene);
-  }, [selectScene]);
-
   const handleRealmEnter = useCallback(
     (idx) => {
       setHoveredRealmIdx(idx);

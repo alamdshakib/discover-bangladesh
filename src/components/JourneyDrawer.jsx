@@ -36,7 +36,6 @@ function JourneySheet({ open, onOpenChange }) {
     clearJourney,
     openSpot,
     visualizeJourneyOnMap,
-    presentationOpen,
   } = useShowcase();
 
   const [copied, setCopied] = useState(false);
@@ -89,13 +88,11 @@ function JourneySheet({ open, onOpenChange }) {
   const stopCount = journeySpots.length;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} modal={!presentationOpen}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         data-journey-drawer
         side="right"
         showCloseButton={false}
-        nonModalBackdrop={presentationOpen}
-        onCloseBackdrop={() => onOpenChange(false)}
         className="w-full max-w-md border-l border-line bg-[#FAF9F6] p-0 dark:border-white/[0.09] dark:bg-[#0A0A0B] sm:max-w-[500px]"
       >
         {/* Sheet Header */}

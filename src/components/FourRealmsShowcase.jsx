@@ -111,18 +111,10 @@ export function FourRealmsShowcase() {
   }, [spots]);
 
   useEffect(() => {
-    const onTourRealm = (e) => {
-      const idx = Number(e?.detail?.index);
-      if (Number.isInteger(idx) && idx >= 0 && idx < realms.length) {
-        setActiveIndex(idx);
-      }
-    };
-    window.addEventListener('db:tour-realm', onTourRealm);
     return () => {
-      window.removeEventListener('db:tour-realm', onTourRealm);
       if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
     };
-  }, [realms.length]);
+  }, []);
 
   const handleExploreChapter = (chapterId) => {
     if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
