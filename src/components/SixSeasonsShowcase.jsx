@@ -147,7 +147,7 @@ function SeasonAtmosphereCanvas({ atmosphere }) {
       const rect = parent.getBoundingClientRect();
       width = Math.max(160, Math.round(rect.width));
       height = Math.max(120, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -227,7 +227,7 @@ function SeasonAtmosphereCanvas({ atmosphere }) {
     };
 
     const startLoop = () => {
-      if (!rafId && inViewRef.current) {
+      if (!rafId && inViewRef.current && !document.hidden) {
         rafId = window.requestAnimationFrame(drawFrame);
       }
     };
@@ -239,21 +239,34 @@ function SeasonAtmosphereCanvas({ atmosphere }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         inViewRef.current = Boolean(entry?.isIntersecting);
-        if (inViewRef.current) {
+        if (inViewRef.current && !document.hidden) {
           startLoop();
         } else if (rafId) {
           window.cancelAnimationFrame(rafId);
           rafId = 0;
         }
       },
-      { threshold: 0.05 }
+      { rootMargin: '120px', threshold: 0.05 }
     );
     observer.observe(canvas);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (inViewRef.current) {
+        startLoop();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       ro.disconnect();
       observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [atmosphere]);
 
@@ -592,7 +605,7 @@ export function SixSeasonsShowcase() {
                 src={prevSeason.photoDesktopUrl}
                 alt=""
                 aria-hidden="true"
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
               />
@@ -610,7 +623,7 @@ export function SixSeasonsShowcase() {
                   srcSet={`${activeSeason.photoMobileUrl} 960w, ${activeSeason.photoDesktopUrl} 1280w`}
                   sizes="(max-width: 1023px) 100vw, 58vw"
                   alt={`${activeSeason.english} (${activeSeason.label}) — ${activeSeason.heroSpot?.name ?? ''}`}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   className="h-full w-full object-cover object-center will-change-transform"
                 />

@@ -246,3 +246,9 @@ html.dark {
     transform: translateX(28px);
   }
 }
+
+/* Defer off-screen rendering work for destination cards (never applied to pinned GSAP sections) */
+.cv-card-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}

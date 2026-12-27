@@ -113,7 +113,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
           aria-label="Chapter index"
           className={`glass pointer-events-auto max-w-full rounded-full border p-1.5 transition-[transform,background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
             pinned
-              ? 'scale-[0.97] border-white/90 bg-white/88 backdrop-blur-2xl dark:border-white/20 dark:bg-[#111113]/92'
+              ? 'scale-[0.97] border-white/90 bg-white/88 backdrop-blur-md dark:border-white/20 dark:bg-[#111113]/92'
               : 'scale-100 border-white/70 shadow-[0_18px_40px_-22px_rgba(15,23,42,0.45)] dark:border-white/10 dark:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)]'
           }`}
           style={
@@ -131,7 +131,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
               ref={indicatorRef}
               data-chapter-liquid-pill
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 z-0 rounded-full border border-white/20 bg-ink/95 opacity-0 backdrop-blur-md transition-colors duration-300 will-change-transform dark:border-white/40 dark:bg-white/95"
+              className="pointer-events-none absolute top-0 left-0 z-0 rounded-full border border-white/20 bg-ink/95 opacity-0 transition-colors duration-300 will-change-transform dark:border-white/40 dark:bg-white/95"
               style={{
                 boxShadow: '0 8px 24px -6px var(--chapter-glow, rgba(16, 185, 129, 0.35))',
               }}

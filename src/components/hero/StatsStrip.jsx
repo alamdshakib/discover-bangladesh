@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { memo, useLayoutEffect, useRef } from 'react';
 import { HOME_STATS, SPOT_CATEGORIES } from '@data';
 import { useShowcase } from '@hooks';
 import { gsap, MEDIA } from '@animations';
@@ -8,7 +8,7 @@ import { gsap, MEDIA } from '@animations';
  * (inspired by evensix.com's matte, shadowless grid discipline), paired with GSAP
  * odometer counters (`08 · 64 · 48 · 04`) and animated `scaleX` divider rules.
  */
-export function StatsStrip() {
+export const StatsStrip = memo(function StatsStrip() {
   const { spots } = useShowcase();
   const scopeRef = useRef(null);
 
@@ -136,4 +136,4 @@ export function StatsStrip() {
       </div>
     </section>
   );
-}
+});

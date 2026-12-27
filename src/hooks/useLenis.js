@@ -6,17 +6,17 @@ import { gsap, ScrollTrigger, setLenis, updateScrollState } from '@animations';
  * Initializes Lenis smooth scrolling synchronized with GSAP's ticker and ScrollTrigger.
  * Disabled entirely for users who prefer reduced motion (native scrolling is used instead).
  */
-export function useLenis({ duration = 1.15 } = {}) {
+export function useLenis() {
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return undefined;
 
     const lenis = new Lenis({
-      duration,
+      lerp: 0.1,
       smoothWheel: true,
+      wheelMultiplier: 1.0,
       // Touch devices keep native momentum scrolling for natural feel.
       syncTouch: false,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     });
 
     setLenis(lenis);
@@ -65,5 +65,5 @@ export function useLenis({ duration = 1.15 } = {}) {
       setLenis(null);
       updateScrollState({ velocity: 0 });
     };
-  }, [duration]);
+  }, []);
 }

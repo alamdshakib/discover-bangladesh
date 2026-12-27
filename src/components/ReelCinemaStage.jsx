@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { SECTION_IDS } from '@data';
 import { useBangladeshTime, useDhakaTelemetry, useLiveWeather, useMagnetic, useShowcase } from '@hooks';
@@ -77,6 +77,61 @@ function getActMeta(progress) {
   return '03 RELEASE';
 }
 
+const HeroDesktopClockTelemetry = memo(function HeroDesktopClockTelemetry({ activeSpot }) {
+  const bstTime = useBangladeshTime();
+  const dhakaTelemetry = useDhakaTelemetry();
+  const { weather, loading: weatherLoading } = useLiveWeather(activeSpot ?? null);
+
+  const solar = useMemo(() => {
+    void bstTime;
+    const coords = activeSpot?.coordinates;
+    if (!coords) return null;
+    return getSolarTimes(coords.lat, coords.lng, new Date());
+  }, [activeSpot, bstTime]);
+
+  return (
+    <div className="flex items-center gap-3">
+      {weatherLoading && !weather ? (
+        <span className="inline-block h-3 w-16 rounded-md bg-white/10" aria-hidden="true" />
+      ) : (
+        <span className="inline-flex items-center gap-1.5 text-white/90">
+          <WeatherConditionIcon icon={weather?.icon} className="h-3.5 w-3.5 text-stone-200" />
+          <span>{weather?.temperature ?? '--'}°C</span>
+          <span className="hidden text-stone-400 lg:inline">
+            · {dhakaTelemetry.clock} · {dhakaTelemetry.utcLabel}
+          </span>
+        </span>
+      )}
+      <span
+        data-hero-daylight-phase
+        className="hidden items-center rounded-lg border border-white/15 bg-black/55 px-2.5 py-0.5 text-[10px] text-stone-200 xl:inline-flex"
+      >
+        {dhakaTelemetry.daylightPhase}
+      </span>
+      {solar && (
+        <span
+          data-hero-solar-badge
+          data-golden-active={solar.isGoldenHour ? 'true' : 'false'}
+          className="hidden items-center rounded-lg border border-white/15 bg-black/55 px-2.5 py-0.5 text-[10px] text-stone-200 lg:inline-flex"
+        >
+          {solar.statusBadge}
+        </span>
+      )}
+    </div>
+  );
+});
+
+const HeroMobileClockTelemetry = memo(function HeroMobileClockTelemetry({ activeSpot }) {
+  const bstTime = useBangladeshTime();
+  const { weather } = useLiveWeather(activeSpot ?? null);
+
+  return (
+    <span>
+      {weather?.temperature ?? '--'}°C · {bstTime}
+    </span>
+  );
+});
+
 /**
  * Editorial Manifesto Hero + Weighted 3-Act Panoramic Triptych Scroll (`+=220%` desktop pin):
  * - Embodying evensix.com restraint: quiet muted connective grammar contrasted against high-contrast
@@ -86,8 +141,6 @@ function getActMeta(progress) {
  */
 export function ReelCinemaStage() {
   const { spots, openSpot, openTripFinder, journeySpots } = useShowcase();
-  const bstTime = useBangladeshTime();
-  const dhakaTelemetry = useDhakaTelemetry();
 
   const rootRef = useRef(null);
   const pinStageRef = useRef(null);
@@ -153,28 +206,23 @@ export function ReelCinemaStage() {
   const baseScene = scenes[safeBaseIdx] ?? activeScene;
   const wipeScene = wipeSceneIdx !== null ? (scenes[wipeSceneIdx] ?? null) : null;
 
-  const { weather, loading: weatherLoading } = useLiveWeather(activeScene?.spot ?? null);
-  const solar = useMemo(() => {
-    void bstTime;
-    const coords = activeScene?.spot?.coordinates;
-    if (!coords) return null;
-    return getSolarTimes(coords.lat, coords.lng, new Date());
-  }, [activeScene, bstTime]);
-
   const hasJourneyDock = journeySpots.length > 0;
 
-  // Preload desktop, mobile & thumbnail imagery for all 4 scenes + 3 triptych panels
+  // Defer background preload of non-active scenes so initial Hero image decode stays uncontested
   useEffect(() => {
-    const urls = [
-      ...scenes.flatMap((s) => [s.desktopUrl, s.mobileUrl, s.thumbUrl]),
-      ...triptychPanels.flatMap((p) => [p.desktopUrl, p.cardUrl]),
-    ];
-    urls.forEach((src) => {
-      if (!src) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
-    });
+    const timerId = window.setTimeout(() => {
+      const urls = [
+        ...scenes.slice(1).flatMap((s) => [s.desktopUrl, s.mobileUrl, s.thumbUrl]),
+        ...triptychPanels.flatMap((p) => [p.desktopUrl, p.cardUrl]),
+      ];
+      urls.forEach((src) => {
+        if (!src) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    }, 3200);
+    return () => window.clearTimeout(timerId);
   }, [scenes, triptychPanels]);
 
   // Interactive 4-Scene switcher triggering numeric-proxy horizontal clip-path wipe
@@ -526,11 +574,20 @@ export function ReelCinemaStage() {
             const typeX = typeEl ? gsap.quickTo(typeEl, 'x', { duration: 0.72, ease: 'power3.out' }) : null;
             const typeY = typeEl ? gsap.quickTo(typeEl, 'y', { duration: 0.72, ease: 'power3.out' }) : null;
 
+            let stageRect = null;
+            const refreshStageRect = () => {
+              stageRect = stage.getBoundingClientRect();
+            };
+
+            const onEnter = () => {
+              refreshStageRect();
+            };
+
             const onMove = (e) => {
-              const rect = stage.getBoundingClientRect();
-              if (!rect.width || !rect.height) return;
-              const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-              const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+              if (!stageRect) refreshStageRect();
+              if (!stageRect || !stageRect.width || !stageRect.height) return;
+              const nx = ((e.clientX - stageRect.left) / stageRect.width - 0.5) * 2;
+              const ny = ((e.clientY - stageRect.top) / stageRect.height - 0.5) * 2;
               bgX?.(-nx * 10);
               bgY?.(-ny * 8);
               metaX?.(nx * 5);
@@ -540,6 +597,7 @@ export function ReelCinemaStage() {
             };
 
             const onLeave = () => {
+              stageRect = null;
               bgX?.(0);
               bgY?.(0);
               metaX?.(0);
@@ -548,11 +606,15 @@ export function ReelCinemaStage() {
               typeY?.(0);
             };
 
+            stage.addEventListener('pointerenter', onEnter, { passive: true });
             stage.addEventListener('pointermove', onMove, { passive: true });
             stage.addEventListener('pointerleave', onLeave);
+            window.addEventListener('resize', refreshStageRect, { passive: true });
             cleanupParallax = () => {
+              stage.removeEventListener('pointerenter', onEnter);
               stage.removeEventListener('pointermove', onMove);
               stage.removeEventListener('pointerleave', onLeave);
+              window.removeEventListener('resize', refreshStageRect);
             };
           }
 
@@ -736,7 +798,7 @@ export function ReelCinemaStage() {
                     data-triptych-img={idx}
                     src={panel.cardUrl}
                     alt=""
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                     draggable={false}
                     className="h-full w-full object-cover object-center will-change-transform"
@@ -818,34 +880,7 @@ export function ReelCinemaStage() {
               <span className="text-stone-300">{formatCoordinates(activeScene.spot.coordinates)}</span>
             </div>
 
-            <div className="flex items-center gap-3">
-              {weatherLoading && !weather ? (
-                <span className="inline-block h-3 w-16 rounded-md bg-white/10" aria-hidden="true" />
-              ) : (
-                <span className="inline-flex items-center gap-1.5 text-white/90">
-                  <WeatherConditionIcon icon={weather?.icon} className="h-3.5 w-3.5 text-stone-200" />
-                  <span>{weather?.temperature ?? '--'}°C</span>
-                  <span className="hidden text-stone-400 lg:inline">
-                    · {dhakaTelemetry.clock} · {dhakaTelemetry.utcLabel}
-                  </span>
-                </span>
-              )}
-              <span
-                data-hero-daylight-phase
-                className="hidden items-center rounded-lg border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10px] text-stone-200 backdrop-blur-xs xl:inline-flex"
-              >
-                {dhakaTelemetry.daylightPhase}
-              </span>
-              {solar && (
-                <span
-                  data-hero-solar-badge
-                  data-golden-active={solar.isGoldenHour ? 'true' : 'false'}
-                  className="hidden items-center rounded-lg border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10px] text-stone-200 backdrop-blur-xs lg:inline-flex"
-                >
-                  {solar.statusBadge}
-                </span>
-              )}
-            </div>
+            <HeroDesktopClockTelemetry activeSpot={activeScene?.spot} />
           </div>
 
           {/* RESTING STAGE: MONUMENTAL EDITORIAL MANIFESTO & ARCHITECTURAL ACTIONS */}
@@ -981,7 +1016,7 @@ export function ReelCinemaStage() {
                         <img
                           src={scene.thumbUrl}
                           alt={scene.spot.name}
-                          loading="eager"
+                          loading="lazy"
                           decoding="async"
                           draggable={false}
                           className={`h-full w-full object-cover transition-transform duration-300 ${
@@ -1099,9 +1134,7 @@ export function ReelCinemaStage() {
             className="pointer-events-none relative z-10 flex items-center justify-between border-t border-white/15 pt-3 font-mono text-[10px] font-medium tracking-[0.15em] text-white/75 uppercase tabular-nums"
           >
             <span>Visual Archive · 2026</span>
-            <span>
-              {weather?.temperature ?? '--'}°C · {bstTime}
-            </span>
+            <HeroMobileClockTelemetry activeSpot={activeScene?.spot} />
           </div>
 
           {/* Mobile Editorial Manifesto + CTAs */}
@@ -1199,7 +1232,7 @@ export function ReelCinemaStage() {
                       <img
                         src={scene.thumbUrl}
                         alt={scene.spot.name}
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover"
                       />

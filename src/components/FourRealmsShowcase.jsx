@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Plus } from 'lucide-react';
 import { CHAPTERS } from '@data';
 import { useLiveWeather, useShowcase } from '@hooks';
@@ -74,7 +74,7 @@ function RealmWeatherMeta({ spot, bestSeason }) {
  * - Scroll Entrance: Staggered `ScrollTrigger` curtain mask (`clip-path: inset(12% 0% 0% 0%) -> none`, `y: 28 -> 0`).
  * - Strictly zero `skewY`, zero `skewX`, zero 3D card-tilt wobble, zero sparkles, and zero pulsing dots.
  */
-export function FourRealmsShowcase() {
+export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
   const { spots, viewMode, setViewMode, searchQuery, setSearchQuery } = useShowcase();
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -422,7 +422,7 @@ export function FourRealmsShowcase() {
                   data-realm-img
                   src={photoUrl}
                   alt={realm.title}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   draggable={false}
                   className="h-full w-full object-cover object-center will-change-transform"
@@ -539,7 +539,7 @@ export function FourRealmsShowcase() {
                 <img
                   src={mobilePhotoUrl}
                   alt={realm.title}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   draggable={false}
                   className={`absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out ${
@@ -627,4 +627,4 @@ export function FourRealmsShowcase() {
       </div>
     </section>
   );
-}
+});

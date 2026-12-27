@@ -323,7 +323,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
         ref={backdropRef}
         onClick={requestClose}
         aria-hidden="true"
-        className="absolute inset-0 bg-[#05080f]/94 backdrop-blur-xl"
+        className="absolute inset-0 bg-[#05080f]/94 backdrop-blur-md"
       />
 
       {/* Top Minimal Obsidian HUD Bar */}

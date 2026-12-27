@@ -76,7 +76,11 @@ export function CinemaTimelineBar() {
             const [topId] = [...visible.entries()].sort((a, b) => a[1] - b[1]);
             const next = sectionById[topId[0]];
             if (next) {
-              setActiveSection({ label: next.label, chapterId: next.chapterId });
+              setActiveSection((prev) =>
+                prev.label === next.label && prev.chapterId === next.chapterId
+                  ? prev
+                  : { label: next.label, chapterId: next.chapterId }
+              );
             }
           }
         },
@@ -122,20 +126,28 @@ export function CinemaTimelineBar() {
 
   // Imperative 60fps progress rail + monospace % updates synced to Lenis scroll progress
   useEffect(() => {
+    const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
     let smoothed = 0;
+    let lastApplied = -1;
+    let lastPctText = '';
 
     const onTick = () => {
-      const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
       const { progress } = getScrollState();
       const target = Math.max(0, Math.min(1, progress));
       smoothed = reduce ? target : smoothed + (target - smoothed) * 0.18;
       const clamped = Math.max(0, Math.min(1, smoothed));
+      if (Math.abs(clamped - lastApplied) < 0.0002) return;
+      lastApplied = clamped;
 
       if (fillRef.current) {
         fillRef.current.style.transform = `scaleX(${clamped.toFixed(4)})`;
       }
       if (pctRef.current) {
-        pctRef.current.textContent = `${String(Math.round(clamped * 100)).padStart(2, '0')}%`;
+        const nextPct = `${String(Math.round(clamped * 100)).padStart(2, '0')}%`;
+        if (nextPct !== lastPctText) {
+          lastPctText = nextPct;
+          pctRef.current.textContent = nextPct;
+        }
       }
     };
 

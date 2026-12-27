@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import { gsap, MEDIA } from '@animations';
 
 const STATEMENT_TEXT =
@@ -10,7 +10,7 @@ const STATEMENT_TEXT =
  * Each word illuminates sequentially from translucent muted ink (0.16) to full
  * contrast (1.0) via a bidirectional GSAP ScrollTrigger (`scrub: 0.6`).
  */
-export function EditorialStatement() {
+export const EditorialStatement = memo(function EditorialStatement() {
   const sectionRef = useRef(null);
   const progressRef = useRef(null);
 
@@ -116,4 +116,4 @@ export function EditorialStatement() {
       </div>
     </section>
   );
-}
+});

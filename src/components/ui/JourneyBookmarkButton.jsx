@@ -35,7 +35,7 @@ export function JourneyBookmarkButton({
   const baseTone = saved
     ? 'border-emerald-500/70 bg-bd-green text-white shadow-[0_8px_22px_-8px_rgba(0,106,78,0.65)] dark:border-emerald-400/60 dark:bg-emerald-500 dark:text-[#081214]'
     : tone === 'overlay'
-      ? 'border-white/35 bg-black/45 text-white backdrop-blur-md hover:border-white/70 hover:bg-black/65'
+      ? 'border-white/35 bg-black/68 text-white hover:border-white/70 hover:bg-black/82'
       : 'border-line bg-canvas text-ink hover:border-haze hover:bg-white dark:border-white/15 dark:bg-white/[0.07] dark:text-slate-100 dark:hover:border-white/30 dark:hover:bg-white/[0.12]';
 
   return (
@@ -52,7 +52,7 @@ export function JourneyBookmarkButton({
         showLabel ? 'h-9 gap-1.5 rounded-full px-3 text-xs font-semibold' : 'h-10 w-10 rounded-full'
       } ${baseTone} ${className}`}
     >
-      <span ref={iconWrapRef} className="inline-flex items-center justify-center will-change-transform">
+      <span ref={iconWrapRef} className="inline-flex items-center justify-center">
         {saved ? <Check className="h-4 w-4" strokeWidth={2.5} /> : <Plus className="h-4 w-4" strokeWidth={2.2} />}
       </span>
       {showLabel && <span>{saved ? 'In My Journey' : 'Add to Journey'}</span>}

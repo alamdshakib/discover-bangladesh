@@ -3,8 +3,7 @@ import { gsap, MEDIA } from '@animations';
 
 /**
  * Reusable tactile magnetic hover hook for buttons, pills, and switches.
- * Physically pulls the element toward the cursor on fine-pointer desktop devices
- * and springs back with `elastic.out(1, 0.4)` on mouseleave.
+ * Caches bounding rect on `pointerenter` so `pointermove` never triggers layout reads.
  */
 export function useMagnetic({ strengthX = 12, strengthY = 10, externalRef } = {}) {
   const localRef = useRef(null);
@@ -18,36 +17,53 @@ export function useMagnetic({ strengthX = 12, strengthY = 10, externalRef } = {}
     const reduceMotion = window.matchMedia(MEDIA.reduceMotion);
     if (!finePointer.matches || reduceMotion.matches) return undefined;
 
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.28, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.28, ease: 'power3.out' });
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.28, ease: 'power3.out', force3D: true });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.28, ease: 'power3.out', force3D: true });
+
+    let cachedRect = null;
+    const clearRect = () => {
+      cachedRect = null;
+    };
+
+    const onEnter = () => {
+      cachedRect = el.getBoundingClientRect();
+    };
 
     const onMove = (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
       if (el.hasAttribute('disabled')) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      const relX = (e.clientX - rect.left) / rect.width - 0.5;
-      const relY = (e.clientY - rect.top) / rect.height - 0.5;
+      if (!cachedRect) cachedRect = el.getBoundingClientRect();
+      if (cachedRect.width === 0 || cachedRect.height === 0) return;
+      const relX = (e.clientX - cachedRect.left) / cachedRect.width - 0.5;
+      const relY = (e.clientY - cachedRect.top) / cachedRect.height - 0.5;
       xTo(relX * strengthX * 2);
       yTo(relY * strengthY * 2);
     };
 
     const onLeave = () => {
+      cachedRect = null;
       gsap.to(el, {
         x: 0,
         y: 0,
         duration: 0.7,
         ease: 'elastic.out(1, 0.4)',
+        force3D: true,
         overwrite: 'auto',
       });
     };
 
+    el.addEventListener('pointerenter', onEnter, { passive: true });
     el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerleave', onLeave);
+    window.addEventListener('scroll', clearRect, { passive: true });
+    window.addEventListener('resize', clearRect, { passive: true });
 
     return () => {
+      el.removeEventListener('pointerenter', onEnter);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('scroll', clearRect);
+      window.removeEventListener('resize', clearRect);
       gsap.killTweensOf(el, 'x,y');
       gsap.set(el, { clearProps: 'x,y' });
     };

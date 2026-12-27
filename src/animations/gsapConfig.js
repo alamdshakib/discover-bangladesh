@@ -23,7 +23,7 @@ export function registerGsap() {
   if (isRegistered) return;
   gsap.registerPlugin(ScrollTrigger, Flip);
   gsap.defaults({ ease: MOTION.ease, duration: MOTION.duration });
-  ScrollTrigger.config({ ignoreMobileResize: true });
+  ScrollTrigger.config({ ignoreMobileResize: true, fastScrollEnd: true });
   isRegistered = true;
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Map, Menu, Route } from 'lucide-react';
 import { SITE_META, SECTION_IDS } from '@data';
 import { useShowcase } from '@hooks';
-import { gsap, MEDIA, scrollToTarget } from '@animations';
+import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
 import { playTactileClick } from '@utils';
 import { SearchBar } from '../search/SearchBar.jsx';
 import { AmbientAudioToggle } from '../ui/AmbientAudioToggle.jsx';
@@ -63,21 +63,39 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY || 0;
-      setScrolled(y > 24);
+    const scrolledTrigger = ScrollTrigger.create({
+      start: 24,
+      end: 'max',
+      onToggle: (self) => setScrolled(self.isActive),
+      onRefresh: (self) => setScrolled(self.isActive),
+    });
 
-      const heroEl = document.getElementById(SECTION_IDS.top);
-      if (heroEl) {
-        const rect = heroEl.getBoundingClientRect();
-        setPastHero(rect.bottom < 120);
-      } else {
-        setPastHero(y > 560);
-      }
+    const heroEl = document.getElementById(SECTION_IDS.top);
+    const pastHeroTrigger = heroEl
+      ? ScrollTrigger.create({
+          trigger: heroEl,
+          start: 'bottom 120px',
+          end: 'max',
+          onToggle: (self) => setPastHero(self.isActive),
+          onRefresh: (self) => setPastHero(self.isActive),
+        })
+      : ScrollTrigger.create({
+          start: 560,
+          end: 'max',
+          onToggle: (self) => setPastHero(self.isActive),
+          onRefresh: (self) => setPastHero(self.isActive),
+        });
+
+    const rafSync = window.requestAnimationFrame(() => {
+      setScrolled(scrolledTrigger.isActive);
+      setPastHero(pastHeroTrigger.isActive);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafSync);
+      scrolledTrigger.kill();
+      pastHeroTrigger.kill();
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (

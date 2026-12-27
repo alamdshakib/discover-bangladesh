@@ -1,26 +1,54 @@
-import { useId } from 'react';
+import { useState } from 'react';
+
+let cachedGrainUri = null;
+
+function generateGrainTile() {
+  if (cachedGrainUri) return cachedGrainUri;
+  if (typeof document === 'undefined') return null;
+
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const imgData = ctx.createImageData(size, size);
+  const data = imgData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const v = (Math.random() * 255) | 0;
+    data[i] = v;
+    data[i + 1] = v;
+    data[i + 2] = v;
+    data[i + 3] = 255;
+  }
+  ctx.putImageData(imgData, 0, 0);
+  cachedGrainUri = canvas.toDataURL('image/png');
+  return cachedGrainUri;
+}
 
 /**
- * Static inline SVG feTurbulence paper/film grain overlay:
- * - Zero animation loops -> zero GPU overhead.
- * - Gives `#FAF9F6` cotton paper texture (`opacity-[0.025]`) and `#0A0A0B` matte depth (`opacity-[0.035]`).
+ * Lightweight static pre-generated 128×128 PNG noise tile overlay:
+ * - Replaces expensive live full-viewport SVG turbulence filters.
+ * - Generated once on an offscreen Canvas and tiled via pure GPU compositor texture.
  */
 export function ArchivalGrain() {
-  const filterId = useId().replace(/:/g, '');
+  const [tileUri] = useState(() => generateGrainTile());
 
   return (
     <div
       data-archival-grain
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[90] h-full w-full opacity-[0.025] dark:opacity-[0.035]"
-    >
-      <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-        <filter id={filterId}>
-          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter={`url(#${filterId})`} />
-      </svg>
-    </div>
+      className="pointer-events-none fixed inset-0 z-[90] opacity-[0.025] dark:opacity-[0.035]"
+      style={
+        tileUri
+          ? {
+              backgroundImage: `url(${tileUri})`,
+              backgroundRepeat: 'repeat',
+              backgroundSize: '128px 128px',
+            }
+          : undefined
+      }
+    />
   );
 }

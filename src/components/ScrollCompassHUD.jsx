@@ -77,11 +77,14 @@ export function ScrollCompassHUD() {
 
   useEffect(() => {
     let smoothed = 0;
+    let lastApplied = -1;
 
     const onTick = () => {
       const { progress } = getScrollState();
       smoothed += (progress - smoothed) * 0.16;
       const clamped = Math.max(0, Math.min(1, smoothed));
+      if (Math.abs(clamped - lastApplied) < 0.0002) return;
+      lastApplied = clamped;
 
       if (ringRef.current) {
         ringRef.current.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - clamped));

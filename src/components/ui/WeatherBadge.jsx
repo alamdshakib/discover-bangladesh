@@ -66,7 +66,7 @@ export function LiveWeatherPill({
       <span
         title={tooltip}
         aria-label={`Live weather: ${weather.temperature} degrees Celsius, ${weather.label}`}
-        className={`inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/40 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-white whitespace-nowrap tabular-nums backdrop-blur-sm sm:text-[10px] ${className}`}
+        className={`inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/65 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-white whitespace-nowrap tabular-nums sm:text-[10px] ${className}`}
         {...rest}
       >
         <WeatherConditionIcon icon={weather.icon} className="h-2.5 w-2.5 shrink-0 text-amber-300" />

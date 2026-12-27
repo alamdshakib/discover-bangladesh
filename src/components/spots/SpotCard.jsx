@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { gsap, MEDIA } from '@animations';
 import { useMagnetic, useShowcase } from '@hooks';
@@ -22,7 +22,7 @@ const SPAN_CLASS = {
  * subtle -6px vertical lift, soft shadow elevation, crisp border highlight,
  * smooth 1.05 inner cover photo zoom, shutter entrance, thumbnail switcher, and magnetic ↗ button.
  */
-export function SpotCard({ spot, span = 6, label, onOpen }) {
+export const SpotCard = memo(function SpotCard({ spot, span = 6, label, onOpen }) {
   const { isInJourney } = useShowcase();
   const bookmarked = isInJourney(spot.id);
   const images = getSpotImages(spot);
@@ -52,7 +52,7 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
   }, [active]);
 
   return (
-    <div data-spot-card-wrap className={SPAN_CLASS[span] ?? SPAN_CLASS[6]}>
+    <div data-spot-card-wrap className={`cv-card-item ${SPAN_CLASS[span] ?? SPAN_CLASS[6]}`}>
       <article
         data-spot-card
         data-cursor-circle="See place"
@@ -72,8 +72,8 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
               className="absolute inset-0 block h-full w-full cursor-zoom-in"
             >
               <div data-card-media className="absolute inset-x-0 -top-[10%] -bottom-[10%] will-change-transform">
-                <div data-card-shutter-img className="h-full w-full will-change-transform">
-                  <div ref={photoStageRef} className="h-full w-full will-change-transform">
+                <div data-card-shutter-img className="h-full w-full">
+                  <div ref={photoStageRef} className="h-full w-full">
                     <SmartImage
                       src={getImageSrc(images[active], 'card')}
                       fallbackSrc={images[active]}
@@ -93,7 +93,7 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
 
           {/* Single quiet index mark over the photo */}
           <div className="pointer-events-none absolute top-3 left-3 z-10 sm:top-4 sm:left-4">
-            <span className="inline-flex items-center rounded-lg border border-white/20 bg-black/50 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.14em] text-white/95 uppercase backdrop-blur-sm">
+            <span className="inline-flex items-center rounded-lg border border-white/20 bg-black/68 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.14em] text-white/95 uppercase">
               {label}
             </span>
           </div>
@@ -102,7 +102,7 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
           <div
             role="group"
             aria-label={`${spot.name} photos`}
-            className="glass absolute bottom-3 left-3 z-10 flex gap-1 rounded-xl border border-white/50 p-1 opacity-90 shadow-sm transition-opacity duration-300 dark:border-white/15 sm:bottom-4 sm:left-4 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+            className="absolute bottom-3 left-3 z-10 flex gap-1 rounded-xl border border-white/50 bg-[#FAF9F6]/94 p-1 opacity-90 shadow-sm transition-opacity duration-300 dark:border-white/15 dark:bg-[#111113]/94 sm:bottom-4 sm:left-4 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
           >
             {images.map((img, i) => (
               <button
@@ -216,4 +216,4 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
       </article>
     </div>
   );
-}
+});

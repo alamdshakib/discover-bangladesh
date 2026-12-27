@@ -211,7 +211,7 @@ export function EditorialCursor() {
       {/* Interactive magnetic ring */}
       <span
         ref={ringRef}
-        className="absolute h-5 w-5 rounded-full border border-ink/35 bg-ink/[0.08] opacity-0 backdrop-blur-[1px] will-change-transform dark:border-white/45 dark:bg-white/[0.12]"
+        className="absolute h-5 w-5 rounded-full border border-ink/35 bg-ink/[0.08] opacity-0 will-change-transform dark:border-white/45 dark:bg-white/[0.12]"
       />
 
       {/* Tactical drag / action pill (`DRAG 360°`, `DRAG`) */}

@@ -729,13 +729,15 @@ export function BangladeshReliefMap3D({
     const width0 = Math.max(1, rect0.width || 640);
     const height0 = Math.max(1, rect0.height || 580);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width0, height0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
 
     const domCanvas = renderer.domElement;
     domCanvas.setAttribute('data-relief-map-canvas', 'true');
@@ -974,12 +976,21 @@ export function BangladeshReliefMap3D({
     // Raycasting & Damped Pointer Orbit (wheel stays unlocked for page scroll)
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
+    let canvasRect = domCanvas.getBoundingClientRect();
+    let pointerInside = false;
+    let raycastRafId = 0;
+    let lastHoverX = 0;
+    let lastHoverY = 0;
 
-    const pickSpotFromEvent = (e) => {
-      const rect = domCanvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return null;
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
+    const refreshCanvasRect = () => {
+      canvasRect = domCanvas.getBoundingClientRect();
+    };
+
+    const pickSpotAtClient = (clientX, clientY) => {
+      const rect = canvasRect;
+      if (!rect || rect.width === 0 || rect.height === 0) return null;
+      const sx = clientX - rect.left;
+      const sy = clientY - rect.top;
       pointerNdc.x = (sx / rect.width) * 2 - 1;
       pointerNdc.y = -(sy / rect.height) * 2 + 1;
 
@@ -996,7 +1007,31 @@ export function BangladeshReliefMap3D({
       return null;
     };
 
+    const runHoverRaycast = () => {
+      raycastRafId = 0;
+      if (!pointerInside || st.dragging || !st.inView) return;
+      const picked = pickSpotAtClient(lastHoverX, lastHoverY);
+      if (picked) {
+        domCanvas.style.cursor = 'pointer';
+        st.hoveredId = picked.spot.id;
+        setHoveredSpot({ spot: picked.spot, x: picked.x, y: picked.y });
+      } else {
+        domCanvas.style.cursor = 'grab';
+        if (st.hoveredId !== null) {
+          st.hoveredId = null;
+          setHoveredSpot(null);
+        }
+      }
+    };
+
+    const onPointerEnter = () => {
+      pointerInside = true;
+      refreshCanvasRect();
+    };
+
     const onPointerDown = (e) => {
+      pointerInside = true;
+      refreshCanvasRect();
       st.dragging = true;
       st.dragDist = 0;
       st.lastPointerX = e.clientX;
@@ -1025,18 +1060,11 @@ export function BangladeshReliefMap3D({
         return;
       }
 
-      if (e.pointerType === 'touch') return;
-      const picked = pickSpotFromEvent(e);
-      if (picked) {
-        domCanvas.style.cursor = 'pointer';
-        st.hoveredId = picked.spot.id;
-        setHoveredSpot({ spot: picked.spot, x: picked.x, y: picked.y });
-      } else {
-        domCanvas.style.cursor = 'grab';
-        if (st.hoveredId !== null) {
-          st.hoveredId = null;
-          setHoveredSpot(null);
-        }
+      if (e.pointerType === 'touch' || !pointerInside || !st.inView) return;
+      lastHoverX = e.clientX;
+      lastHoverY = e.clientY;
+      if (!raycastRafId) {
+        raycastRafId = window.requestAnimationFrame(runHoverRaycast);
       }
     };
 
@@ -1052,7 +1080,8 @@ export function BangladeshReliefMap3D({
       }
 
       if (wasClick) {
-        const picked = pickSpotFromEvent(e);
+        refreshCanvasRect();
+        const picked = pickSpotAtClient(e.clientX, e.clientY);
         if (picked) {
           const isSame = st.focusId === picked.spot.id;
           callbacksRef.current.onSelectSpot?.(picked.spot.id);
@@ -1064,13 +1093,19 @@ export function BangladeshReliefMap3D({
     };
 
     const onPointerLeave = () => {
+      pointerInside = false;
+      if (raycastRafId) {
+        window.cancelAnimationFrame(raycastRafId);
+        raycastRafId = 0;
+      }
       st.dragging = false;
       st.hoveredId = null;
       setHoveredSpot(null);
     };
 
+    domCanvas.addEventListener('pointerenter', onPointerEnter, { passive: true });
     domCanvas.addEventListener('pointerdown', onPointerDown);
-    domCanvas.addEventListener('pointermove', onPointerMove);
+    domCanvas.addEventListener('pointermove', onPointerMove, { passive: true });
     domCanvas.addEventListener('pointerup', onPointerUp);
     domCanvas.addEventListener('pointerleave', onPointerLeave);
 
@@ -1084,6 +1119,7 @@ export function BangladeshReliefMap3D({
       camera.aspect = sizeW / sizeH;
       camera.updateProjectionMatrix();
       renderer.setSize(sizeW, sizeH);
+      refreshCanvasRect();
     });
     ro.observe(container);
 
@@ -1093,6 +1129,7 @@ export function BangladeshReliefMap3D({
 
     const renderFrame = (now) => {
       rafId = 0;
+      if (!st.inView || document.hidden) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - prevTs) / 1000));
       prevTs = now;
       if (!st.reduceMotion) elapsed += dt;
@@ -1146,20 +1183,34 @@ export function BangladeshReliefMap3D({
     };
 
     // Perform an immediate initial paint & position labels synchronously
+    renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
     syncDivisionLabels(sizeW, sizeH);
 
     const io = new IntersectionObserver(
       (entries) => {
         st.inView = Boolean(entries[0]?.isIntersecting);
-        if (st.inView) wakeLoop();
+        if (st.inView) {
+          refreshCanvasRect();
+          wakeLoop();
+        } else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
       },
-      { threshold: 0.01 }
+      { rootMargin: '200px', threshold: 0.01 }
     );
     io.observe(container);
 
     const onVisibilityChange = () => {
-      if (!document.hidden && st.inView) wakeLoop();
+      if (document.hidden) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (st.inView) {
+        wakeLoop();
+      }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
     st.wakeLoop = wakeLoop;
@@ -1167,10 +1218,12 @@ export function BangladeshReliefMap3D({
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (raycastRafId) window.cancelAnimationFrame(raycastRafId);
       io.disconnect();
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
 
+      domCanvas.removeEventListener('pointerenter', onPointerEnter);
       domCanvas.removeEventListener('pointerdown', onPointerDown);
       domCanvas.removeEventListener('pointermove', onPointerMove);
       domCanvas.removeEventListener('pointerup', onPointerUp);
@@ -1267,6 +1320,7 @@ export function BangladeshReliefMap3D({
       p.strokeMat.color.setHex(palette.pinStroke);
     });
 
+    if (st.renderer) st.renderer.shadowMap.needsUpdate = true;
     st.wakeLoop?.();
   }, [isDark]);
 
@@ -1332,6 +1386,7 @@ export function BangladeshReliefMap3D({
       }
     }
 
+    if (st.renderer) st.renderer.shadowMap.needsUpdate = true;
     st.wakeLoop?.();
   }, [focusSpot, activeCategory, activeHub, isDark, showJourneyRoute, journeySpots, journeyIdSet]);
 
@@ -1385,7 +1440,7 @@ export function BangladeshReliefMap3D({
           role="group"
           aria-label="Select flight arc origin hub"
           data-relief-hub-toggle
-          className="pointer-events-auto inline-flex items-center gap-0.5 rounded-xl border border-line bg-white/92 p-1 shadow-xs backdrop-blur-md transition-colors duration-200 dark:border-white/[0.1] dark:bg-[#111113]/92"
+          className="pointer-events-auto inline-flex items-center gap-0.5 rounded-xl border border-line bg-white/95 p-1 shadow-xs transition-colors duration-200 dark:border-white/[0.1] dark:bg-[#111113]/95"
         >
           {Object.values(HUBS).map((hub) => {
             const on = hubId === hub.id;
@@ -1413,7 +1468,7 @@ export function BangladeshReliefMap3D({
         <div
           role="group"
           aria-label="3D Relief map zoom and reset controls"
-          className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-line bg-white/92 p-1 shadow-xs backdrop-blur-md transition-colors duration-200 dark:border-white/[0.1] dark:bg-[#111113]/92"
+          className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-line bg-white/95 p-1 shadow-xs transition-colors duration-200 dark:border-white/[0.1] dark:bg-[#111113]/95"
         >
           <button
             type="button"
@@ -1476,7 +1531,7 @@ export function BangladeshReliefMap3D({
         <div
           data-relief-tooltip
           aria-hidden="true"
-          className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-full rounded-xl border border-line bg-white/95 px-3 py-2 text-left shadow-lg backdrop-blur-md dark:border-white/[0.14] dark:bg-[#111113]/95"
+          className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-full rounded-xl border border-line bg-white/95 px-3 py-2 text-left shadow-lg dark:border-white/[0.14] dark:bg-[#111113]/95"
           style={{ left: hoveredSpot.x, top: hoveredSpot.y - 10 }}
         >
           <div className="flex items-center gap-1.5 text-[10px] font-medium text-ink-soft dark:text-zinc-400">
@@ -1501,7 +1556,7 @@ export function BangladeshReliefMap3D({
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 sm:inset-x-4 sm:bottom-4">
         <div
           data-relief-flight-meta
-          className="inline-flex items-center gap-2 rounded-xl border border-line bg-white/92 px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.06em] text-ink backdrop-blur-md tabular-nums dark:border-white/[0.1] dark:bg-[#111113]/92 dark:text-stone-200 sm:text-[11px]"
+          className="inline-flex items-center gap-2 rounded-xl border border-line bg-white/95 px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.06em] text-ink tabular-nums dark:border-white/[0.1] dark:bg-[#111113]/95 dark:text-stone-200 sm:text-[11px]"
         >
           <span
             className="h-1.5 w-1.5 rounded-full"
@@ -1519,7 +1574,7 @@ export function BangladeshReliefMap3D({
           )}
         </div>
 
-        <span className="hidden rounded-xl border border-line bg-white/85 px-2.5 py-1.5 text-[10px] font-medium text-ink-soft backdrop-blur-md dark:border-white/[0.08] dark:bg-[#111113]/85 dark:text-zinc-400 sm:inline-flex">
+        <span className="hidden rounded-xl border border-line bg-white/95 px-2.5 py-1.5 text-[10px] font-medium text-ink-soft dark:border-white/[0.08] dark:bg-[#111113]/95 dark:text-zinc-400 sm:inline-flex">
           Drag to Orbit · Click Pin
         </span>
       </div>

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { CHAPTERS } from '@data';
 import { useMagnetic, useShowcase } from '@hooks';
@@ -13,7 +14,7 @@ const chapterByCategory = Object.fromEntries(CHAPTERS.map((c) => [c.category, c]
  * soft shadow elevation, border highlight, 1.05 cover photo zoom,
  * shutter unmask entrance, bookmark `+ / ✓` toggle, and magnetic `↗` icon.
  */
-export function ExpoCard({ spot, tileClass, onOpen }) {
+export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
   const { isInJourney } = useShowcase();
   const bookmarked = isInJourney(spot.id);
   const chapter = chapterByCategory[spot.category];
@@ -27,7 +28,7 @@ export function ExpoCard({ spot, tileClass, onOpen }) {
       data-cursor="VIEW ↗"
       onPointerMove={handleCardPointerMove}
       onPointerLeave={handleCardPointerLeave}
-      className={`group relative isolate overflow-hidden rounded-2xl border border-neutral-200/80 bg-ink text-white shadow-sm transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-neutral-400/75 hover:shadow-[0_22px_48px_-22px_rgba(17,17,17,0.34)] active:scale-[0.985] dark:border-white/[0.09] dark:hover:border-white/25 dark:hover:shadow-[0_24px_54px_-20px_rgba(0,0,0,0.85)] ${tileClass}`}
+      className={`cv-card-item group relative isolate overflow-hidden rounded-2xl border border-neutral-200/80 bg-ink text-white shadow-sm transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-neutral-400/75 hover:shadow-[0_22px_48px_-22px_rgba(17,17,17,0.34)] active:scale-[0.985] dark:border-white/[0.09] dark:hover:border-white/25 dark:hover:shadow-[0_24px_54px_-20px_rgba(0,0,0,0.85)] ${tileClass}`}
     >
       <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
       <button
@@ -43,7 +44,7 @@ export function ExpoCard({ spot, tileClass, onOpen }) {
           className="pointer-events-none absolute inset-0 -z-10 block overflow-hidden rounded-2xl"
         >
           <span data-card-media className="absolute inset-x-0 -top-[10%] -bottom-[10%] block will-change-transform">
-            <span data-card-shutter-img className="block h-full w-full will-change-transform">
+            <span data-card-shutter-img className="block h-full w-full">
               <SmartImage
                 src={getImageSrc(spot.images.cover, 'card')}
                 fallbackSrc={spot.images.cover}
@@ -57,7 +58,7 @@ export function ExpoCard({ spot, tileClass, onOpen }) {
         </span>
 
         {/* Single quiet top-left chapter stamp */}
-        <span className="absolute top-2.5 left-2.5 z-20 inline-flex items-center rounded-lg border border-white/20 bg-black/50 px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-white/95 uppercase backdrop-blur-sm sm:top-3 sm:left-3">
+        <span className="absolute top-2.5 left-2.5 z-20 inline-flex items-center rounded-lg border border-white/20 bg-black/68 px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-white/95 uppercase sm:top-3 sm:left-3">
           {chapter?.number} · {spot.category}
         </span>
 
@@ -102,4 +103,4 @@ export function ExpoCard({ spot, tileClass, onOpen }) {
       />
     </article>
   );
-}
+});

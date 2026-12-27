@@ -4,6 +4,7 @@ import { gsap, MEDIA } from '@animations';
 /**
  * Subtle weighted `gsap.quickTo` magnetic cursor gravity wrapper (`±6px` max displacement)
  * for high-value interactive triggers on fine-pointer desktop screens.
+ * Caches bounding rect on `pointerenter` so `pointermove` never triggers layout reads.
  */
 export function MagneticWrap({
   children,
@@ -22,37 +23,53 @@ export function MagneticWrap({
     const reduceMotion = window.matchMedia(MEDIA.reduceMotion);
     if (!finePointer.matches || reduceMotion.matches) return undefined;
 
-    const xTo = gsap.quickTo(el, 'x', { duration, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration, ease: 'power3.out' });
-
+    const xTo = gsap.quickTo(el, 'x', { duration, ease: 'power3.out', force3D: true });
+    const yTo = gsap.quickTo(el, 'y', { duration, ease: 'power3.out', force3D: true });
     const clamp = (val) => Math.max(-maxOffset, Math.min(maxOffset, val));
+
+    let cachedRect = null;
+    const clearRect = () => {
+      cachedRect = null;
+    };
+
+    const onEnter = () => {
+      cachedRect = el.getBoundingClientRect();
+    };
 
     const onMove = (e) => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      const relX = (e.clientX - rect.left) / rect.width - 0.5;
-      const relY = (e.clientY - rect.top) / rect.height - 0.5;
+      if (!cachedRect) cachedRect = el.getBoundingClientRect();
+      if (cachedRect.width === 0 || cachedRect.height === 0) return;
+      const relX = (e.clientX - cachedRect.left) / cachedRect.width - 0.5;
+      const relY = (e.clientY - cachedRect.top) / cachedRect.height - 0.5;
       xTo(clamp(relX * maxOffset * 2));
       yTo(clamp(relY * maxOffset * 2));
     };
 
     const onLeave = () => {
+      cachedRect = null;
       gsap.to(el, {
         x: 0,
         y: 0,
         duration: 0.45,
         ease: 'power3.out',
+        force3D: true,
         overwrite: 'auto',
       });
     };
 
+    el.addEventListener('pointerenter', onEnter, { passive: true });
     el.addEventListener('pointermove', onMove, { passive: true });
     el.addEventListener('pointerleave', onLeave);
+    window.addEventListener('scroll', clearRect, { passive: true });
+    window.addEventListener('resize', clearRect, { passive: true });
 
     return () => {
+      el.removeEventListener('pointerenter', onEnter);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('scroll', clearRect);
+      window.removeEventListener('resize', clearRect);
       gsap.killTweensOf(el, 'x,y');
       gsap.set(el, { clearProps: 'x,y' });
     };

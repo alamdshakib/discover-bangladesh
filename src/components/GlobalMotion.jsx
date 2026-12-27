@@ -10,11 +10,14 @@ export function GlobalMotion() {
 
   useEffect(() => {
     let smoothedProgress = 0;
+    let lastApplied = -1;
 
     const onTick = () => {
       const state = getScrollState();
       smoothedProgress += (state.progress - smoothedProgress) * 0.22;
       const clampedProgress = Math.max(0, Math.min(1, smoothedProgress));
+      if (Math.abs(clampedProgress - lastApplied) < 0.0002) return;
+      lastApplied = clampedProgress;
       if (beamRef.current) {
         beamRef.current.style.transform = `scaleX(${clampedProgress.toFixed(4)})`;
       }
