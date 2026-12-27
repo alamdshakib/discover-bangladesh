@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { geoMercator, geoPath } from 'd3-geo';
 import { spotsData } from '@data';
 import { useScrollLock } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, getLenis } from '@animations';
-import { BANGLADESH_EXTERIOR_BORDER, bangladeshDivisions, getImageSrc } from '@utils';
-import { BrandLogoMark } from './BrandLogoMark.jsx';
+import { getImageSrc } from '@utils';
 
 const HERO_SPOT_ID = 'sajek-valley';
-const DHAKA_GEO_ANCHOR = [90.4125, 23.8103];
+const CONTACT_SHEET_IDS = ['coxs-bazar', 'sundarbans', 'paharpur-buddhist-vihara'];
 
 function resolveHeroUrl(spot) {
   if (!spot) return '';
@@ -54,18 +52,36 @@ function decodeImage(src, { highPriority = false } = {}) {
   });
 }
 
+function computePlateBounds(vw, vh) {
+  const isDesktop = vw >= 768;
+  let plateW = isDesktop
+    ? Math.min(420, Math.max(300, Math.round(vw * 0.28)))
+    : Math.min(300, Math.max(210, Math.round(vw * 0.62)));
+  let plateH = Math.round(plateW * 1.25);
+
+  const maxH = isDesktop ? Math.round(vh * 0.72) : Math.round(vh * 0.56);
+  if (plateH > maxH) {
+    plateH = maxH;
+    plateW = Math.round(plateH / 1.25);
+  }
+
+  const insetX = Math.max(0, Number(((vw - plateW) / 2).toFixed(1)));
+  const insetY = Math.max(0, Number(((vh - plateH) / 2).toFixed(1)));
+  const bottomStart = Math.max(insetY, Number((vh - insetY).toFixed(1)));
+
+  return { vw, vh, plateW, plateH, insetX, insetY, bottomStart, isDesktop };
+}
+
 /**
- * 2.9-second GPU-Only "Cartographic Lens" Opening Intro (`z-[95]`):
- * - Beat 1 (0.00s -> 1.05s): Architectural corner coordinates fade in, real `d3-geo`
- *   Bangladesh contour draws smoothly (`strokeDashoffset`, `1.25px`), crimson Dhaka
- *   pinpoint scales cleanly (`0 -> 1`, zero pulsing), hairline progress bar & `00 -> 100`.
- * - Beat 2 (0.95s -> 1.95s): Exact Hero landscape illuminates inside the static-bounds
- *   Bangladesh silhouette while `BrandLogoMark` + `DISCOVER BANGLADESH` / `বাংলাদেশ`
- *   rise from masked baselines (`expo.out`).
- * - Beat 3 (1.95s -> 2.90s): Lockup exhales; map silhouette gently expands & dissolves
- *   (`scale: 1 -> 1.38, opacity: 0`) as a single-layer GPU-friendly circular aperture blooms
- *   (`circle(0% -> 150%)`) from the exact center of Bangladesh, counter-scaling the Hero
- *   photo (`1.09 -> 1.04`) and handing momentum (`-=0.45`) directly to Navbar + Hero.
+ * Museum-Grade "Editorial Gallery Plate" Opening Intro (~1.9s total, `#0E0E0E`):
+ * - Strictly ONLY two visual elements: one sharp-edged centered photographic plate (`rounded-none`)
+ *   and flanking split typography (`DISCOVER` / `BANGLADESH`).
+ * - Beat 1 (0.00s -> 0.95s): Plate unveils from its bottom edge (`clip-path: inset`, `power4.inOut`)
+ *   while flanking words rise from masked baselines (`expo.out`), cycling 3 high-contrast contact-sheet
+ *   frames via crisp instant hard cuts (`0.16s`) onto the exact Page 1 Hero photograph.
+ * - Beat 2 (0.95s -> 1.90s): Flanking words glide gently outward as the plate expands seamlessly
+ *   edge-to-edge (`expo.inOut`), counter-scaling the Hero photo (`1.12 -> 1.04`) and handing
+ *   momentum (`-=0.40`) straight into the live Navbar and Hero underneath.
  */
 export function SeamlessIntro() {
   const [visible, setVisible] = useState(() => {
@@ -116,57 +132,24 @@ export function SeamlessIntro() {
     };
   }, [visible]);
 
-  const heroUrl = useMemo(() => {
-    const heroSpot = spotsData.find((s) => s.id === HERO_SPOT_ID) ?? spotsData[0];
+  const frames = useMemo(() => {
+    const byId = Object.fromEntries(spotsData.map((s) => [s.id, s]));
     const variant = viewport.w < 768 ? 'card' : 'full';
-    return getImageSrc(resolveHeroUrl(heroSpot), variant);
-  }, [viewport.w]);
+    const heroSpot = byId[HERO_SPOT_ID] ?? spotsData[0];
+    const heroUrl = getImageSrc(resolveHeroUrl(heroSpot), variant);
 
-  const mapGeometry = useMemo(() => {
-    const vw = Math.max(viewport.w, 320);
-    const vh = Math.max(viewport.h, 480);
-    const isDesktop = vw >= 768;
-
-    const mapH = isDesktop
-      ? Math.min(Math.max(270, Math.round(vh * 0.43)), 470)
-      : Math.min(Math.max(220, Math.round(vh * 0.36)), 320);
-    const mapW = Math.round(mapH * 0.8);
-    const x0 = Math.round((vw - mapW) / 2);
-    const y0 = Math.round(vh * (isDesktop ? 0.12 : 0.125));
-
-    const projection = geoMercator().fitExtent(
-      [
-        [x0, y0],
-        [x0 + mapW, y0 + mapH],
-      ],
-      bangladeshDivisions
-    );
-    const pathGen = geoPath(projection);
-
-    const fillPathD = pathGen(bangladeshDivisions) || '';
-    const outlinePathD = pathGen(BANGLADESH_EXTERIOR_BORDER) || '';
-    const projectedDhaka = projection(DHAKA_GEO_ANCHOR) || [vw / 2, y0 + mapH * 0.5];
-    const dhakaX = Number(projectedDhaka[0].toFixed(1));
-    const dhakaY = Number(projectedDhaka[1].toFixed(1));
-    const bloomPctX = Number(((dhakaX / vw) * 100).toFixed(2));
-    const bloomPctY = Number(((dhakaY / vh) * 100).toFixed(2));
+    const contactUrls = CONTACT_SHEET_IDS.map((id) => {
+      const sp = byId[id] ?? spotsData[0];
+      return getImageSrc(sp?.images?.cover ?? '', variant);
+    });
 
     return {
-      vw,
-      vh,
-      x0,
-      y0,
-      mapW,
-      mapH,
-      lockupTop: Math.round(y0 + mapH + (isDesktop ? 28 : 20)),
-      fillPathD,
-      outlinePathD,
-      dhakaX,
-      dhakaY,
-      bloomPctX,
-      bloomPctY,
+      urls: [...contactUrls, heroUrl],
+      heroUrl,
     };
-  }, [viewport.w, viewport.h]);
+  }, [viewport.w]);
+
+  const bounds = useMemo(() => computePlateBounds(viewport.w, viewport.h), [viewport.w, viewport.h]);
 
   const fireReveal = useCallback(() => {
     window.__dbIntroParting = true;
@@ -232,46 +215,29 @@ export function SeamlessIntro() {
     }
   }, [visible, fireHandoff]);
 
-  // Hard 5.2s failsafe guarantees Lenis unlock on stalled networks
+  // Safety failsafe guarantees Lenis always unlocks even on stalled networks
   useEffect(() => {
     if (!visible) return undefined;
-    const failsafeId = window.setTimeout(finishIntro, 5200);
+    const failsafeId = window.setTimeout(finishIntro, 3800);
     return () => {
       window.clearTimeout(failsafeId);
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
     };
   }, [visible, replayNonce, finishIntro]);
 
-  const handleSkip = useCallback(() => {
-    if (exitedRef.current) return;
-    tlRef.current?.kill();
-
-    const root = rootRef.current;
-    if (!root || window.matchMedia(MEDIA.reduceMotion).matches) {
-      finishIntro();
-      return;
-    }
-
-    fireReveal();
-    gsap.to(root, {
-      opacity: 0,
-      duration: 0.28,
-      ease: 'power2.out',
-      force3D: true,
-      onComplete: finishIntro,
-    });
-  }, [fireReveal, finishIntro]);
-
   useEffect(() => {
     if (!visible) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') handleSkip();
+      if (e.key === 'Escape') {
+        tlRef.current?.kill();
+        finishIntro();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [visible, handleSkip]);
+  }, [visible, finishIntro]);
 
-  // Pre-decode Guard: fonts + exact Page 1 Hero photo (capped at 850ms)
+  // Pre-Decode Guard: fonts + Hero photo + 3 contact-sheet frames (capped at 750ms)
   useEffect(() => {
     if (!visible) return undefined;
     if (window.matchMedia(MEDIA.reduceMotion).matches) {
@@ -285,12 +251,14 @@ export function SeamlessIntro() {
     const fontsReady = document.fonts?.ready
       ? document.fonts.ready.catch(() => {})
       : Promise.resolve();
-    const heroReady = decodeImage(heroUrl, { highPriority: true });
+    const imagesReady = Promise.all(
+      frames.urls.map((src, idx) => decodeImage(src, { highPriority: idx === frames.urls.length - 1 }))
+    );
     const capPromise = new Promise((resolve) => {
-      timeoutId = window.setTimeout(resolve, 850);
+      timeoutId = window.setTimeout(resolve, 750);
     });
 
-    Promise.race([Promise.all([fontsReady, heroReady]), capPromise]).then(() => {
+    Promise.race([Promise.all([fontsReady, imagesReady]), capPromise]).then(() => {
       window.clearTimeout(timeoutId);
       if (cancelled || exitedRef.current) return;
       setReadyToPlay(true);
@@ -300,53 +268,38 @@ export function SeamlessIntro() {
       cancelled = true;
       window.clearTimeout(timeoutId);
     };
-  }, [visible, heroUrl, finishIntro]);
+  }, [visible, frames.urls, finishIntro]);
 
   // Initial resting geometry before timeline ticks
   useLayoutEffect(() => {
     if (!visible || !rootRef.current) return undefined;
     const ctx = gsap.context(() => {
       const root = rootRef.current;
-      const corners = root.querySelectorAll('[data-intro-corner]');
-      const mapStage = root.querySelector('[data-intro-map-stage]');
-      const mapPhoto = root.querySelector('[data-intro-map-photo]');
-      const outlinePath = root.querySelector('[data-intro-outline-path]');
-      const dhakaPin = root.querySelector('[data-intro-dhaka-pin]');
-      const lockupItems = root.querySelectorAll('[data-intro-lockup-item]');
-      const progressBar = root.querySelector('[data-intro-progress-bar]');
-      const telemetryItems = root.querySelectorAll('[data-intro-telemetry]');
-      const apertureBloom = root.querySelector('[data-intro-aperture-bloom]');
-      const bloomPhoto = root.querySelector('[data-intro-bloom-photo]');
-      const counterEl = root.querySelector('[data-intro-counter]');
+      const plate = root.querySelector('[data-intro-plate]');
+      const photoStage = root.querySelector('[data-intro-photo-stage]');
+      const vignette = root.querySelector('[data-intro-vignette]');
+      const frameEls = root.querySelectorAll('[data-intro-frame]');
+      const wordLeft = root.querySelectorAll('[data-intro-word-left]');
+      const wordRight = root.querySelectorAll('[data-intro-word-right]');
 
       gsap.set(root, { opacity: replayNonce > 0 ? 0 : 1, force3D: true });
-      gsap.set(corners, { opacity: 0, y: 6, force3D: true });
-      gsap.set(mapStage, { scale: 1, opacity: 1, transformOrigin: `${mapGeometry.bloomPctX}% ${mapGeometry.bloomPctY}%`, force3D: true });
-      gsap.set(mapPhoto, { opacity: 0, scale: 1.06, transformOrigin: '50% 50%', force3D: true });
-      gsap.set(dhakaPin, { scale: 0, transformOrigin: '50% 50%', force3D: true });
-      gsap.set(lockupItems, { yPercent: 105, opacity: 0, force3D: true });
-      gsap.set(progressBar, { scaleX: 0, transformOrigin: 'left center', force3D: true });
-      gsap.set(telemetryItems, { opacity: 0.85, y: 0, force3D: true });
-      gsap.set(bloomPhoto, { scale: 1.09, force3D: true });
+      gsap.set(photoStage, { scale: 1.12, force3D: true });
+      gsap.set(vignette, { opacity: 0.25 });
+      gsap.set(wordLeft, { x: 0, yPercent: 105, opacity: 0, force3D: true });
+      gsap.set(wordRight, { x: 0, yPercent: 105, opacity: 0, force3D: true });
 
-      if (apertureBloom) {
-        apertureBloom.style.clipPath = `circle(0% at ${mapGeometry.bloomPctX}% ${mapGeometry.bloomPctY}%)`;
-      }
+      frameEls.forEach((el, idx) => {
+        gsap.set(el, { opacity: idx === 0 ? 1 : 0 });
+      });
 
-      if (outlinePath) {
-        const totalLen = Math.max(outlinePath.getTotalLength?.() || 1800, 1);
-        gsap.set(outlinePath, {
-          strokeDasharray: totalLen,
-          strokeDashoffset: totalLen,
-          opacity: 0.95,
-        });
+      if (plate) {
+        plate.style.clipPath = `inset(${bounds.bottomStart}px ${bounds.insetX}px ${bounds.insetY}px ${bounds.insetX}px)`;
       }
-      if (counterEl) counterEl.textContent = '00';
     }, rootRef);
     return () => ctx.revert();
-  }, [visible, replayNonce, mapGeometry]);
+  }, [visible, replayNonce, bounds]);
 
-  // 2.9s Weighted Cartographic Lens Master Timeline
+  // ~1.9s Editorial Gallery Plate Master Choreography
   useLayoutEffect(() => {
     if (!visible || !readyToPlay || !rootRef.current) return undefined;
 
@@ -365,28 +318,20 @@ export function SeamlessIntro() {
 
     const ctx = gsap.context(() => {
       const root = rootRef.current;
-      const corners = root.querySelectorAll('[data-intro-corner]');
-      const mapStage = root.querySelector('[data-intro-map-stage]');
-      const mapPhoto = root.querySelector('[data-intro-map-photo]');
-      const outlinePath = root.querySelector('[data-intro-outline-path]');
-      const dhakaPin = root.querySelector('[data-intro-dhaka-pin]');
-      const lockupItems = root.querySelectorAll('[data-intro-lockup-item]');
-      const progressBar = root.querySelector('[data-intro-progress-bar]');
-      const telemetryItems = root.querySelectorAll('[data-intro-telemetry]');
-      const skipBtn = root.querySelector('[data-intro-skip]');
-      const apertureBloom = root.querySelector('[data-intro-aperture-bloom]');
-      const bloomPhoto = root.querySelector('[data-intro-bloom-photo]');
-      const counterEl = root.querySelector('[data-intro-counter]');
+      const plate = root.querySelector('[data-intro-plate]');
+      const photoStage = root.querySelector('[data-intro-photo-stage]');
+      const vignette = root.querySelector('[data-intro-vignette]');
+      const frameEls = Array.from(root.querySelectorAll('[data-intro-frame]'));
+      const wordLeft = root.querySelectorAll('[data-intro-word-left]');
+      const wordRight = root.querySelectorAll('[data-intro-word-right]');
 
-      const progressProxy = { value: 0 };
-      const bloomProxy = { r: 0 };
       const tl = gsap.timeline({ onComplete: finishIntro });
       tlRef.current = tl;
 
-      const t0 = replayNonce > 0 ? 0.16 : 0;
+      const t0 = replayNonce > 0 ? 0.14 : 0;
 
       if (replayNonce > 0) {
-        tl.to(root, { opacity: 1, duration: 0.15, ease: 'power2.out', force3D: true }, 0);
+        tl.to(root, { opacity: 1, duration: 0.14, ease: 'power2.out', force3D: true }, 0);
         tl.call(
           () => {
             const lenis = getLenis();
@@ -395,178 +340,137 @@ export function SeamlessIntro() {
             ScrollTrigger.refresh();
           },
           null,
-          0.15
+          0.13
         );
       }
 
-      /* BEAT 1 — Precision Map Silhouette & Editorial Framing (0.00s -> 1.05s) */
+      /* BEAT 1 — Sharp Gallery Plate & Film-Contact Cuts (0.00s -> 0.95s) */
+      if (plate) {
+        const clipProxy = {
+          top: bounds.bottomStart,
+          right: bounds.insetX,
+          bottom: bounds.insetY,
+          left: bounds.insetX,
+        };
+        const applyClip = () => {
+          if (clipProxy.top <= 0.1 && clipProxy.right <= 0.1 && clipProxy.bottom <= 0.1 && clipProxy.left <= 0.1) {
+            plate.style.clipPath = 'none';
+          } else {
+            plate.style.clipPath = `inset(${clipProxy.top.toFixed(1)}px ${clipProxy.right.toFixed(1)}px ${clipProxy.bottom.toFixed(1)}px ${clipProxy.left.toFixed(1)}px)`;
+          }
+        };
+
+        tl.to(
+          clipProxy,
+          {
+            top: bounds.insetY,
+            duration: 0.65,
+            ease: 'power4.inOut',
+            onUpdate: applyClip,
+          },
+          t0
+        );
+
+        /* BEAT 2 — Seamless Weighted Expansion into Live Hero (0.95s -> 1.90s) */
+        tl.to(
+          clipProxy,
+          {
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            duration: 0.95,
+            ease: 'expo.inOut',
+            onUpdate: applyClip,
+          },
+          t0 + 0.95
+        );
+      }
+
+      // Flanking split typography mask-rise
       tl.to(
-        corners,
+        [...wordLeft, ...wordRight],
         {
-          opacity: 0.72,
-          y: 0,
-          duration: 0.6,
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.62,
           stagger: 0.06,
           ease: 'expo.out',
           force3D: true,
         },
-        t0
+        t0 + 0.06
       );
 
-      if (outlinePath) {
-        tl.to(
-          outlinePath,
-          {
-            strokeDashoffset: 0,
-            duration: 1.0,
-            ease: 'power3.inOut',
-          },
-          t0 + 0.04
-        );
-      }
+      // Instant editorial contact-sheet hard cuts (0.16s each) locking on Frame 4 (Hero)
+      const cutTimes = [t0 + 0.38, t0 + 0.54, t0 + 0.70];
+      cutTimes.forEach((time, idx) => {
+        const prevFrame = frameEls[idx];
+        const nextFrame = frameEls[idx + 1];
+        if (prevFrame && nextFrame) {
+          tl.set(prevFrame, { opacity: 0 }, time);
+          tl.set(nextFrame, { opacity: 1 }, time);
+        }
+      });
 
+      // Flanking words glide softly outward as plate expands edge-to-edge
       tl.to(
-        dhakaPin,
+        wordLeft,
         {
-          scale: 1,
-          duration: 0.55,
-          ease: 'expo.out',
+          x: -36,
+          opacity: 0,
+          duration: 0.45,
+          ease: 'power3.in',
           force3D: true,
         },
-        t0 + 0.42
+        t0 + 0.95
       );
-
       tl.to(
-        progressBar,
+        wordRight,
         {
-          scaleX: 1,
-          duration: 1.88,
-          ease: 'power2.inOut',
-          force3D: true,
-        },
-        t0 + 0.04
-      );
-
-      if (counterEl) {
-        tl.to(
-          progressProxy,
-          {
-            value: 100,
-            duration: 1.88,
-            ease: 'power2.inOut',
-            onUpdate: () => {
-              counterEl.textContent = String(Math.round(progressProxy.value)).padStart(2, '0');
-            },
-          },
-          t0 + 0.04
-        );
-      }
-
-      /* BEAT 2 — Living Interior Glow & Bespoke Logo Lockup (0.95s -> 1.95s) */
-      tl.to(
-        mapPhoto,
-        {
-          opacity: 0.92,
-          scale: 1.0,
-          duration: 0.85,
-          ease: 'expo.out',
+          x: 36,
+          opacity: 0,
+          duration: 0.45,
+          ease: 'power3.in',
           force3D: true,
         },
         t0 + 0.95
       );
 
-      if (outlinePath) {
-        tl.to(
-          outlinePath,
-          {
-            opacity: 0.45,
-            duration: 0.65,
-            ease: 'power2.out',
-          },
-          t0 + 1.0
-        );
-      }
-
+      // Counter-scale Hero photograph (1.12 -> 1.04) matching ReelCinemaStage's exact resting scale
       tl.to(
-        lockupItems,
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.75,
-          stagger: 0.07,
-          ease: 'expo.out',
-          force3D: true,
-        },
-        t0 + 0.98
-      );
-
-      /* BEAT 3 — Silky Aperture Bloom into Live Hero (1.95s -> 2.90s) */
-      tl.to(
-        [...lockupItems, ...corners, ...telemetryItems, skipBtn],
-        {
-          y: -10,
-          opacity: 0,
-          duration: 0.32,
-          ease: 'power3.in',
-          force3D: true,
-        },
-        t0 + 1.95
-      );
-
-      const bloomAt = t0 + 1.98;
-      const bloomDuration = 0.95;
-
-      tl.to(
-        mapStage,
-        {
-          scale: 1.38,
-          opacity: 0,
-          duration: 0.75,
-          ease: 'power3.inOut',
-          force3D: true,
-        },
-        bloomAt
-      );
-
-      if (apertureBloom) {
-        tl.to(
-          bloomProxy,
-          {
-            r: 150,
-            duration: bloomDuration,
-            ease: 'power4.inOut',
-            onUpdate: () => {
-              apertureBloom.style.clipPath = `circle(${bloomProxy.r.toFixed(2)}% at ${mapGeometry.bloomPctX}% ${mapGeometry.bloomPctY}%)`;
-            },
-          },
-          bloomAt
-        );
-      }
-
-      tl.to(
-        bloomPhoto,
+        photoStage,
         {
           scale: 1.04,
-          duration: bloomDuration,
-          ease: 'power4.inOut',
+          duration: 0.95,
+          ease: 'expo.inOut',
           force3D: true,
         },
-        bloomAt
+        t0 + 0.95
       );
 
-      // Momentum handoff ("-=0.45") directly into the aperture bloom's tail
-      tl.call(fireReveal, null, bloomAt + bloomDuration - 0.45);
+      tl.to(
+        vignette,
+        {
+          opacity: 1,
+          duration: 0.75,
+          ease: 'power2.out',
+        },
+        t0 + 1.05
+      );
 
-      // Clean pixel-identical cross-dissolve into live Hero
+      // Invisible handoff ("-=0.40") directly into expansion tail
+      tl.call(fireReveal, null, t0 + 1.50);
+
+      // Clean pixel-aligned fade out revealing live Page 1 Hero underneath
       tl.to(
         root,
         {
           opacity: 0,
-          duration: 0.16,
+          duration: 0.15,
           ease: 'power2.out',
           force3D: true,
         },
-        bloomAt + bloomDuration - 0.04
+        t0 + 1.88
       );
     }, rootRef);
 
@@ -575,189 +479,123 @@ export function SeamlessIntro() {
       tlRef.current = null;
       ctx.revert();
     };
-  }, [visible, readyToPlay, replayNonce, mapGeometry, fireReveal, finishIntro]);
+  }, [visible, readyToPlay, replayNonce, bounds, fireReveal, finishIntro]);
 
   if (!visible) return null;
+
+  const sideTextStyle = {
+    fontSize: 'clamp(1.25rem, 2.35vw, 2.15rem)',
+  };
 
   return (
     <div
       ref={rootRef}
       data-seamless-intro
-      data-intro-mode="cartographic-lens"
+      data-intro-mode="editorial-gallery-plate"
       role="presentation"
-      className="fixed inset-0 z-[95] overflow-hidden bg-[#07080A] select-none"
+      className="fixed inset-0 z-[95] overflow-hidden bg-[#0E0E0E] select-none"
     >
-      {/* Layer 1: Architectural Corner Coordinates */}
+      {/* Element 1: Sharp-Edged Centered Architectural Photographic Plate */}
       <div
+        data-intro-plate
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-5 top-5 z-[4] flex items-center justify-between font-mono text-[10px] tracking-[0.22em] text-white/65 uppercase tabular-nums sm:inset-x-10 sm:top-7"
+        className="pointer-events-none fixed inset-0 z-[1] overflow-hidden rounded-none will-change-[clip-path]"
+        style={{
+          clipPath: `inset(${bounds.bottomStart}px ${bounds.insetX}px ${bounds.insetY}px ${bounds.insetX}px)`,
+        }}
       >
-        <span data-intro-corner>23.6850° N · BENGAL DELTA</span>
-        <span data-intro-corner>90.3563° E · 08 DIVISIONS</span>
+        <div className="relative h-full w-full md:absolute md:-inset-4">
+          <div data-intro-photo-stage className="relative h-full w-full will-change-transform">
+            {frames.urls.map((src, idx) => (
+              <img
+                key={`${idx}-${src}`}
+                data-intro-frame={idx}
+                src={src}
+                alt=""
+                loading="eager"
+                fetchPriority={idx === frames.urls.length - 1 ? 'high' : 'auto'}
+                decoding="sync"
+                draggable={false}
+                className="absolute inset-0 h-full w-full object-cover object-center"
+                style={{ opacity: idx === 0 ? 1 : 0 }}
+              />
+            ))}
+
+            {/* Exact 2-layer Hero dark vignette stack from ReelCinemaStage */}
+            <div data-intro-vignette className="pointer-events-none absolute inset-0">
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(to bottom, rgba(10, 10, 11, 0.62) 0%, rgba(10, 10, 11, 0.34) 42%, rgba(10, 10, 11, 0.48) 72%, rgba(10, 10, 11, 0.90) 100%)',
+                }}
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0.14) 30%, rgba(10, 10, 11, 0.72) 100%)',
+                }}
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Layer 2: Static-Bounds Cartographic Map Stage (zero giant SVG mask zoom) */}
+      {/* Element 2: Flanking Split Typography (ONLY two words, pure negative space) */}
       <div
-        data-intro-map-stage
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[2] will-change-transform"
+        className="pointer-events-none fixed inset-0 z-[2] hidden md:block"
       >
-        <svg
-          viewBox={`0 0 ${mapGeometry.vw} ${mapGeometry.vh}`}
-          preserveAspectRatio="none"
-          className="h-full w-full"
+        <div
+          className="fixed top-1/2 -translate-y-1/2 overflow-hidden pb-[0.16em] -mb-[0.16em] pr-8 lg:pr-12"
+          style={{ right: `${bounds.insetX + bounds.plateW}px` }}
         >
-          <defs>
-            <clipPath id="db-cartographic-fill-clip">
-              <path d={mapGeometry.fillPathD} />
-            </clipPath>
-          </defs>
-
-          {/* Subtle living Hero photograph glowing softly inside real Bangladesh silhouette */}
-          <g clipPath="url(#db-cartographic-fill-clip)">
-            <image
-              data-intro-map-photo
-              href={heroUrl}
-              x={mapGeometry.x0}
-              y={mapGeometry.y0}
-              width={mapGeometry.mapW}
-              height={mapGeometry.mapH}
-              preserveAspectRatio="xMidYMid slice"
-            />
-          </g>
-
-          {/* Real d3-geo exterior national boundary drawn smoothly via strokeDashoffset */}
-          <path
-            data-intro-outline-path
-            d={mapGeometry.outlinePathD}
-            fill="none"
-            stroke="#F5F5F4"
-            strokeWidth="1.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {/* Subtle muted-crimson Dhaka pinpoint (scale 0 -> 1, zero pulsing) */}
-          <circle
-            data-intro-dhaka-pin
-            cx={mapGeometry.dhakaX}
-            cy={mapGeometry.dhakaY}
-            r="3.4"
-            fill="#C8102E"
-          />
-        </svg>
-      </div>
-
-      {/* Layer 3: Bespoke Custom Logo Mark & Masked Editorial Brand Lockup */}
-      <div
-        data-intro-lockup
-        className="pointer-events-none fixed inset-x-0 z-[4] flex flex-col items-center px-6 text-center"
-        style={{ top: `${mapGeometry.lockupTop}px` }}
-      >
-        <div className="overflow-hidden pb-1">
-          <div data-intro-lockup-item className="flex justify-center will-change-transform">
-            <BrandLogoMark size={44} className="text-[#F5F5F4]" />
-          </div>
-        </div>
-
-        <div className="mt-3.5 overflow-hidden pb-[0.16em] -mb-[0.16em]">
-          <p
-            data-intro-lockup-item
-            className="text-[13px] font-medium uppercase tracking-[0.34em] leading-[1.15] text-[#F5F5F4] will-change-transform md:text-[15px]"
-          >
-            DISCOVER BANGLADESH
-          </p>
-        </div>
-
-        <div className="mt-2.5 overflow-hidden pb-[0.16em] -mb-[0.16em]">
-          <div
-            data-intro-lockup-item
-            className="flex flex-wrap items-center justify-center gap-3 text-white/75 will-change-transform"
-          >
-            <span
-              className="text-[15px] font-medium leading-[1.35] tracking-[0.06em] text-[#F5F5F4]/90 md:text-[17px]"
-              style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
-            >
-              বাংলাদেশ
-            </span>
-            <span className="h-3 w-px bg-white/25" aria-hidden="true" />
-            <span className="font-mono text-[10px] tracking-[0.22em] text-white/65">
-              VISUAL ATLAS · 2026
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Layer 4: Quiet Bottom Hairline Progress Rail, Counter & Skip Control */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[5] px-5 sm:bottom-7 sm:px-10">
-        <div className="mb-3 flex items-center justify-between">
           <span
-            data-intro-telemetry
-            className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/60"
+            data-intro-word-left
+            className="block font-display leading-[1.15] font-medium tracking-[-0.02em] text-[#F5F5F4] uppercase will-change-transform"
+            style={sideTextStyle}
           >
-            CARTOGRAPHIC ATLAS
+            DISCOVER
           </span>
-
-          <span
-            data-intro-telemetry
-            data-intro-counter
-            className="font-mono text-[11px] font-medium tracking-[0.22em] text-white/75 tabular-nums"
-          >
-            00
-          </span>
-
-          <button
-            type="button"
-            data-intro-skip
-            onClick={handleSkip}
-            aria-label="Skip intro"
-            className="pointer-events-auto rounded-md px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-white opacity-55 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:text-[11px]"
-          >
-            Skip
-          </button>
         </div>
 
-        <div data-intro-telemetry className="h-px w-full overflow-hidden bg-white/12">
-          <div
-            data-intro-progress-bar
-            className="h-full w-full origin-left bg-[#F5F5F4]/75 will-change-transform"
-          />
+        <div
+          className="fixed top-1/2 -translate-y-1/2 overflow-hidden pb-[0.16em] -mb-[0.16em] pl-8 lg:pl-12"
+          style={{ left: `${bounds.insetX + bounds.plateW}px` }}
+        >
+          <span
+            data-intro-word-right
+            className="block font-display leading-[1.15] font-medium tracking-[-0.02em] text-[#F5F5F4] uppercase will-change-transform"
+            style={sideTextStyle}
+          >
+            BANGLADESH
+          </span>
         </div>
       </div>
 
-      {/* Layer 5: Single-Layer GPU Circular Aperture Bloom into Exact Page 1 Hero */}
+      {/* Mobile stacking (< 768px): centered above & below the sharp 4:5 plate */}
       <div
-        data-intro-aperture-bloom
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[6] overflow-hidden will-change-[clip-path]"
-        style={{ clipPath: `circle(0% at ${mapGeometry.bloomPctX}% ${mapGeometry.bloomPctY}%)` }}
+        className="pointer-events-none fixed inset-0 z-[2] flex flex-col items-center justify-between px-6 md:hidden"
+        style={{ paddingTop: `${Math.max(24, bounds.insetY - 46)}px`, paddingBottom: `${Math.max(24, bounds.insetY - 46)}px` }}
       >
-        <div className="relative h-full w-full md:-inset-4 md:absolute">
-          <div data-intro-bloom-photo className="relative h-full w-full will-change-transform">
-            <img
-              src={heroUrl}
-              alt=""
-              loading="eager"
-              fetchPriority="high"
-              decoding="sync"
-              draggable={false}
-              className="h-full w-full object-cover object-center"
-            />
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.62) 0%, rgba(10, 10, 11, 0.34) 42%, rgba(10, 10, 11, 0.48) 72%, rgba(10, 10, 11, 0.90) 100%)',
-              }}
-            />
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0.14) 30%, rgba(10, 10, 11, 0.72) 100%)',
-              }}
-            />
-          </div>
+        <div className="overflow-hidden pb-[0.16em] -mb-[0.16em]">
+          <span
+            data-intro-word-left
+            className="block font-display text-2xl leading-[1.15] font-medium tracking-[-0.02em] text-[#F5F5F4] uppercase will-change-transform"
+          >
+            DISCOVER
+          </span>
+        </div>
+
+        <div className="overflow-hidden pb-[0.16em] -mb-[0.16em]">
+          <span
+            data-intro-word-right
+            className="block font-display text-2xl leading-[1.15] font-medium tracking-[-0.02em] text-[#F5F5F4] uppercase will-change-transform"
+          >
+            BANGLADESH
+          </span>
         </div>
       </div>
     </div>

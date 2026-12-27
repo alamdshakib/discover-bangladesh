@@ -34,7 +34,7 @@ export function Navbar() {
     let failsafeId = 0;
 
     const ctx = gsap.context(() => {
-      gsap.set(header, { y: -12, opacity: 0, force3D: true });
+      gsap.set(header, { y: -10, opacity: 0, force3D: true });
     }, headerRef);
 
     const runGlide = () => {
