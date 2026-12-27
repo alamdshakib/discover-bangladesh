@@ -173,44 +173,57 @@ export function FourRealmsShowcase() {
       );
 
       if (cards.length > 0) {
+        let cardsRevealed = false;
+
         gsap.set(cards, { y: 28, opacity: 0 });
         cards.forEach((el) => {
           el.style.clipPath = 'inset(12% 0% 0% 0%)';
         });
+
+        const revealCards = () => {
+          if (cardsRevealed) return;
+          cardsRevealed = true;
+
+          gsap.to(cards, {
+            y: 0,
+            opacity: 1,
+            duration: 0.78,
+            stagger: 0.08,
+            ease: 'power3.out',
+            force3D: true,
+            overwrite: 'auto',
+            clearProps: 'transform,opacity',
+          });
+
+          cards.forEach((el, idx) => {
+            const proxy = { top: 12 };
+            gsap.to(proxy, {
+              top: 0,
+              duration: 0.78,
+              delay: idx * 0.08,
+              ease: 'power3.out',
+              onUpdate: () => {
+                el.style.clipPath = proxy.top <= 0.05 ? 'none' : `inset(${proxy.top.toFixed(2)}% 0% 0% 0%)`;
+              },
+              onComplete: () => {
+                el.style.clipPath = 'none';
+              },
+            });
+          });
+        };
 
         ScrollTrigger.create({
           trigger: section,
           start: 'top 84%',
           once: true,
           fastScrollEnd: true,
-          onEnter: () => {
-            gsap.to(cards, {
-              y: 0,
-              opacity: 1,
-              duration: 0.78,
-              stagger: 0.08,
-              ease: 'power3.out',
-              force3D: true,
-              clearProps: 'transform,opacity',
-            });
-
-            cards.forEach((el, idx) => {
-              const proxy = { top: 12 };
-              gsap.to(proxy, {
-                top: 0,
-                duration: 0.78,
-                delay: idx * 0.08,
-                ease: 'power3.out',
-                onUpdate: () => {
-                  el.style.clipPath = proxy.top <= 0.05 ? 'none' : `inset(${proxy.top.toFixed(2)}% 0% 0% 0%)`;
-                },
-                onComplete: () => {
-                  el.style.clipPath = 'none';
-                },
-              });
-            });
-          },
+          onEnter: revealCards,
+          onEnterBack: revealCards,
         });
+
+        if (section.getBoundingClientRect().top < window.innerHeight * 0.92) {
+          revealCards();
+        }
       }
     }, sectionRef);
 
@@ -355,7 +368,7 @@ export function FourRealmsShowcase() {
             <h2
               id="four-realms-heading"
               data-realms-header-reveal
-              className="mt-2 font-display text-3xl leading-[1.12] font-bold tracking-[-0.03em] text-ink pb-[0.08em] dark:text-stone-100 sm:text-4xl lg:text-[2.75rem]"
+              className="mt-2 font-display text-3xl leading-[1.12] font-bold tracking-[-0.03em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-stone-100 sm:text-4xl lg:text-[2.75rem]"
             >
               Four landscapes. <span className="text-ink-soft dark:text-zinc-400">One homeland.</span>
             </h2>
@@ -462,7 +475,7 @@ export function FourRealmsShowcase() {
 
                     <h3
                       data-realm-stagger
-                      className="mt-2.5 font-display text-4xl leading-[1.12] font-bold tracking-[-0.03em] text-white pb-[0.06em] lg:text-5xl"
+                      className="mt-2.5 font-display text-4xl leading-[1.12] font-bold tracking-[-0.03em] text-white pb-[0.16em] -mb-[0.16em] lg:text-5xl"
                     >
                       {realm.title}
                     </h3>
@@ -582,7 +595,7 @@ export function FourRealmsShowcase() {
                       {realm.number} · {realm.descriptor} · {realm.count} PLACES
                     </p>
 
-                    <h3 className="mt-2 font-display text-3xl leading-[1.12] font-bold tracking-[-0.03em] text-white pb-[0.06em]">
+                    <h3 className="mt-2 font-display text-3xl leading-[1.12] font-bold tracking-[-0.03em] text-white pb-[0.16em] -mb-[0.16em]">
                       {realm.title}
                     </h3>
 

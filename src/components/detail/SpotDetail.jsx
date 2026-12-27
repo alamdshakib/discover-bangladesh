@@ -292,7 +292,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
         <h2
           id={titleId}
           data-detail-stagger
-          className="font-display leading-[1.12] font-bold tracking-[-0.035em] text-ink pb-[0.08em] dark:text-stone-100"
+          className="font-display leading-[1.12] font-bold tracking-[-0.035em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-stone-100"
           style={{ fontSize: 'clamp(2rem, 4vw, 3.4rem)' }}
         >
           {spot.name}
@@ -349,7 +349,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
               target="_blank"
               rel="noopener noreferrer"
               data-cursor="magnetic"
-              className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-ink-soft active:scale-95 dark:bg-white dark:text-[#0B111E] dark:hover:bg-slate-200"
+              className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-ink-soft active:scale-95 dark:bg-white dark:text-[#0A0A0B] dark:hover:bg-slate-200"
             >
               Open in Google Maps
               <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.2} />
@@ -413,7 +413,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
         data-detail-stagger
         data-cursor="explore"
         onClick={onNext}
-        className="group mt-6 flex w-full items-center justify-between gap-4 rounded-3xl border border-line bg-white p-3 pr-5 text-left transition-colors hover:border-haze active:scale-[0.98] dark:border-white/10 dark:bg-[#131C2E] dark:hover:border-white/25"
+        className="group mt-6 flex w-full items-center justify-between gap-4 rounded-3xl border border-line bg-white p-3 pr-5 text-left transition-colors hover:border-haze active:scale-[0.98] dark:border-white/10 dark:bg-[#111113] dark:hover:border-white/25"
       >
         <span className="flex min-w-0 items-center gap-3">
           <img
@@ -641,7 +641,7 @@ function DetailDialog() {
             data-cursor="magnetic"
             onClick={requestClose}
             aria-label="Close details"
-            className="absolute top-10 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-md transition-colors hover:bg-canvas active:scale-95 dark:border dark:border-white/15 dark:bg-[#131C2E] dark:text-slate-100 lg:top-5 lg:right-5 lg:h-11 lg:w-11 lg:bg-ink lg:text-white lg:hover:bg-ink-soft dark:lg:border-transparent dark:lg:bg-white dark:lg:text-[#0B111E] dark:lg:hover:bg-slate-200"
+            className="absolute top-10 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-md transition-colors hover:bg-canvas active:scale-95 dark:border dark:border-white/15 dark:bg-[#111113] dark:text-slate-100 lg:top-5 lg:right-5 lg:h-11 lg:w-11 lg:bg-ink lg:text-white lg:hover:bg-ink-soft dark:lg:border-transparent dark:lg:bg-white dark:lg:text-[#0A0A0B] dark:lg:hover:bg-slate-200"
           >
             <X className="h-5 w-5" strokeWidth={2} />
           </button>

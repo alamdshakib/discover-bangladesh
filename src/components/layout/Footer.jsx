@@ -208,7 +208,7 @@ export function Footer() {
             </p>
             <p
               data-footer-reveal
-              className="mt-3 font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-stone-100 sm:text-3xl"
+              className="mt-3 font-display text-2xl leading-[1.18] pb-[0.08em] font-bold tracking-[-0.02em] text-stone-100 sm:text-3xl"
             >
               {SITE_META.tagline}.
             </p>

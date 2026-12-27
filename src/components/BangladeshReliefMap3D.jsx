@@ -1456,7 +1456,7 @@ export function BangladeshReliefMap3D({
             ref={(el) => {
               labelRefs.current[idx] = el;
             }}
-            className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.14em] text-ink/50 uppercase select-none dark:text-stone-300/45 sm:text-[10px]"
+            className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.14em] text-ink/65 uppercase select-none dark:text-stone-300/60 sm:text-[10px]"
             style={{ opacity: 0 }}
           >
             {division.name}
@@ -1464,7 +1464,7 @@ export function BangladeshReliefMap3D({
         ))}
         <span
           ref={bayLabelRef}
-          className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.26em] text-ink/30 uppercase italic select-none dark:text-stone-400/35 sm:text-[10px]"
+          className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.26em] text-ink/45 uppercase italic select-none dark:text-stone-400/50 sm:text-[10px]"
           style={{ opacity: 0 }}
         >
           Bay of Bengal

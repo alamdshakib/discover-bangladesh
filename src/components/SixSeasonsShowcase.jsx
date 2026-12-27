@@ -463,7 +463,7 @@ export function SixSeasonsShowcase() {
             <h2
               id="six-seasons-heading"
               data-seasons-reveal
-              className="mt-2 font-display text-3xl leading-[1.18] font-bold tracking-[-0.03em] text-ink pb-[0.14em] dark:text-stone-100 sm:text-4xl lg:text-[2.75rem]"
+              className="mt-2 font-display text-3xl leading-[1.18] font-bold tracking-[-0.03em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-stone-100 sm:text-4xl lg:text-[2.75rem]"
             >
               <span
                 className="font-semibold"
@@ -561,7 +561,7 @@ export function SixSeasonsShowcase() {
                     }`}
                   >
                     <span className="flex min-w-0 items-baseline gap-3.5">
-                      <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-mist tabular-nums dark:text-zinc-500">
+                      <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-mist tabular-nums dark:text-zinc-400">
                         {season.number}
                       </span>
                       <span
@@ -575,7 +575,7 @@ export function SixSeasonsShowcase() {
                       </span>
                     </span>
 
-                    <span className="shrink-0 font-mono text-[10px] font-medium tracking-[0.16em] text-mist uppercase tabular-nums dark:text-zinc-500">
+                    <span className="shrink-0 font-mono text-[10px] font-medium tracking-[0.16em] text-mist uppercase tabular-nums dark:text-zinc-400">
                       {season.months}
                     </span>
                   </button>
@@ -651,7 +651,7 @@ export function SixSeasonsShowcase() {
               </p>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="mr-1 font-mono text-[10px] font-medium tracking-[0.18em] text-mist uppercase dark:text-zinc-500">
+                <span className="mr-1 font-mono text-[10px] font-medium tracking-[0.18em] text-mist uppercase dark:text-zinc-400">
                   Ideal places:
                 </span>
                 {activeSeason.recommendedSpots.map((spot) => (

@@ -48,69 +48,6 @@
   }
 }
 
-@keyframes atlas-sonar {
-  0% {
-    transform: scale(0.55);
-    opacity: 0.72;
-  }
-  100% {
-    transform: scale(2.8);
-    opacity: 0;
-  }
-}
-
-.atlas-sonar-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: atlas-sonar 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.atlas-sonar-ring-delayed {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: atlas-sonar 2.25s cubic-bezier(0.22, 1, 0.36, 1) 0.75s infinite;
-}
-
-.atlas-sonar-ring-third {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: atlas-sonar 2.25s cubic-bezier(0.22, 1, 0.36, 1) 1.5s infinite;
-}
-
-@keyframes cinema-grain {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  25% {
-    transform: translate3d(-2%, 1.5%, 0);
-  }
-  50% {
-    transform: translate3d(1.5%, -2%, 0);
-  }
-  75% {
-    transform: translate3d(-1.5%, -1%, 0);
-  }
-}
-
-@keyframes cinema-flare {
-  0%, 100% {
-    opacity: 0.42;
-    transform: translateX(-50%) scale(1);
-  }
-  50% {
-    opacity: 0.72;
-    transform: translateX(-50%) scale(1.1);
-  }
-}
-
-.cinema-grain {
-  animation: cinema-grain 0.35s steps(2) infinite;
-}
-
-.cinema-flare {
-  animation: cinema-flare 3.2s ease-in-out infinite;
-}
-
 /* Circular expanding View Transition shockwave for Light / Dark theme toggle */
 html.theme-transitioning,
 html.theme-transitioning *,
@@ -249,19 +186,6 @@ html.theme-transitioning *::after {
     rgba(245, 245, 244, 0.24),
     transparent 70%
   );
-}
-
-.luminous-card-sheen {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  opacity: 0;
-}
-
-.dark .luminous-card-sheen {
-  opacity: 0;
 }
 
 @keyframes ambient-eq {

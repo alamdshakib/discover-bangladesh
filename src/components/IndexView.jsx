@@ -268,7 +268,7 @@ export function IndexView({
   return (
     <div ref={scopeRef} data-index-view className="relative">
       {/* Swiss Archive Control Bar */}
-      <div className="rounded-4xl border border-line bg-card p-4 transition-colors duration-300 dark:border-white/10 dark:bg-[#131C2E] sm:p-6">
+      <div className="rounded-4xl border border-line bg-card p-4 transition-colors duration-300 dark:border-white/10 dark:bg-[#111113] sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex items-center gap-2.5">
@@ -328,14 +328,14 @@ export function IndexView({
                     onClick={() => setCategoryFilter(cat)}
                     className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 active:scale-95 ${
                       selected
-                        ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-[#0B111E]'
+                        ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-[#0A0A0B]'
                         : 'border-line bg-white text-ink-soft hover:border-haze hover:text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/25 dark:hover:text-white'
                     }`}
                   >
                     <span>{cat}</span>
                     <span
                       className={`text-[10px] font-bold tabular-nums ${
-                        selected ? 'text-white/65 dark:text-[#0B111E]/65' : 'text-mist'
+                        selected ? 'text-white/65 dark:text-[#0A0A0B]/65' : 'text-mist'
                       }`}
                     >
                       {categoryCounts[cat] ?? 0}
@@ -440,7 +440,7 @@ export function IndexView({
                         />
                         <span
                           aria-hidden="true"
-                          className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors group-hover:bg-ink group-hover:text-white dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:group-hover:bg-white dark:group-hover:text-[#0B111E]"
+                          className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors group-hover:bg-ink group-hover:text-white dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:group-hover:bg-white dark:group-hover:text-[#0A0A0B]"
                         >
                           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
                         </span>
@@ -527,7 +527,7 @@ export function IndexView({
             type="button"
             data-cursor="magnetic"
             onClick={clearAllArchiveFilters}
-            className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white transition-colors active:scale-95 dark:bg-white dark:text-[#0B111E]"
+            className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white transition-colors active:scale-95 dark:bg-white dark:text-[#0A0A0B]"
           >
             <RotateCcw className="h-4 w-4" strokeWidth={2} />
             Reset archive filters

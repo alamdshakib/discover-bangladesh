@@ -830,7 +830,7 @@ export function SeamlessIntro() {
               বাংলাদেশ
             </span>
             <span className="h-3 w-px bg-white/25" aria-hidden="true" />
-            <span className="font-mono text-[10px] tracking-[0.22em] text-white/50">
+            <span className="font-mono text-[10px] tracking-[0.22em] text-white/65">
               23.6850° N · 90.3563° E
             </span>
           </div>
@@ -841,7 +841,7 @@ export function SeamlessIntro() {
       <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[5] flex items-center justify-between px-5 sm:bottom-7 sm:px-10">
         <span
           data-intro-telemetry
-          className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/40"
+          className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/60"
         >
           VISUAL ATLAS · 08 DIVISIONS
         </span>

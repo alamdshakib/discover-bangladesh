@@ -61,7 +61,6 @@ export function SpotCard({ spot, span = 6, label, onOpen }) {
         className="group relative flex h-full flex-col rounded-2xl border border-neutral-200/85 bg-card transition-[background-color,border-color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-neutral-400/75 hover:shadow-[0_18px_42px_-24px_rgba(17,17,17,0.14)] dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25 dark:hover:shadow-[0_22px_50px_-24px_rgba(0,0,0,0.82)]"
       >
         <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
-        <span aria-hidden="true" data-card-luminous-sheen className="luminous-card-sheen" />
         {/* Media region — clean editorial frame with at most 1 quiet index mark at rest */}
         <div className={`relative ${wide ? 'h-64 sm:h-80 lg:h-[420px]' : 'h-64 sm:h-72 lg:h-[340px]'}`}>
           <div data-card-shutter className="absolute inset-0 overflow-hidden rounded-t-2xl bg-line">

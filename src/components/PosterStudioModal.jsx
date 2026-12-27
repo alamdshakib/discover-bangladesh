@@ -477,7 +477,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                 data-poster-spot-select
                 value={selectedSpot?.id ?? ''}
                 onChange={(e) => handleSelectSpot(e.target.value)}
-                className="mt-2 w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition focus:border-emerald-500 dark:border-white/12 dark:bg-[#131C2E] dark:text-slate-100"
+                className="mt-2 w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition focus:border-emerald-500 dark:border-white/12 dark:bg-[#111113] dark:text-slate-100"
               >
                 {spots.map((s, idx) => (
                   <option key={s.id} value={s.id}>
@@ -546,7 +546,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                       className={`flex flex-col rounded-2xl border p-2.5 text-left transition active:scale-[0.98] ${
                         active
                           ? 'border-emerald-500 bg-emerald-500/[0.08] shadow-sm dark:border-emerald-400 dark:bg-emerald-400/12'
-                          : 'border-line bg-white hover:border-haze dark:border-white/10 dark:bg-[#131C2E] dark:hover:border-white/25'
+                          : 'border-line bg-white hover:border-haze dark:border-white/10 dark:bg-[#111113] dark:hover:border-white/25'
                       }`}
                     >
                       <span
@@ -568,7 +568,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
             {/* 3. Aspect Ratio Segmented Toggle */}
             <div>
               <p className="text-[11px] font-semibold tracking-[0.18em] text-mist uppercase">Aspect Ratio</p>
-              <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-1 dark:border-white/10 dark:bg-[#131C2E]">
+              <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-1 dark:border-white/10 dark:bg-[#111113]">
                 {Object.values(POSTER_RATIOS).map((spec) => {
                   const active = ratio === spec.id;
                   return (
@@ -655,7 +655,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
                   placeholder="Winter 2026 · Chattogram"
-                  className="mt-1.5 w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-mist/70 outline-none transition focus:border-emerald-500 dark:border-white/12 dark:bg-[#131C2E] dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="mt-1.5 w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-mist/70 outline-none transition focus:border-emerald-500 dark:border-white/12 dark:bg-[#111113] dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
               </div>
             </div>

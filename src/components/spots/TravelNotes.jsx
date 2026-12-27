@@ -24,7 +24,7 @@ export function TravelNotes({ spot, open }) {
       inert={!open}
     >
       <div className="overflow-hidden">
-        <div className="mt-4 rounded-3xl border border-line bg-canvas p-1.5 transition-colors duration-300 dark:border-white/10 dark:bg-[#0B111E]/85">
+        <div className="mt-4 rounded-3xl border border-line bg-canvas p-1.5 transition-colors duration-300 dark:border-white/10 dark:bg-[#0A0A0B]/85">
           <div role="tablist" aria-label={`Travel notes for ${spot.name}`} className="flex gap-1">
             {TABS.map(({ key, index, label }) => {
               const selected = tab === key;
@@ -39,13 +39,13 @@ export function TravelNotes({ spot, open }) {
                   onClick={() => setTab(key)}
                   className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-200 active:scale-95 ${
                     selected
-                      ? 'bg-ink text-white dark:bg-white dark:text-[#0B111E]'
+                      ? 'bg-ink text-white dark:bg-white dark:text-[#0A0A0B]'
                       : 'text-ink-soft hover:bg-white dark:text-slate-400 dark:hover:bg-white/10'
                   }`}
                 >
                   <span
                     className={`font-display tabular-nums ${
-                      selected ? 'text-white/60 dark:text-[#0B111E]/60' : 'text-mist'
+                      selected ? 'text-white/60 dark:text-[#0A0A0B]/60' : 'text-mist'
                     }`}
                   >
                     {String(index).padStart(2, '0')}

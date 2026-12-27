@@ -97,7 +97,7 @@ export function MobileMenu({ open, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white transition-colors active:scale-95 dark:bg-white dark:text-[#0B111E]"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white transition-colors active:scale-95 dark:bg-white dark:text-[#0A0A0B]"
           >
             <X className="h-5 w-5" strokeWidth={2} />
           </button>
@@ -127,7 +127,7 @@ export function MobileMenu({ open, onClose }) {
 
         <div
           data-mobile-nav-item
-          className="mt-4 rounded-3xl border border-line bg-white p-3 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#131C2E]"
+          className="mt-4 rounded-3xl border border-line bg-white p-3 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#111113]"
         >
           <p className="px-1 text-xs font-semibold tracking-[0.16em] text-mist uppercase">Collection View</p>
           <div
@@ -146,7 +146,7 @@ export function MobileMenu({ open, onClose }) {
                   onClick={() => navigate(`#${SECTION_IDS.showcase}`, () => setViewMode(key))}
                   className={`flex items-center justify-center gap-1 rounded-xl px-1.5 py-2.5 text-[11px] font-semibold whitespace-nowrap transition-colors active:scale-95 sm:gap-1.5 sm:px-2 sm:text-xs ${
                     selected
-                      ? 'bg-ink text-white shadow-xs dark:bg-white dark:text-[#0B111E]'
+                      ? 'bg-ink text-white shadow-xs dark:bg-white dark:text-[#0A0A0B]'
                       : 'text-ink-soft hover:text-ink dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
@@ -160,7 +160,7 @@ export function MobileMenu({ open, onClose }) {
 
         <div
           data-mobile-nav-item
-          className="mt-2.5 flex items-center justify-between rounded-3xl border border-line bg-white p-2 pl-4 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#131C2E]"
+          className="mt-2.5 flex items-center justify-between rounded-3xl border border-line bg-white p-2 pl-4 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#111113]"
         >
           <div>
             <p className="text-sm font-semibold text-ink dark:text-slate-50">Midnight Atlas</p>
@@ -184,7 +184,7 @@ export function MobileMenu({ open, onClose }) {
                   viewMode !== 'editorial' ? undefined : { offset: -148 }
                 )
               }
-              className="flex flex-col items-start rounded-3xl border border-line bg-white p-4 text-left transition-colors duration-300 will-change-transform active:scale-95 dark:border-white/10 dark:bg-[#131C2E]"
+              className="flex flex-col items-start rounded-3xl border border-line bg-white p-4 text-left transition-colors duration-300 will-change-transform active:scale-95 dark:border-white/10 dark:bg-[#111113]"
             >
               <span className="font-display text-xs font-bold text-mist">{chapter.number}</span>
               <span className="mt-1 font-display text-xl font-black tracking-tight text-ink dark:text-slate-50">
@@ -200,7 +200,7 @@ export function MobileMenu({ open, onClose }) {
             type="button"
             data-mobile-nav-item
             onClick={() => navigate(`#${SECTION_IDS.atlas}`)}
-            className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-white transition-colors will-change-transform active:scale-95 dark:bg-white dark:text-[#0B111E]"
+            className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-white transition-colors will-change-transform active:scale-95 dark:bg-white dark:text-[#0A0A0B]"
           >
             <Map className="h-4 w-4" strokeWidth={2} />
             Explore Map
@@ -209,7 +209,7 @@ export function MobileMenu({ open, onClose }) {
             type="button"
             data-mobile-nav-item
             onClick={() => navigate(0)}
-            className="flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-white text-sm font-semibold text-ink transition-colors will-change-transform active:scale-95 dark:border-white/10 dark:bg-[#131C2E] dark:text-slate-100"
+            className="flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-white text-sm font-semibold text-ink transition-colors will-change-transform active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-slate-100"
           >
             <ArrowUp className="h-4 w-4" strokeWidth={2} />
             Back to Top

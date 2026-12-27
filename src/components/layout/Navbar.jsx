@@ -8,6 +8,7 @@ import { SearchBar } from '../search/SearchBar.jsx';
 import { AmbientAudioToggle } from '../ui/AmbientAudioToggle.jsx';
 import { ExpoSwitch } from '../ui/ExpoSwitch.jsx';
 import { ThemeToggle } from '../ui/ThemeToggle.jsx';
+import { BrandLogoMark } from '../BrandLogoMark.jsx';
 import { MagneticWrap } from '../MagneticWrap.jsx';
 import { MobileMenu } from './MobileMenu.jsx';
 
@@ -102,13 +103,9 @@ export function Navbar() {
               className="group flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80 active:scale-[0.98]"
               aria-label={`${SITE_META.name} — back to top`}
             >
-              <img
-                src={`${import.meta.env.BASE_URL}favicon.svg`}
-                alt=""
-                width="20"
-                height="20"
-                aria-hidden="true"
-                className="h-5 w-5 shrink-0 rounded-[5px]"
+              <BrandLogoMark
+                size={20}
+                className="h-5 w-5 shrink-0 text-ink dark:text-stone-100"
               />
               <span className="flex items-center gap-2">
                 <span className="font-display text-[0.82rem] font-bold tracking-[0.16em] text-ink uppercase dark:text-stone-100 sm:text-[0.88rem]">

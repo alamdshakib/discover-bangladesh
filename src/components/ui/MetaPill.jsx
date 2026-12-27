@@ -4,7 +4,7 @@ export function MetaPill({ icon: Icon, children, tone = 'light', className = '' 
     light: 'border-line bg-canvas text-ink-soft dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300',
     glass: 'glass border-white/60 text-ink dark:border-white/15 dark:text-slate-100',
     dark: 'glass-dark border-white/10 text-white',
-    ink: 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-[#0B111E]',
+    ink: 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-[#0A0A0B]',
   };
 
   return (

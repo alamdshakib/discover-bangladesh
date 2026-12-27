@@ -229,62 +229,75 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
         if (caption) gsap.set(caption, { y: 12, opacity: 0 });
       });
 
-      ScrollTrigger.batch(baseWraps, {
-        start: 'top 94%',
-        once: true,
-        interval: 0.08,
-        batchMax: 4,
-        onEnter: (batch) => {
-          const shutters = batch.map((w) => w.querySelector('[data-card-shutter]')).filter(Boolean);
-          const shutterImgs = batch.map((w) => w.querySelector('[data-card-shutter-img]')).filter(Boolean);
-          const captions = batch.map((w) => w.querySelector('[data-card-caption]')).filter(Boolean);
+      const revealed = new WeakSet();
+      const revealBatch = (batch) => {
+        const pending = batch.filter((w) => !revealed.has(w));
+        if (pending.length === 0) return;
+        pending.forEach((w) => revealed.add(w));
 
-          gsap.to(batch, {
+        const shutters = pending.map((w) => w.querySelector('[data-card-shutter]')).filter(Boolean);
+        const shutterImgs = pending.map((w) => w.querySelector('[data-card-shutter-img]')).filter(Boolean);
+        const captions = pending.map((w) => w.querySelector('[data-card-caption]')).filter(Boolean);
+
+        gsap.to(pending, {
+          y: 0,
+          opacity: 1,
+          duration: 0.62,
+          stagger: 0.06,
+          ease: 'power3.out',
+          overwrite: 'auto',
+          clearProps: 'transform,opacity',
+        });
+
+        if (shutters.length > 0) {
+          gsap.to(shutters, {
+            clipPath: 'inset(0% 0% 0% 0% round 1rem 1rem 0 0)',
+            duration: 0.72,
+            stagger: 0.06,
+            ease: 'power3.out',
+            overwrite: 'auto',
+            clearProps: 'clipPath',
+          });
+        }
+
+        if (shutterImgs.length > 0) {
+          gsap.to(shutterImgs, {
+            scale: 1,
+            duration: 0.8,
+            stagger: 0.06,
+            ease: 'power3.out',
+            overwrite: 'auto',
+            clearProps: 'transform',
+          });
+        }
+
+        if (captions.length > 0) {
+          gsap.to(captions, {
             y: 0,
             opacity: 1,
-            duration: 0.62,
+            duration: 0.56,
+            delay: 0.08,
             stagger: 0.06,
             ease: 'power3.out',
             overwrite: 'auto',
             clearProps: 'transform,opacity',
           });
+        }
+      };
 
-          if (shutters.length > 0) {
-            gsap.to(shutters, {
-              clipPath: 'inset(0% 0% 0% 0% round 1rem 1rem 0 0)',
-              duration: 0.72,
-              stagger: 0.06,
-              ease: 'power3.out',
-              overwrite: 'auto',
-              clearProps: 'clipPath',
-            });
-          }
-
-          if (shutterImgs.length > 0) {
-            gsap.to(shutterImgs, {
-              scale: 1,
-              duration: 0.8,
-              stagger: 0.06,
-              ease: 'power3.out',
-              overwrite: 'auto',
-              clearProps: 'transform',
-            });
-          }
-
-          if (captions.length > 0) {
-            gsap.to(captions, {
-              y: 0,
-              opacity: 1,
-              duration: 0.56,
-              delay: 0.08,
-              stagger: 0.06,
-              ease: 'power3.out',
-              overwrite: 'auto',
-              clearProps: 'transform,opacity',
-            });
-          }
-        },
+      ScrollTrigger.batch(baseWraps, {
+        start: 'top 94%',
+        once: true,
+        interval: 0.08,
+        batchMax: 4,
+        onEnter: revealBatch,
+        onEnterBack: revealBatch,
       });
+
+      const alreadyVisible = baseWraps.filter((w) => w.getBoundingClientRect().top < window.innerHeight * 0.96);
+      if (alreadyVisible.length > 0) {
+        revealBatch(alreadyVisible);
+      }
 
       baseWraps.forEach((wrap) => {
         const media = wrap.querySelector('[data-card-media]');

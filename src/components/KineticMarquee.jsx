@@ -150,16 +150,16 @@ export function KineticMarquee({
       ref={wrapperRef}
       data-kinetic-marquee
       aria-label="Bangladesh editorial highlights"
-      className={`relative my-10 overflow-hidden border-y border-line/90 bg-white/60 py-3.5 backdrop-blur-sm transition-colors duration-300 dark:border-white/10 dark:bg-[#131C2E]/60 sm:my-14 sm:py-4 ${className}`}
+      className={`relative my-10 overflow-hidden border-y border-line/90 bg-white/60 py-3.5 backdrop-blur-sm transition-colors duration-300 dark:border-white/10 dark:bg-[#111113]/60 sm:my-14 sm:py-4 ${className}`}
     >
       {/* Left & right atmospheric edge fades */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-canvas to-transparent dark:from-[#0B111E] sm:w-24"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-canvas to-transparent dark:from-[#0A0A0B] sm:w-24"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-canvas to-transparent dark:from-[#0B111E] sm:w-24"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-canvas to-transparent dark:from-[#0A0A0B] sm:w-24"
       />
 
       {/* Row 1: Primary editorial track */}

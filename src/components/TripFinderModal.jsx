@@ -498,7 +498,7 @@ function TripFinderDialog({ onClose }) {
               data-cursor="magnetic"
               onClick={requestClose}
               aria-label="Close Smart Trip Finder"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white transition hover:bg-ink-soft active:scale-95 dark:bg-white dark:text-[#0B111E]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white transition hover:bg-ink-soft active:scale-95 dark:bg-white dark:text-[#0A0A0B]"
             >
               <X className="h-4 w-4" strokeWidth={2.2} />
             </button>
@@ -529,7 +529,7 @@ function TripFinderDialog({ onClose }) {
               <div>
                 <h2
                   id={titleId}
-                  className="font-display text-2xl leading-tight font-bold tracking-[-0.03em] text-ink sm:text-3xl dark:text-stone-100"
+                  className="font-display text-2xl leading-[1.15] pb-[0.12em] font-bold tracking-[-0.03em] text-ink sm:text-3xl dark:text-stone-100"
                 >
                   {currentStep.title}
                 </h2>
@@ -563,7 +563,7 @@ function TripFinderDialog({ onClose }) {
                         }`}
                       >
                         <div className="flex items-start gap-3.5">
-                          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-canvas text-ink transition-colors group-hover:bg-ink group-hover:text-white dark:bg-white/10 dark:text-emerald-300 dark:group-hover:bg-white dark:group-hover:text-[#0B111E]">
+                          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-canvas text-ink transition-colors group-hover:bg-ink group-hover:text-white dark:bg-white/10 dark:text-emerald-300 dark:group-hover:bg-white dark:group-hover:text-[#0A0A0B]">
                             <Icon className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
                           </span>
                           <div>
@@ -600,7 +600,7 @@ function TripFinderDialog({ onClose }) {
                   <div>
                     <h2
                       id={titleId}
-                      className="font-display text-2xl leading-tight font-bold tracking-[-0.03em] text-ink sm:text-3xl dark:text-stone-100"
+                      className="font-display text-2xl leading-[1.15] pb-[0.12em] font-bold tracking-[-0.03em] text-ink sm:text-3xl dark:text-stone-100"
                     >
                       Your Top 3 Bangladesh Matches
                     </h2>
@@ -687,7 +687,7 @@ function TripFinderDialog({ onClose }) {
                             onClick={() => openSpot(spot.id)}
                             className="mt-auto pt-3.5"
                           >
-                            <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-ink-soft active:scale-95 dark:bg-white dark:text-[#0B111E] dark:hover:bg-slate-200">
+                            <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-ink-soft active:scale-95 dark:bg-white dark:text-[#0A0A0B] dark:hover:bg-slate-200">
                               <span>Open Guide</span>
                               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
                             </span>
@@ -708,7 +708,7 @@ function TripFinderDialog({ onClose }) {
                     {routePlan.map((leg) => (
                       <div
                         key={leg.day}
-                        className="rounded-2xl border border-line/80 bg-white/90 p-3 dark:border-white/10 dark:bg-[#131C2E]"
+                        className="rounded-2xl border border-line/80 bg-white/90 p-3 dark:border-white/10 dark:bg-[#111113]"
                       >
                         <p className="font-mono text-[10px] font-bold tracking-[0.18em] text-bd-green uppercase dark:text-emerald-400">
                           {leg.day}

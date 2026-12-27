@@ -113,7 +113,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
           aria-label="Chapter index"
           className={`glass pointer-events-auto max-w-full rounded-full border p-1.5 transition-[transform,background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
             pinned
-              ? 'scale-[0.97] border-white/90 bg-white/88 backdrop-blur-2xl dark:border-white/20 dark:bg-[#131C2E]/92'
+              ? 'scale-[0.97] border-white/90 bg-white/88 backdrop-blur-2xl dark:border-white/20 dark:bg-[#111113]/92'
               : 'scale-100 border-white/70 shadow-[0_18px_40px_-22px_rgba(15,23,42,0.45)] dark:border-white/10 dark:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)]'
           }`}
           style={
@@ -138,7 +138,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
             />
 
             {effectiveMode === 'expo' && (
-              <span className="relative z-10 flex shrink-0 snap-start items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-xs font-semibold tracking-wide text-white dark:bg-white dark:text-[#0B111E]">
+              <span className="relative z-10 flex shrink-0 snap-start items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-xs font-semibold tracking-wide text-white dark:bg-white dark:text-[#0A0A0B]">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: 'var(--chapter-accent, #14532d)' }}
@@ -149,7 +149,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
             )}
 
             {effectiveMode === 'index' && (
-              <span className="relative z-10 flex shrink-0 snap-start items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-xs font-semibold tracking-wide text-white dark:bg-white dark:text-[#0B111E]">
+              <span className="relative z-10 flex shrink-0 snap-start items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-xs font-semibold tracking-wide text-white dark:bg-white dark:text-[#0A0A0B]">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: 'var(--chapter-accent, #14532d)' }}
@@ -171,7 +171,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
                   aria-current={isActive ? 'true' : undefined}
                   className={`relative z-10 flex shrink-0 snap-start items-center gap-2 rounded-full py-2 pr-2 pl-3 text-sm font-semibold transition-colors duration-300 active:scale-95 ${
                     isActive
-                      ? 'text-white dark:text-[#0B111E]'
+                      ? 'text-white dark:text-[#0A0A0B]'
                       : 'text-ink hover:bg-white/60 dark:text-slate-200 dark:hover:bg-white/10'
                   }`}
                 >
@@ -188,7 +188,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
                   )}
                   <span
                     className={`font-display text-[11px] font-bold transition-colors duration-300 ${
-                      isActive ? 'text-white/65 dark:text-[#0B111E]/65' : 'text-mist'
+                      isActive ? 'text-white/65 dark:text-[#0A0A0B]/65' : 'text-mist'
                     }`}
                   >
                     {chapter.number}
@@ -197,7 +197,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
                   <span
                     className={`min-w-[1.5rem] rounded-full px-1.5 py-0.5 text-center text-[11px] font-bold tabular-nums transition-colors duration-300 ${
                       isActive
-                        ? 'bg-white/20 text-white dark:bg-[#0B111E]/15 dark:text-[#0B111E]'
+                        ? 'bg-white/20 text-white dark:bg-[#0A0A0B]/15 dark:text-[#0A0A0B]'
                         : 'bg-ink/[0.07] text-ink-soft dark:bg-white/10 dark:text-slate-300'
                     }`}
                   >

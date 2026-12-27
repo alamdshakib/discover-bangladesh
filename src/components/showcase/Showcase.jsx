@@ -102,6 +102,7 @@ export function Showcase() {
               trigger: headerEl,
               start: 'top 88%',
               once: true,
+              fastScrollEnd: true,
             },
           }
         );
@@ -254,13 +255,13 @@ export function Showcase() {
             </p>
             <h2
               data-showcase-title
-              className="mt-2 font-display leading-[1.08] font-bold tracking-[-0.04em] text-ink transition-colors duration-300 will-change-transform dark:text-stone-100"
+              className="mt-2 font-display leading-[1.14] font-bold tracking-[-0.04em] text-ink transition-colors duration-300 will-change-transform dark:text-stone-100"
               style={{ fontSize: 'clamp(2.4rem, 6vw, 5.25rem)' }}
             >
               {titleWords.map((word, idx) => (
                 <span
                   key={`${word}-${idx}`}
-                  className="inline-block overflow-hidden pt-[0.04em] pb-[0.15em] -mb-[0.15em] align-bottom"
+                  className="inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em] align-bottom"
                 >
                   <span data-showcase-word className="inline-block will-change-transform">
                     {word}
@@ -362,7 +363,7 @@ export function Showcase() {
                 type="button"
                 data-cursor="magnetic"
                 onClick={resetAllFilters}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-semibold text-ink transition hover:border-haze active:scale-95 dark:border-white/10 dark:bg-[#131C2E] dark:text-slate-100 dark:hover:border-white/25"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-semibold text-ink transition hover:border-haze active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-slate-100 dark:hover:border-white/25"
               >
                 <RotateCcw className="h-3 w-3" strokeWidth={2.2} />
                 Reset
@@ -396,7 +397,7 @@ export function Showcase() {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center rounded-4xl border border-dashed border-haze bg-card px-6 py-16 text-center transition-colors duration-300 dark:border-white/15 dark:bg-[#131C2E]">
+            <div className="flex flex-col items-center rounded-4xl border border-dashed border-haze bg-card px-6 py-16 text-center transition-colors duration-300 dark:border-white/15 dark:bg-[#111113]">
               <p className="font-display text-xl font-bold text-ink dark:text-slate-50">
                 No destinations match this search &amp; season filter
               </p>
@@ -404,7 +405,7 @@ export function Showcase() {
                 type="button"
                 data-cursor="magnetic"
                 onClick={resetAllFilters}
-                className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white transition-colors active:scale-95 dark:bg-white dark:text-[#0B111E]"
+                className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white transition-colors active:scale-95 dark:bg-white dark:text-[#0A0A0B]"
               >
                 <RotateCcw className="h-4 w-4" strokeWidth={2} />
                 Reset filters
