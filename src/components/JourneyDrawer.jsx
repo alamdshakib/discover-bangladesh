@@ -41,8 +41,39 @@ function JourneySheet({ open, onOpenChange }) {
   const [copied, setCopied] = useState(false);
   const copyBtnRef = useRef(null);
   const copyTimerRef = useRef(null);
+  const contentRef = useRef(null);
 
   useScrollLock(open);
+
+  useLayoutEffect(() => {
+    if (!open || window.matchMedia(MEDIA.reduceMotion).matches) return undefined;
+    let ctx = null;
+    const rafId = window.requestAnimationFrame(() => {
+      const scope = contentRef.current;
+      if (!scope) return;
+      ctx = gsap.context(() => {
+        const items = scope.querySelectorAll('[data-journey-stagger]');
+        if (items.length === 0) return;
+        gsap.fromTo(
+          items,
+          { x: 16, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.45,
+            stagger: 0.04,
+            delay: 0.06,
+            ease: 'expo.out',
+            clearProps: 'transform,opacity',
+          }
+        );
+      }, scope);
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      ctx?.revert();
+    };
+  }, [open]);
 
   useLayoutEffect(() => {
     return () => {
@@ -90,13 +121,17 @@ function JourneySheet({ open, onOpenChange }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
+        ref={contentRef}
         data-journey-drawer
         side="right"
         showCloseButton={false}
         className="w-full max-w-md border-l border-line bg-[#FAF9F6] p-0 dark:border-white/[0.09] dark:bg-[#0A0A0B] sm:max-w-[500px]"
       >
         {/* Sheet Header */}
-        <SheetHeader className="flex-row items-start justify-between gap-3 border-b border-line px-5 pt-5 pb-4 dark:border-white/[0.09] sm:px-6">
+        <SheetHeader
+          data-journey-stagger
+          className="flex-row items-start justify-between gap-3 border-b border-line px-5 pt-5 pb-4 dark:border-white/[0.09] sm:px-6"
+        >
           <div>
             <p className="flex items-center gap-1.5 text-xs font-medium text-bd-green dark:text-emerald-400">
               <Compass className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
@@ -140,6 +175,7 @@ function JourneySheet({ open, onOpenChange }) {
 
         {/* Ordered Stops List with Live Haversine Leg Distances */}
         <div
+          data-journey-stagger
           data-lenis-prevent
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6"
         >
@@ -263,7 +299,10 @@ function JourneySheet({ open, onOpenChange }) {
 
         {/* Sheet Actions Footer */}
         {stopCount > 0 && (
-          <SheetFooter className="border-t border-line bg-white p-5 dark:border-white/[0.09] dark:bg-[#111113] sm:px-6">
+          <SheetFooter
+            data-journey-stagger
+            className="border-t border-line bg-white p-5 dark:border-white/[0.09] dark:bg-[#111113] sm:px-6"
+          >
             <button
               ref={copyBtnRef}
               type="button"

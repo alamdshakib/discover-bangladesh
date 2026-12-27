@@ -34,7 +34,7 @@ export const EditorialStatement = memo(function EditorialStatement() {
           trigger: section,
           start: 'top 84%',
           end: 'bottom 44%',
-          scrub: 0.6,
+          scrub: 0.75,
         },
       });
 

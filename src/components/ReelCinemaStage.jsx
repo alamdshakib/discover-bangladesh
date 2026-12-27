@@ -285,11 +285,11 @@ export function ReelCinemaStage() {
     };
 
     applyClip();
-    gsap.set(imgs, { scale: 1.07, force3D: true });
+    gsap.set(imgs, { scale: 1.06, force3D: true });
 
     const wipeTween = gsap.to(proxy, {
       left: 0,
-      duration: 0.72,
+      duration: 0.7,
       ease: 'power3.inOut',
       onUpdate: applyClip,
       onComplete: () => {
@@ -304,8 +304,8 @@ export function ReelCinemaStage() {
 
     const imgTween = gsap.to(imgs, {
       scale: 1,
-      duration: 0.85,
-      ease: 'power3.out',
+      duration: 0.78,
+      ease: 'expo.out',
       force3D: true,
       clearProps: 'transform',
     });
@@ -373,9 +373,9 @@ export function ReelCinemaStage() {
           gsap.to(manifestoLines, {
             yPercent: 0,
             opacity: 1,
-            duration: 0.72,
-            stagger: 0.06,
-            ease: 'power4.out',
+            duration: 0.78,
+            stagger: 0.055,
+            ease: 'expo.out',
             force3D: true,
             clearProps: 'transform,opacity',
           });
@@ -384,10 +384,10 @@ export function ReelCinemaStage() {
           gsap.to(fades, {
             y: 0,
             opacity: 1,
-            duration: 0.56,
-            stagger: 0.05,
-            delay: 0.1,
-            ease: 'power3.out',
+            duration: 0.62,
+            stagger: 0.045,
+            delay: 0.08,
+            ease: 'expo.out',
             force3D: true,
             clearProps: 'transform,opacity',
           });
@@ -447,7 +447,7 @@ export function ReelCinemaStage() {
               start: 'top top',
               end: '+=220%',
               pin: true,
-              scrub: 1,
+              scrub: 0.75,
               anticipatePin: 1,
               onUpdate: (self) => {
                 const p = Math.max(0, Math.min(1, self.progress));

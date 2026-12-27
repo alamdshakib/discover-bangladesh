@@ -215,16 +215,32 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
       gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.28, ease: 'power2.out' });
       gsap.fromTo(
         panel,
-        { opacity: 0, y: 20, scale: 0.965 },
+        { opacity: 0, y: 16, scale: 0.96 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.42,
-          ease: 'power3.out',
+          duration: 0.45,
+          ease: 'power4.out',
           clearProps: 'transform,opacity',
         }
       );
+      const staggerEls = panel.querySelectorAll('[data-poster-stagger]');
+      if (staggerEls.length > 0) {
+        gsap.fromTo(
+          staggerEls,
+          { y: 12, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.45,
+            stagger: 0.04,
+            delay: 0.08,
+            ease: 'expo.out',
+            clearProps: 'transform,opacity',
+          }
+        );
+      }
     });
 
     return () => ctx.revert();
@@ -353,7 +369,10 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
         className="relative flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] dark:border-white/[0.1] dark:bg-[#0A0A0B]"
       >
         {/* Top Studio Bar */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 dark:border-white/[0.09] dark:bg-[#111113] sm:px-6">
+        <div
+          data-poster-stagger
+          className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 dark:border-white/[0.09] dark:bg-[#111113] sm:px-6"
+        >
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100">
               <Layers className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
@@ -393,7 +412,10 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
           data-lenis-prevent
         >
           {/* Left / Top — Live Poster Canvas Stage */}
-          <div className="relative flex flex-col items-center justify-center border-b border-line bg-[#ece9e2] p-4 dark:border-white/[0.09] dark:bg-[#060607] sm:p-6 lg:border-r lg:border-b-0 lg:p-8">
+          <div
+            data-poster-stagger
+            className="relative flex flex-col items-center justify-center border-b border-line bg-[#ece9e2] p-4 dark:border-white/[0.09] dark:bg-[#060607] sm:p-6 lg:border-r lg:border-b-0 lg:p-8"
+          >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-40 dark:opacity-20"
@@ -439,7 +461,8 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
 
           {/* Right / Bottom — Tactile Controls Panel */}
           <div
-            className="flex flex-col gap-5 bg-canvas p-4 pb-6 dark:bg-[#0b101b] sm:p-6 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain"
+            data-poster-stagger
+            className="flex flex-col gap-5 bg-canvas p-4 pb-6 dark:bg-[#0A0A0B] sm:p-6 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain"
             data-lenis-prevent
           >
             {/* 1. Destination & Photo Picker */}

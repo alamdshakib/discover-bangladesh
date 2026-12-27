@@ -58,7 +58,7 @@ export function BengalPortal() {
             trigger: section,
             start: 'top 88%',
             end: 'top 14%',
-            scrub: 0.9,
+            scrub: 0.75,
           },
         });
 
@@ -87,8 +87,8 @@ export function BengalPortal() {
               y: 0,
               opacity: 1,
               duration: 0.78,
-              stagger: 0.08,
-              ease: 'power3.out',
+              stagger: 0.07,
+              ease: 'expo.out',
               immediateRender: false,
               clearProps: 'transform,opacity',
               scrollTrigger: {

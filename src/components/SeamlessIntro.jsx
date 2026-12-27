@@ -3,12 +3,11 @@ import { geoMercator, geoPath } from 'd3-geo';
 import { spotsData } from '@data';
 import { useScrollLock } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, getLenis } from '@animations';
-import { getImageSrc } from '@utils';
-import bangladeshDivisions from '../data/bangladeshDivisions.json';
+import { BANGLADESH_EXTERIOR_BORDER, bangladeshDivisions, getImageSrc } from '@utils';
 import { BrandLogoMark } from './BrandLogoMark.jsx';
 
 const HERO_SPOT_ID = 'sajek-valley';
-const DHAKA_GEO_ANCHOR = [90.25, 24.1];
+const DHAKA_GEO_ANCHOR = [90.4125, 23.8103];
 
 function resolveHeroUrl(spot) {
   if (!spot) return '';
@@ -56,120 +55,23 @@ function decodeImage(src, { highPriority = false } = {}) {
 }
 
 /**
- * Extracts only the outer national boundary & coastline of Bangladesh from the
- * 8-division GeoJSON FeatureCollection by canceling shared interior borders.
- */
-function buildExteriorMultiLine(featureCollection) {
-  const quantize = (pt) => `${pt[0].toFixed(4)},${pt[1].toFixed(4)}`;
-  const coordLookup = new Map();
-  const edgeCounts = new Map();
-
-  const ingestRing = (ring) => {
-    for (let i = 0; i < ring.length - 1; i += 1) {
-      const pA = ring[i];
-      const pB = ring[i + 1];
-      const kA = quantize(pA);
-      const kB = quantize(pB);
-      if (kA === kB) continue;
-
-      if (!coordLookup.has(kA)) coordLookup.set(kA, pA);
-      if (!coordLookup.has(kB)) coordLookup.set(kB, pB);
-
-      const undirectedKey = kA < kB ? `${kA}|${kB}` : `${kB}|${kA}`;
-      const prev = edgeCounts.get(undirectedKey);
-      if (prev) {
-        prev.count += 1;
-      } else {
-        edgeCounts.set(undirectedKey, { a: kA, b: kB, count: 1 });
-      }
-    }
-  };
-
-  for (const feature of featureCollection.features || []) {
-    const geom = feature.geometry;
-    if (!geom) continue;
-    if (geom.type === 'Polygon') {
-      geom.coordinates.forEach(ingestRing);
-    } else if (geom.type === 'MultiPolygon') {
-      geom.coordinates.forEach((poly) => poly.forEach(ingestRing));
-    }
-  }
-
-  const adj = new Map();
-  const exteriorEdges = [];
-  let edgeId = 0;
-
-  for (const entry of edgeCounts.values()) {
-    if (entry.count !== 1) continue;
-    const id = edgeId++;
-    exteriorEdges.push({ id, a: entry.a, b: entry.b });
-    if (!adj.has(entry.a)) adj.set(entry.a, []);
-    if (!adj.has(entry.b)) adj.set(entry.b, []);
-    adj.get(entry.a).push({ to: entry.b, id });
-    adj.get(entry.b).push({ to: entry.a, id });
-  }
-
-  const used = new Uint8Array(exteriorEdges.length);
-  const chains = [];
-
-  const traceFrom = (startKey) => {
-    const firstHop = (adj.get(startKey) || []).find((n) => !used[n.id]);
-    if (!firstHop) return null;
-    used[firstHop.id] = 1;
-
-    const keys = [startKey, firstHop.to];
-    let curr = firstHop.to;
-    while (curr !== startKey) {
-      const next = (adj.get(curr) || []).find((n) => !used[n.id]);
-      if (!next) break;
-      used[next.id] = 1;
-      keys.push(next.to);
-      curr = next.to;
-    }
-    return keys.map((k) => coordLookup.get(k));
-  };
-
-  // Prefer open endpoints first (if any), then closed rings
-  for (const [node, neighbors] of adj.entries()) {
-    if (neighbors.length % 2 === 1) {
-      const chain = traceFrom(node);
-      if (chain && chain.length > 1) chains.push(chain);
-    }
-  }
-
-  for (const edge of exteriorEdges) {
-    if (used[edge.id]) continue;
-    const chain = traceFrom(edge.a);
-    if (chain && chain.length > 1) chains.push(chain);
-  }
-
-  // Draw the primary mainland border first, followed by coastal islands
-  chains.sort((a, b) => b.length - a.length);
-
-  return {
-    type: 'MultiLineString',
-    coordinates: chains,
-  };
-}
-
-const EXTERIOR_BORDER = buildExteriorMultiLine(bangladeshDivisions);
-
-/**
- * 3.0-second Real Bangladesh Map + Custom Logo -> Living Portal Intro (`z-[95]`):
- * - Beat 1 (0.00s -> 1.10s): Architectural crosshairs draw outward + real GeoJSON Bangladesh outer
- *   contour traces cleanly (`strokeDashoffset`), paired with quiet `00` -> `100` telemetry.
- * - Beat 2 (1.00s -> 2.05s): Exact Hero photograph illuminates inside Bangladesh's real border while
- *   `BrandLogoMark` + `DISCOVER BANGLADESH` / `বাংলাদেশ` lockup rises from masked baselines.
- * - Beat 3 (2.05s -> 3.05s): Lockup exhales cleanly; SVG portal window scales `1 -> ~28` around
- *   Bangladesh's solid central delta interior while keeping the Hero image crisp at exact `1.04` scale,
- *   triggering Navbar + Hero arrival cleanly (`"-=0.45"`) before dissolving seamlessly into Page 1.
+ * 2.9-second GPU-Only "Cartographic Lens" Opening Intro (`z-[95]`):
+ * - Beat 1 (0.00s -> 1.05s): Architectural corner coordinates fade in, real `d3-geo`
+ *   Bangladesh contour draws smoothly (`strokeDashoffset`, `1.25px`), crimson Dhaka
+ *   pinpoint scales cleanly (`0 -> 1`, zero pulsing), hairline progress bar & `00 -> 100`.
+ * - Beat 2 (0.95s -> 1.95s): Exact Hero landscape illuminates inside the static-bounds
+ *   Bangladesh silhouette while `BrandLogoMark` + `DISCOVER BANGLADESH` / `বাংলাদেশ`
+ *   rise from masked baselines (`expo.out`).
+ * - Beat 3 (1.95s -> 2.90s): Lockup exhales; map silhouette gently expands & dissolves
+ *   (`scale: 1 -> 1.38, opacity: 0`) as a single-layer GPU-friendly circular aperture blooms
+ *   (`circle(0% -> 150%)`) from the exact center of Bangladesh, counter-scaling the Hero
+ *   photo (`1.09 -> 1.04`) and handing momentum (`-=0.45`) directly to Navbar + Hero.
  */
 export function SeamlessIntro() {
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined') return false;
     const shouldPlay = !window.matchMedia(MEDIA.reduceMotion).matches;
     window.__dbIntroState = shouldPlay ? 'playing' : 'done';
-    // Keep Page 1 Hero resting cleanly at exact `1.04` scale so the unscaled portal photo aligns 1:1
     window.__dbIntroParting = true;
     window.__dbIntroRevealed = !shouldPlay;
     window.__dbIntroDone = !shouldPlay;
@@ -185,11 +87,9 @@ export function SeamlessIntro() {
 
   const rootRef = useRef(null);
   const tlRef = useRef(null);
-  const cancelledRef = useRef(false);
   const revealFiredRef = useRef(false);
   const handoffFiredRef = useRef(false);
   const exitedRef = useRef(false);
-  const clearWillChangeRef = useRef(() => {});
 
   useScrollLock(visible && scrollLocked);
 
@@ -244,14 +144,12 @@ export function SeamlessIntro() {
     const pathGen = geoPath(projection);
 
     const fillPathD = pathGen(bangladeshDivisions) || '';
-    const outlinePathD = pathGen(EXTERIOR_BORDER) || '';
-    const projectedAnchor = projection(DHAKA_GEO_ANCHOR) || [vw / 2, y0 + mapH * 0.5];
-    const anchorX = Number(projectedAnchor[0].toFixed(1));
-    const anchorY = Number(projectedAnchor[1].toFixed(1));
-
-    // Scale >= 22x so central Bangladesh landmass clears all four corners of 1440x900 & 1920x1080
-    const cornerRadius = Math.hypot(vw, vh);
-    const portalScaleTarget = Math.max(26, Math.ceil(cornerRadius / Math.max(mapW * 0.11, 36)));
+    const outlinePathD = pathGen(BANGLADESH_EXTERIOR_BORDER) || '';
+    const projectedDhaka = projection(DHAKA_GEO_ANCHOR) || [vw / 2, y0 + mapH * 0.5];
+    const dhakaX = Number(projectedDhaka[0].toFixed(1));
+    const dhakaY = Number(projectedDhaka[1].toFixed(1));
+    const bloomPctX = Number(((dhakaX / vw) * 100).toFixed(2));
+    const bloomPctY = Number(((dhakaY / vh) * 100).toFixed(2));
 
     return {
       vw,
@@ -260,13 +158,13 @@ export function SeamlessIntro() {
       y0,
       mapW,
       mapH,
-      centerY: Math.round(y0 + mapH / 2),
       lockupTop: Math.round(y0 + mapH + (isDesktop ? 28 : 20)),
       fillPathD,
       outlinePathD,
-      anchorX,
-      anchorY,
-      portalScaleTarget,
+      dhakaX,
+      dhakaY,
+      bloomPctX,
+      bloomPctY,
     };
   }, [viewport.w, viewport.h]);
 
@@ -297,8 +195,6 @@ export function SeamlessIntro() {
   const finishIntro = useCallback(() => {
     if (exitedRef.current) return;
     exitedRef.current = true;
-    cancelledRef.current = true;
-    clearWillChangeRef.current();
     fireHandoff();
     queueMicrotask(() => {
       setVisible(false);
@@ -311,7 +207,6 @@ export function SeamlessIntro() {
       if (window.matchMedia(MEDIA.reduceMotion).matches) return;
       tlRef.current?.kill();
       tlRef.current = null;
-      cancelledRef.current = false;
       exitedRef.current = false;
       revealFiredRef.current = false;
       handoffFiredRef.current = false;
@@ -337,10 +232,10 @@ export function SeamlessIntro() {
     }
   }, [visible, fireHandoff]);
 
-  // Hard 5.6s failsafe guarantees Lenis unlock on stalled networks
+  // Hard 5.2s failsafe guarantees Lenis unlock on stalled networks
   useEffect(() => {
     if (!visible) return undefined;
-    const failsafeId = window.setTimeout(finishIntro, 5600);
+    const failsafeId = window.setTimeout(finishIntro, 5200);
     return () => {
       window.clearTimeout(failsafeId);
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -349,7 +244,6 @@ export function SeamlessIntro() {
 
   const handleSkip = useCallback(() => {
     if (exitedRef.current) return;
-    cancelledRef.current = true;
     tlRef.current?.kill();
 
     const root = rootRef.current;
@@ -361,7 +255,7 @@ export function SeamlessIntro() {
     fireReveal();
     gsap.to(root, {
       opacity: 0,
-      duration: 0.32,
+      duration: 0.28,
       ease: 'power2.out',
       force3D: true,
       onComplete: finishIntro,
@@ -377,7 +271,7 @@ export function SeamlessIntro() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [visible, handleSkip]);
 
-  // Preload Guard: fonts + exact Page 1 Hero photo (capped cleanly at 900ms)
+  // Pre-decode Guard: fonts + exact Page 1 Hero photo (capped at 850ms)
   useEffect(() => {
     if (!visible) return undefined;
     if (window.matchMedia(MEDIA.reduceMotion).matches) {
@@ -393,7 +287,7 @@ export function SeamlessIntro() {
       : Promise.resolve();
     const heroReady = decodeImage(heroUrl, { highPriority: true });
     const capPromise = new Promise((resolve) => {
-      timeoutId = window.setTimeout(resolve, 900);
+      timeoutId = window.setTimeout(resolve, 850);
     });
 
     Promise.race([Promise.all([fontsReady, heroReady]), capPromise]).then(() => {
@@ -413,42 +307,46 @@ export function SeamlessIntro() {
     if (!visible || !rootRef.current) return undefined;
     const ctx = gsap.context(() => {
       const root = rootRef.current;
-      const crossX = root.querySelector('[data-intro-crosshair-x]');
-      const crossY = root.querySelector('[data-intro-crosshair-y]');
-      const heroPhoto = root.querySelector('[data-intro-hero-photo]');
-      const portalCutout = root.querySelector('[data-intro-portal-cutout]');
-      const outlineGroup = root.querySelector('[data-intro-outline-group]');
+      const corners = root.querySelectorAll('[data-intro-corner]');
+      const mapStage = root.querySelector('[data-intro-map-stage]');
+      const mapPhoto = root.querySelector('[data-intro-map-photo]');
       const outlinePath = root.querySelector('[data-intro-outline-path]');
+      const dhakaPin = root.querySelector('[data-intro-dhaka-pin]');
       const lockupItems = root.querySelectorAll('[data-intro-lockup-item]');
+      const progressBar = root.querySelector('[data-intro-progress-bar]');
       const telemetryItems = root.querySelectorAll('[data-intro-telemetry]');
+      const apertureBloom = root.querySelector('[data-intro-aperture-bloom]');
+      const bloomPhoto = root.querySelector('[data-intro-bloom-photo]');
       const counterEl = root.querySelector('[data-intro-counter]');
-      const originStr = `${mapGeometry.anchorX} ${mapGeometry.anchorY}`;
 
       gsap.set(root, { opacity: replayNonce > 0 ? 0 : 1, force3D: true });
-      gsap.set(crossX, { scaleX: 0, opacity: 1, transformOrigin: '50% 50%', force3D: true });
-      gsap.set(crossY, { scaleY: 0, opacity: 1, transformOrigin: '50% 50%', force3D: true });
-      gsap.set(heroPhoto, { opacity: 0, scale: 1.1, force3D: true });
-      gsap.set(portalCutout, { scale: 1, svgOrigin: originStr, force3D: true });
-      gsap.set(outlineGroup, { scale: 1, svgOrigin: originStr, force3D: true });
+      gsap.set(corners, { opacity: 0, y: 6, force3D: true });
+      gsap.set(mapStage, { scale: 1, opacity: 1, transformOrigin: `${mapGeometry.bloomPctX}% ${mapGeometry.bloomPctY}%`, force3D: true });
+      gsap.set(mapPhoto, { opacity: 0, scale: 1.06, transformOrigin: '50% 50%', force3D: true });
+      gsap.set(dhakaPin, { scale: 0, transformOrigin: '50% 50%', force3D: true });
       gsap.set(lockupItems, { yPercent: 105, opacity: 0, force3D: true });
-      gsap.set(telemetryItems, { opacity: 0.9, y: 0, force3D: true });
+      gsap.set(progressBar, { scaleX: 0, transformOrigin: 'left center', force3D: true });
+      gsap.set(telemetryItems, { opacity: 0.85, y: 0, force3D: true });
+      gsap.set(bloomPhoto, { scale: 1.09, force3D: true });
+
+      if (apertureBloom) {
+        apertureBloom.style.clipPath = `circle(0% at ${mapGeometry.bloomPctX}% ${mapGeometry.bloomPctY}%)`;
+      }
 
       if (outlinePath) {
         const totalLen = Math.max(outlinePath.getTotalLength?.() || 1800, 1);
         gsap.set(outlinePath, {
           strokeDasharray: totalLen,
           strokeDashoffset: totalLen,
-          opacity: 0.9,
+          opacity: 0.95,
         });
       }
-      if (counterEl) {
-        counterEl.textContent = '00';
-      }
+      if (counterEl) counterEl.textContent = '00';
     }, rootRef);
     return () => ctx.revert();
   }, [visible, replayNonce, mapGeometry]);
 
-  // 3.0s Coordinated Master Choreography
+  // 2.9s Weighted Cartographic Lens Master Timeline
   useLayoutEffect(() => {
     if (!visible || !readyToPlay || !rootRef.current) return undefined;
 
@@ -457,7 +355,6 @@ export function SeamlessIntro() {
       return undefined;
     }
 
-    cancelledRef.current = false;
     exitedRef.current = false;
     revealFiredRef.current = false;
     handoffFiredRef.current = false;
@@ -468,47 +365,28 @@ export function SeamlessIntro() {
 
     const ctx = gsap.context(() => {
       const root = rootRef.current;
-      const crossX = root.querySelector('[data-intro-crosshair-x]');
-      const crossY = root.querySelector('[data-intro-crosshair-y]');
-      const heroPhoto = root.querySelector('[data-intro-hero-photo]');
-      const portalCutout = root.querySelector('[data-intro-portal-cutout]');
-      const outlineGroup = root.querySelector('[data-intro-outline-group]');
+      const corners = root.querySelectorAll('[data-intro-corner]');
+      const mapStage = root.querySelector('[data-intro-map-stage]');
+      const mapPhoto = root.querySelector('[data-intro-map-photo]');
       const outlinePath = root.querySelector('[data-intro-outline-path]');
+      const dhakaPin = root.querySelector('[data-intro-dhaka-pin]');
       const lockupItems = root.querySelectorAll('[data-intro-lockup-item]');
+      const progressBar = root.querySelector('[data-intro-progress-bar]');
       const telemetryItems = root.querySelectorAll('[data-intro-telemetry]');
       const skipBtn = root.querySelector('[data-intro-skip]');
+      const apertureBloom = root.querySelector('[data-intro-aperture-bloom]');
+      const bloomPhoto = root.querySelector('[data-intro-bloom-photo]');
       const counterEl = root.querySelector('[data-intro-counter]');
 
-      const originStr = `${mapGeometry.anchorX} ${mapGeometry.anchorY}`;
-      const promoted = [
-        root,
-        crossX,
-        crossY,
-        heroPhoto,
-        portalCutout,
-        outlineGroup,
-        ...lockupItems,
-        ...telemetryItems,
-      ].filter(Boolean);
-
-      promoted.forEach((el) => {
-        el.style.willChange = 'transform, opacity';
-      });
-      clearWillChangeRef.current = () => {
-        promoted.forEach((el) => {
-          if (el) el.style.willChange = 'auto';
-        });
-      };
-
       const progressProxy = { value: 0 };
+      const bloomProxy = { r: 0 };
       const tl = gsap.timeline({ onComplete: finishIntro });
       tlRef.current = tl;
 
-      const t0 = replayNonce > 0 ? 0.18 : 0;
+      const t0 = replayNonce > 0 ? 0.16 : 0;
 
       if (replayNonce > 0) {
-        tl.to(root, { opacity: 1, duration: 0.16, ease: 'power2.out', force3D: true }, 0);
-        // Reset scroll quietly to top behind the solid obsidian curtain before replay begins
+        tl.to(root, { opacity: 1, duration: 0.15, ease: 'power2.out', force3D: true }, 0);
         tl.call(
           () => {
             const lenis = getLenis();
@@ -517,27 +395,19 @@ export function SeamlessIntro() {
             ScrollTrigger.refresh();
           },
           null,
-          0.17
+          0.15
         );
       }
 
-      /* BEAT 1 — Cartographic Map Draw (0.00s -> 1.10s) */
+      /* BEAT 1 — Precision Map Silhouette & Editorial Framing (0.00s -> 1.05s) */
       tl.to(
-        crossX,
+        corners,
         {
-          scaleX: 1,
+          opacity: 0.72,
+          y: 0,
           duration: 0.6,
-          ease: 'power3.out',
-          force3D: true,
-        },
-        t0
-      );
-      tl.to(
-        crossY,
-        {
-          scaleY: 1,
-          duration: 0.6,
-          ease: 'power3.out',
+          stagger: 0.06,
+          ease: 'expo.out',
           force3D: true,
         },
         t0
@@ -548,19 +418,41 @@ export function SeamlessIntro() {
           outlinePath,
           {
             strokeDashoffset: 0,
-            duration: 1.05,
+            duration: 1.0,
             ease: 'power3.inOut',
           },
           t0 + 0.04
         );
       }
 
+      tl.to(
+        dhakaPin,
+        {
+          scale: 1,
+          duration: 0.55,
+          ease: 'expo.out',
+          force3D: true,
+        },
+        t0 + 0.42
+      );
+
+      tl.to(
+        progressBar,
+        {
+          scaleX: 1,
+          duration: 1.88,
+          ease: 'power2.inOut',
+          force3D: true,
+        },
+        t0 + 0.04
+      );
+
       if (counterEl) {
         tl.to(
           progressProxy,
           {
             value: 100,
-            duration: 1.98,
+            duration: 1.88,
             ease: 'power2.inOut',
             onUpdate: () => {
               counterEl.textContent = String(Math.round(progressProxy.value)).padStart(2, '0');
@@ -570,28 +462,28 @@ export function SeamlessIntro() {
         );
       }
 
-      /* BEAT 2 — Living Hero Fill & Custom Brand Lockup Reveal (1.00s -> 2.05s) */
+      /* BEAT 2 — Living Interior Glow & Bespoke Logo Lockup (0.95s -> 1.95s) */
       tl.to(
-        heroPhoto,
+        mapPhoto,
         {
-          opacity: 1,
-          scale: 1.04,
+          opacity: 0.92,
+          scale: 1.0,
           duration: 0.85,
-          ease: 'power3.out',
+          ease: 'expo.out',
           force3D: true,
         },
-        t0 + 1.0
+        t0 + 0.95
       );
 
       if (outlinePath) {
         tl.to(
           outlinePath,
           {
-            opacity: 0.35,
-            duration: 0.72,
+            opacity: 0.45,
+            duration: 0.65,
             ease: 'power2.out',
           },
-          t0 + 1.04
+          t0 + 1.0
         );
       }
 
@@ -601,96 +493,86 @@ export function SeamlessIntro() {
           yPercent: 0,
           opacity: 1,
           duration: 0.75,
-          stagger: 0.08,
-          ease: 'power4.out',
+          stagger: 0.07,
+          ease: 'expo.out',
           force3D: true,
         },
-        t0 + 1.05
+        t0 + 0.98
       );
 
-      /* BEAT 3 — Map-Portal Expansion Into Live Hero (2.05s -> 3.05s) */
+      /* BEAT 3 — Silky Aperture Bloom into Live Hero (1.95s -> 2.90s) */
       tl.to(
-        [...lockupItems, ...telemetryItems, skipBtn],
+        [...lockupItems, ...corners, ...telemetryItems, skipBtn],
         {
-          y: -12,
+          y: -10,
           opacity: 0,
-          duration: 0.3,
+          duration: 0.32,
           ease: 'power3.in',
           force3D: true,
         },
-        t0 + 2.02
+        t0 + 1.95
       );
 
+      const bloomAt = t0 + 1.98;
+      const bloomDuration = 0.95;
+
       tl.to(
-        [crossX, crossY],
+        mapStage,
         {
+          scale: 1.38,
           opacity: 0,
-          duration: 0.28,
-          ease: 'power2.in',
-        },
-        t0 + 2.02
-      );
-
-      const expandAt = t0 + 2.08;
-      const expandDuration = 0.95;
-
-      tl.to(
-        portalCutout,
-        {
-          scale: mapGeometry.portalScaleTarget,
-          svgOrigin: originStr,
-          duration: expandDuration,
-          ease: 'power4.inOut',
+          duration: 0.75,
+          ease: 'power3.inOut',
           force3D: true,
         },
-        expandAt
+        bloomAt
       );
 
-      tl.to(
-        outlineGroup,
-        {
-          scale: mapGeometry.portalScaleTarget,
-          svgOrigin: originStr,
-          duration: expandDuration,
-          ease: 'power4.inOut',
-          force3D: true,
-        },
-        expandAt
-      );
-
-      if (outlinePath) {
+      if (apertureBloom) {
         tl.to(
-          outlinePath,
+          bloomProxy,
           {
-            opacity: 0,
-            duration: 0.42,
-            ease: 'power2.in',
+            r: 150,
+            duration: bloomDuration,
+            ease: 'power4.inOut',
+            onUpdate: () => {
+              apertureBloom.style.clipPath = `circle(${bloomProxy.r.toFixed(2)}% at ${mapGeometry.bloomPctX}% ${mapGeometry.bloomPctY}%)`;
+            },
           },
-          expandAt + 0.08
+          bloomAt
         );
       }
 
-      // Momentum Handoff ("-=0.45" relative to expand end): glide Navbar + Hero manifesto into expansion tail
-      tl.call(fireReveal, null, expandAt + expandDuration - 0.45);
+      tl.to(
+        bloomPhoto,
+        {
+          scale: 1.04,
+          duration: bloomDuration,
+          ease: 'power4.inOut',
+          force3D: true,
+        },
+        bloomAt
+      );
 
-      // Clean pixel-identical cross-dissolve once map portal clears viewport edges
+      // Momentum handoff ("-=0.45") directly into the aperture bloom's tail
+      tl.call(fireReveal, null, bloomAt + bloomDuration - 0.45);
+
+      // Clean pixel-identical cross-dissolve into live Hero
       tl.to(
         root,
         {
           opacity: 0,
-          duration: 0.18,
+          duration: 0.16,
           ease: 'power2.out',
           force3D: true,
         },
-        expandAt + expandDuration - 0.04
+        bloomAt + bloomDuration - 0.04
       );
     }, rootRef);
 
     return () => {
-      cancelledRef.current = true;
       tlRef.current?.kill();
       tlRef.current = null;
-      clearWillChangeRef.current();
       ctx.revert();
     };
   }, [visible, readyToPlay, replayNonce, mapGeometry, fireReveal, finishIntro]);
@@ -701,110 +583,79 @@ export function SeamlessIntro() {
     <div
       ref={rootRef}
       data-seamless-intro
-      data-intro-mode="bangladesh-map-portal"
+      data-intro-mode="cartographic-lens"
       role="presentation"
       className="fixed inset-0 z-[95] overflow-hidden bg-[#07080A] select-none"
     >
-      {/* Layer 1: Exact Page 1 Hero Photography + Vignette Stack (revealed cleanly through map mask) */}
+      {/* Layer 1: Architectural Corner Coordinates */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] md:-inset-4"
+        className="pointer-events-none fixed inset-x-5 top-5 z-[4] flex items-center justify-between font-mono text-[10px] tracking-[0.22em] text-white/65 uppercase tabular-nums sm:inset-x-10 sm:top-7"
       >
-        <div
-          data-intro-hero-photo
-          className="relative h-full w-full will-change-transform"
-        >
-          <img
-            src={heroUrl}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-            draggable={false}
-            className="h-full w-full object-cover object-center"
-          />
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(to bottom, rgba(10, 10, 11, 0.62) 0%, rgba(10, 10, 11, 0.34) 42%, rgba(10, 10, 11, 0.48) 72%, rgba(10, 10, 11, 0.90) 100%)',
-            }}
-          />
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0.14) 30%, rgba(10, 10, 11, 0.72) 100%)',
-            }}
-          />
-        </div>
+        <span data-intro-corner>23.6850° N · BENGAL DELTA</span>
+        <span data-intro-corner>90.3563° E · 08 DIVISIONS</span>
       </div>
 
-      {/* Layer 2: Full-Viewport SVG Portal Mask & Cartographic Outer Contour */}
-      <svg
+      {/* Layer 2: Static-Bounds Cartographic Map Stage (zero giant SVG mask zoom) */}
+      <div
+        data-intro-map-stage
         aria-hidden="true"
-        viewBox={`0 0 ${mapGeometry.vw} ${mapGeometry.vh}`}
-        preserveAspectRatio="none"
-        className="pointer-events-none fixed inset-0 z-[2] h-full w-full"
+        className="pointer-events-none fixed inset-0 z-[2] will-change-transform"
       >
-        <defs>
-          <mask id="db-bangladesh-portal-mask">
-            <rect x="0" y="0" width={mapGeometry.vw} height={mapGeometry.vh} fill="#FFFFFF" />
-            <g data-intro-portal-cutout>
-              <path
-                d={mapGeometry.fillPathD}
-                fill="#000000"
-                stroke="#000000"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
-              />
-            </g>
-          </mask>
-        </defs>
+        <svg
+          viewBox={`0 0 ${mapGeometry.vw} ${mapGeometry.vh}`}
+          preserveAspectRatio="none"
+          className="h-full w-full"
+        >
+          <defs>
+            <clipPath id="db-cartographic-fill-clip">
+              <path d={mapGeometry.fillPathD} />
+            </clipPath>
+          </defs>
 
-        <rect
-          x="0"
-          y="0"
-          width={mapGeometry.vw}
-          height={mapGeometry.vh}
-          fill="#07080A"
-          mask="url(#db-bangladesh-portal-mask)"
-        />
+          {/* Subtle living Hero photograph glowing softly inside real Bangladesh silhouette */}
+          <g clipPath="url(#db-cartographic-fill-clip)">
+            <image
+              data-intro-map-photo
+              href={heroUrl}
+              x={mapGeometry.x0}
+              y={mapGeometry.y0}
+              width={mapGeometry.mapW}
+              height={mapGeometry.mapH}
+              preserveAspectRatio="xMidYMid slice"
+            />
+          </g>
 
-        <g data-intro-outline-group>
+          {/* Real d3-geo exterior national boundary drawn smoothly via strokeDashoffset */}
           <path
             data-intro-outline-path
             d={mapGeometry.outlinePathD}
             fill="none"
             stroke="#F5F5F4"
-            strokeWidth="1.4"
+            strokeWidth="1.25"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-        </g>
-      </svg>
 
-      {/* Layer 3: Subtle Architectural Crosshair Hairlines */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[3]">
-        <div
-          data-intro-crosshair-x
-          className="absolute inset-x-0 h-px bg-white/10"
-          style={{ top: `${mapGeometry.centerY}px` }}
-        />
-        <div
-          data-intro-crosshair-y
-          className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-white/10"
-        />
+          {/* Subtle muted-crimson Dhaka pinpoint (scale 0 -> 1, zero pulsing) */}
+          <circle
+            data-intro-dhaka-pin
+            cx={mapGeometry.dhakaX}
+            cy={mapGeometry.dhakaY}
+            r="3.4"
+            fill="#C8102E"
+          />
+        </svg>
       </div>
 
-      {/* Layer 4: Bespoke Custom Logo Emblem & Editorial Brand Lockup */}
+      {/* Layer 3: Bespoke Custom Logo Mark & Masked Editorial Brand Lockup */}
       <div
         data-intro-lockup
         className="pointer-events-none fixed inset-x-0 z-[4] flex flex-col items-center px-6 text-center"
         style={{ top: `${mapGeometry.lockupTop}px` }}
       >
         <div className="overflow-hidden pb-1">
-          <div data-intro-lockup-item className="flex justify-center">
+          <div data-intro-lockup-item className="flex justify-center will-change-transform">
             <BrandLogoMark size={44} className="text-[#F5F5F4]" />
           </div>
         </div>
@@ -812,58 +663,102 @@ export function SeamlessIntro() {
         <div className="mt-3.5 overflow-hidden pb-[0.16em] -mb-[0.16em]">
           <p
             data-intro-lockup-item
-            className="text-[13px] font-medium uppercase tracking-[0.34em] leading-[1.15] text-[#F5F5F4] md:text-[15px]"
+            className="text-[13px] font-medium uppercase tracking-[0.34em] leading-[1.15] text-[#F5F5F4] will-change-transform md:text-[15px]"
           >
             DISCOVER BANGLADESH
           </p>
         </div>
 
-        <div className="mt-2.5 overflow-hidden pb-[0.22em] -mb-[0.22em]">
+        <div className="mt-2.5 overflow-hidden pb-[0.16em] -mb-[0.16em]">
           <div
             data-intro-lockup-item
-            className="flex flex-wrap items-center justify-center gap-3 text-white/75"
+            className="flex flex-wrap items-center justify-center gap-3 text-white/75 will-change-transform"
           >
             <span
-              className="text-[15px] font-medium leading-[1.35] tracking-[0.06em] text-[#F5F5F4]/85 md:text-[17px]"
+              className="text-[15px] font-medium leading-[1.35] tracking-[0.06em] text-[#F5F5F4]/90 md:text-[17px]"
               style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
             >
               বাংলাদেশ
             </span>
             <span className="h-3 w-px bg-white/25" aria-hidden="true" />
             <span className="font-mono text-[10px] tracking-[0.22em] text-white/65">
-              23.6850° N · 90.3563° E
+              VISUAL ATLAS · 2026
             </span>
           </div>
         </div>
       </div>
 
-      {/* Layer 5: Quiet Bottom-Edge Telemetry Bar & Skip Control */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[5] flex items-center justify-between px-5 sm:bottom-7 sm:px-10">
-        <span
-          data-intro-telemetry
-          className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/60"
-        >
-          VISUAL ATLAS · 08 DIVISIONS
-        </span>
+      {/* Layer 4: Quiet Bottom Hairline Progress Rail, Counter & Skip Control */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[5] px-5 sm:bottom-7 sm:px-10">
+        <div className="mb-3 flex items-center justify-between">
+          <span
+            data-intro-telemetry
+            className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/60"
+          >
+            CARTOGRAPHIC ATLAS
+          </span>
 
-        <span
-          data-intro-telemetry
-          data-intro-counter
-          className="font-mono text-[11px] font-medium tracking-[0.22em] text-white/65"
-          style={{ fontVariantNumeric: 'tabular-nums' }}
-        >
-          00
-        </span>
+          <span
+            data-intro-telemetry
+            data-intro-counter
+            className="font-mono text-[11px] font-medium tracking-[0.22em] text-white/75 tabular-nums"
+          >
+            00
+          </span>
 
-        <button
-          type="button"
-          data-intro-skip
-          onClick={handleSkip}
-          aria-label="Skip intro"
-          className="pointer-events-auto rounded-md px-2.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-white opacity-45 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:text-[11px]"
-        >
-          Skip
-        </button>
+          <button
+            type="button"
+            data-intro-skip
+            onClick={handleSkip}
+            aria-label="Skip intro"
+            className="pointer-events-auto rounded-md px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-white opacity-55 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:text-[11px]"
+          >
+            Skip
+          </button>
+        </div>
+
+        <div data-intro-telemetry className="h-px w-full overflow-hidden bg-white/12">
+          <div
+            data-intro-progress-bar
+            className="h-full w-full origin-left bg-[#F5F5F4]/75 will-change-transform"
+          />
+        </div>
+      </div>
+
+      {/* Layer 5: Single-Layer GPU Circular Aperture Bloom into Exact Page 1 Hero */}
+      <div
+        data-intro-aperture-bloom
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[6] overflow-hidden will-change-[clip-path]"
+        style={{ clipPath: `circle(0% at ${mapGeometry.bloomPctX}% ${mapGeometry.bloomPctY}%)` }}
+      >
+        <div className="relative h-full w-full md:-inset-4 md:absolute">
+          <div data-intro-bloom-photo className="relative h-full w-full will-change-transform">
+            <img
+              src={heroUrl}
+              alt=""
+              loading="eager"
+              fetchPriority="high"
+              decoding="sync"
+              draggable={false}
+              className="h-full w-full object-cover object-center"
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to bottom, rgba(10, 10, 11, 0.62) 0%, rgba(10, 10, 11, 0.34) 42%, rgba(10, 10, 11, 0.48) 72%, rgba(10, 10, 11, 0.90) 100%)',
+              }}
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0.14) 30%, rgba(10, 10, 11, 0.72) 100%)',
+              }}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

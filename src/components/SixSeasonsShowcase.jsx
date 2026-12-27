@@ -370,7 +370,7 @@ export function SixSeasonsShowcase() {
       y: top,
       height,
       duration: 0.45,
-      ease: 'power3.out',
+      ease: 'expo.out',
       overwrite: 'auto',
     });
   }, [activeIndex]);
@@ -394,8 +394,8 @@ export function SixSeasonsShowcase() {
     stage.style.clipPath = 'inset(100% 0% 0% 0%)';
     clipTweenRef.current = gsap.to(proxy, {
       top: 0,
-      duration: 0.72,
-      ease: 'power4.out',
+      duration: 0.65,
+      ease: 'power3.inOut',
       onUpdate: () => {
         if (!activeStageRef.current) return;
         activeStageRef.current.style.clipPath =
@@ -408,8 +408,8 @@ export function SixSeasonsShowcase() {
 
     gsap.fromTo(
       img,
-      { scale: 1.08 },
-      { scale: 1, duration: 0.9, ease: 'power3.out', force3D: true, overwrite: 'auto' }
+      { scale: 1.06 },
+      { scale: 1, duration: 0.75, ease: 'expo.out', force3D: true, overwrite: 'auto' }
     );
   }, [activeIndex, prevIndex]);
 

@@ -72,7 +72,7 @@ export function Footer() {
             scale: 1,
             opacity: 1,
             duration: 0.78,
-            ease: 'power3.out',
+            ease: 'expo.out',
             immediateRender: false,
             clearProps: 'transform,opacity',
             scrollTrigger: { trigger: scope, start: 'top 98%', once: true, fastScrollEnd: true },
@@ -104,9 +104,9 @@ export function Footer() {
           {
             y: 0,
             opacity: 1,
-            duration: 0.48,
+            duration: 0.56,
             stagger: 0.035,
-            ease: 'power3.out',
+            ease: 'expo.out',
             immediateRender: false,
             clearProps: 'transform,opacity',
             scrollTrigger: { trigger: scope, start: 'top 98%', once: true, fastScrollEnd: true },
@@ -121,7 +121,7 @@ export function Footer() {
           trigger: scope,
           start: 'top 96%',
           end: 'bottom-=16 bottom',
-          scrub: 1,
+          scrub: 0.75,
         },
       });
 

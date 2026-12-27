@@ -79,7 +79,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
           trigger: banner,
           start: 'top 95%',
           end: 'bottom 20%',
-          scrub: 0.8,
+          scrub: 0.75,
         },
       });
 
@@ -92,8 +92,8 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       if (bgScrub) {
         innerScrubTl.fromTo(
           bgScrub,
-          { yPercent: -10, scale: 1.14 },
-          { yPercent: 10, scale: 1.04, immediateRender: false },
+          { yPercent: -8, scale: 1.12 },
+          { yPercent: 8, scale: 1.04, immediateRender: false },
           0
         );
       }
@@ -219,14 +219,12 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       if (baseWraps.length === 0) return;
 
       baseWraps.forEach((wrap) => {
-        const shutter = wrap.querySelector('[data-card-shutter]');
         const shutterImg = wrap.querySelector('[data-card-shutter-img]');
         const caption = wrap.querySelector('[data-card-caption]');
 
-        gsap.set(wrap, { y: 24, opacity: 0 });
-        if (shutter) gsap.set(shutter, { clipPath: 'inset(8% 0% 0% 0% round 1rem 1rem 0 0)' });
-        if (shutterImg) gsap.set(shutterImg, { scale: 1.12 });
-        if (caption) gsap.set(caption, { y: 12, opacity: 0 });
+        gsap.set(wrap, { y: 26, opacity: 0 });
+        if (shutterImg) gsap.set(shutterImg, { scale: 1.08 });
+        if (caption) gsap.set(caption, { y: 10, opacity: 0 });
       });
 
       const revealed = new WeakSet();
@@ -235,36 +233,24 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
         if (pending.length === 0) return;
         pending.forEach((w) => revealed.add(w));
 
-        const shutters = pending.map((w) => w.querySelector('[data-card-shutter]')).filter(Boolean);
         const shutterImgs = pending.map((w) => w.querySelector('[data-card-shutter-img]')).filter(Boolean);
         const captions = pending.map((w) => w.querySelector('[data-card-caption]')).filter(Boolean);
 
         gsap.to(pending, {
           y: 0,
           opacity: 1,
-          duration: 0.62,
-          stagger: 0.06,
+          duration: 0.75,
+          stagger: 0.055,
           ease: 'power3.out',
           overwrite: 'auto',
           clearProps: 'transform,opacity',
         });
 
-        if (shutters.length > 0) {
-          gsap.to(shutters, {
-            clipPath: 'inset(0% 0% 0% 0% round 1rem 1rem 0 0)',
-            duration: 0.72,
-            stagger: 0.06,
-            ease: 'power3.out',
-            overwrite: 'auto',
-            clearProps: 'clipPath',
-          });
-        }
-
         if (shutterImgs.length > 0) {
           gsap.to(shutterImgs, {
             scale: 1,
-            duration: 0.8,
-            stagger: 0.06,
+            duration: 0.78,
+            stagger: 0.055,
             ease: 'power3.out',
             overwrite: 'auto',
             clearProps: 'transform',
@@ -275,10 +261,10 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
           gsap.to(captions, {
             y: 0,
             opacity: 1,
-            duration: 0.56,
-            delay: 0.08,
-            stagger: 0.06,
-            ease: 'power3.out',
+            duration: 0.58,
+            delay: 0.06,
+            stagger: 0.055,
+            ease: 'expo.out',
             overwrite: 'auto',
             clearProps: 'transform,opacity',
           });
@@ -344,46 +330,31 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       const extraWraps = [...scope.querySelectorAll('[data-spot-card-wrap]')].slice(DEFAULT_VISIBLE);
       if (extraWraps.length > 0) {
         extraCtxRef.current = gsap.context(() => {
-          const shutters = extraWraps.map((w) => w.querySelector('[data-card-shutter]')).filter(Boolean);
           const shutterImgs = extraWraps.map((w) => w.querySelector('[data-card-shutter-img]')).filter(Boolean);
           const captions = extraWraps.map((w) => w.querySelector('[data-card-caption]')).filter(Boolean);
 
           gsap.fromTo(
             extraWraps,
-            { y: 24, opacity: 0 },
+            { y: 26, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.58,
-              stagger: 0.06,
+              duration: 0.75,
+              stagger: 0.055,
               ease: 'power3.out',
               overwrite: 'auto',
               clearProps: 'transform,opacity',
             }
           );
 
-          if (shutters.length > 0) {
-            gsap.fromTo(
-              shutters,
-              { clipPath: 'inset(8% 0% 0% 0% round 1rem 1rem 0 0)' },
-              {
-                clipPath: 'inset(0% 0% 0% 0% round 1rem 1rem 0 0)',
-                duration: 0.7,
-                stagger: 0.06,
-                ease: 'power3.out',
-                clearProps: 'clipPath',
-              }
-            );
-          }
-
           if (shutterImgs.length > 0) {
             gsap.fromTo(
               shutterImgs,
-              { scale: 1.12 },
+              { scale: 1.08 },
               {
                 scale: 1,
                 duration: 0.78,
-                stagger: 0.06,
+                stagger: 0.055,
                 ease: 'power3.out',
                 clearProps: 'transform',
               }
@@ -393,14 +364,14 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
           if (captions.length > 0) {
             gsap.fromTo(
               captions,
-              { y: 12, opacity: 0 },
+              { y: 10, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.54,
-                delay: 0.08,
-                stagger: 0.06,
-                ease: 'power3.out',
+                duration: 0.58,
+                delay: 0.06,
+                stagger: 0.055,
+                ease: 'expo.out',
                 clearProps: 'transform,opacity',
               }
             );

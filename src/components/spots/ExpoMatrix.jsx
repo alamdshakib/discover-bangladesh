@@ -103,61 +103,57 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
 
       if (pendingCards.length > 0) {
         pendingCards.forEach((card) => {
-          const shutter = card.querySelector('[data-card-shutter]');
           const shutterImg = card.querySelector('[data-card-shutter-img]');
-          gsap.set(card, { y: 24, opacity: 0 });
-          if (shutter) gsap.set(shutter, { clipPath: 'inset(8% 0% 0% 0% round 1rem)' });
-          if (shutterImg) gsap.set(shutterImg, { scale: 1.12 });
+          gsap.set(card, { y: 26, opacity: 0 });
+          if (shutterImg) gsap.set(shutterImg, { scale: 1.08 });
         });
+
+        const revealExpoBatch = (batch) => {
+          const remaining = batch.filter((c) => {
+            const id = c.getAttribute('data-flip-id');
+            return id && !revealedIdsRef.current.has(id);
+          });
+          if (remaining.length === 0) return;
+          remaining.forEach((c) => {
+            const id = c.getAttribute('data-flip-id');
+            if (id) revealedIdsRef.current.add(id);
+          });
+
+          const shutterImgs = remaining.map((c) => c.querySelector('[data-card-shutter-img]')).filter(Boolean);
+
+          gsap.to(remaining, {
+            y: 0,
+            opacity: 1,
+            duration: 0.75,
+            stagger: 0.05,
+            ease: 'power3.out',
+            overwrite: 'auto',
+            clearProps: 'transform,opacity',
+          });
+
+          if (shutterImgs.length > 0) {
+            gsap.to(shutterImgs, {
+              scale: 1,
+              duration: 0.78,
+              stagger: 0.05,
+              ease: 'power3.out',
+              overwrite: 'auto',
+              clearProps: 'transform',
+            });
+          }
+        };
 
         ScrollTrigger.batch(pendingCards, {
           start: 'top 95%',
           once: true,
           interval: 0.08,
           batchMax: 6,
-          onEnter: (batch) => {
-            const shutters = batch.map((c) => c.querySelector('[data-card-shutter]')).filter(Boolean);
-            const shutterImgs = batch.map((c) => c.querySelector('[data-card-shutter-img]')).filter(Boolean);
-
-            gsap.to(batch, {
-              y: 0,
-              opacity: 1,
-              duration: 0.56,
-              stagger: 0.05,
-              ease: 'power3.out',
-              overwrite: 'auto',
-              clearProps: 'transform,opacity',
-              onComplete: () => {
-                batch.forEach((c) => {
-                  const id = c.getAttribute('data-flip-id');
-                  if (id) revealedIdsRef.current.add(id);
-                });
-              },
-            });
-
-            if (shutters.length > 0) {
-              gsap.to(shutters, {
-                clipPath: 'inset(0% 0% 0% 0% round 1rem)',
-                duration: 0.65,
-                stagger: 0.05,
-                ease: 'power3.out',
-                overwrite: 'auto',
-                clearProps: 'clipPath',
-              });
-            }
-
-            if (shutterImgs.length > 0) {
-              gsap.to(shutterImgs, {
-                scale: 1,
-                duration: 0.72,
-                stagger: 0.05,
-                ease: 'power3.out',
-                overwrite: 'auto',
-                clearProps: 'transform',
-              });
-            }
-          },
+          onEnter: revealExpoBatch,
+          onEnterBack: revealExpoBatch,
         });
+
+        const alreadyVisible = pendingCards.filter((c) => c.getBoundingClientRect().top < window.innerHeight * 0.96);
+        if (alreadyVisible.length > 0) revealExpoBatch(alreadyVisible);
       }
 
       cards.forEach((card) => {

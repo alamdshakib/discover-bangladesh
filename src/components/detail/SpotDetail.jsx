@@ -473,14 +473,14 @@ function DetailDialog() {
       if (isDesktop) {
         gsap.fromTo(
           panelRef.current,
-          { opacity: 0, y: 38, scale: 0.92 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.68 * d, ease: 'back.out(1.25)', clearProps: 'transform' }
+          { opacity: 0, y: 16, scale: 0.96 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.45 * d, ease: 'power4.out', clearProps: 'transform,opacity' }
         );
       } else {
         gsap.fromTo(
           panelRef.current,
           { yPercent: 100, y: 0 },
-          { yPercent: 0, duration: 0.62 * d, ease: 'expo.out', clearProps: 'transform' }
+          { yPercent: 0, duration: 0.56 * d, ease: 'expo.out', clearProps: 'transform' }
         );
       }
     });
@@ -497,14 +497,14 @@ function DetailDialog() {
       const thumbs = contentRef.current.querySelectorAll('[data-detail-thumb]');
       gsap.fromTo(
         items,
-        { y: 20, opacity: 0 },
+        { y: 14, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.52,
+          duration: 0.48,
           stagger: 0.04,
-          delay: 0.12,
-          ease: 'power3.out',
+          delay: 0.08,
+          ease: 'expo.out',
           clearProps: 'transform,opacity',
         }
       );

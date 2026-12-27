@@ -234,16 +234,16 @@ html.dark {
 
 .sheet-starting-enter {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateX(0) scale(1);
   transition:
-    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @starting-style {
   .sheet-starting-enter {
     opacity: 0;
-    transform: translateX(28px);
+    transform: translateX(28px) scale(0.985);
   }
 }
 

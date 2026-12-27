@@ -175,10 +175,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
       if (cards.length > 0) {
         let cardsRevealed = false;
 
-        gsap.set(cards, { y: 28, opacity: 0 });
-        cards.forEach((el) => {
-          el.style.clipPath = 'inset(12% 0% 0% 0%)';
-        });
+        gsap.set(cards, { y: 26, opacity: 0 });
 
         const revealCards = () => {
           if (cardsRevealed) return;
@@ -187,28 +184,12 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
           gsap.to(cards, {
             y: 0,
             opacity: 1,
-            duration: 0.78,
-            stagger: 0.08,
-            ease: 'power3.out',
+            duration: 0.75,
+            stagger: 0.07,
+            ease: 'expo.out',
             force3D: true,
             overwrite: 'auto',
             clearProps: 'transform,opacity',
-          });
-
-          cards.forEach((el, idx) => {
-            const proxy = { top: 12 };
-            gsap.to(proxy, {
-              top: 0,
-              duration: 0.78,
-              delay: idx * 0.08,
-              ease: 'power3.out',
-              onUpdate: () => {
-                el.style.clipPath = proxy.top <= 0.05 ? 'none' : `inset(${proxy.top.toFixed(2)}% 0% 0% 0%)`;
-              },
-              onComplete: () => {
-                el.style.clipPath = 'none';
-              },
-            });
           });
         };
 
@@ -318,14 +299,14 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
           if (isActive) {
             gsap.fromTo(
               staggers,
-              { y: 18, opacity: 0 },
+              { y: 14, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.54,
-                stagger: 0.055,
-                delay: 0.14,
-                ease: 'power3.out',
+                duration: 0.52,
+                stagger: 0.05,
+                delay: 0.12,
+                ease: 'expo.out',
                 force3D: true,
                 overwrite: 'auto',
               }
