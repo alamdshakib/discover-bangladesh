@@ -1,94 +1,24 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { spotsData } from '@data';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useScrollLock } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, getLenis } from '@animations';
-import { getImageSrc } from '@utils';
-
-const HERO_SPOT_ID = 'sajek-valley';
-const CONTACT_SHEET_IDS = ['coxs-bazar', 'sundarbans', 'paharpur-buddhist-vihara'];
-
-function resolveHeroUrl(spot) {
-  if (!spot) return '';
-  return spot.images?.gallery?.[1] ?? spot.images?.cover ?? '';
-}
-
-function decodeImage(src, { highPriority = false } = {}) {
-  if (!src) return Promise.resolve(null);
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.decoding = 'async';
-    if (highPriority) img.fetchPriority = 'high';
-
-    let settled = false;
-    const done = (ok) => {
-      if (settled) return;
-      settled = true;
-      img.onload = null;
-      img.onerror = null;
-      resolve(ok && img.naturalWidth > 0 ? img : null);
-    };
-
-    img.onload = () => {
-      if (typeof img.decode === 'function') {
-        img.decode()
-          .then(() => done(true))
-          .catch(() => done(img.naturalWidth > 0));
-      } else {
-        done(true);
-      }
-    };
-    img.onerror = () => done(false);
-    img.src = src;
-
-    if (img.complete && img.naturalWidth > 0) {
-      if (typeof img.decode === 'function') {
-        img.decode()
-          .then(() => done(true))
-          .catch(() => done(true));
-      } else {
-        done(true);
-      }
-    }
-  });
-}
-
-function computePlateBounds(vw, vh) {
-  const isDesktop = vw >= 768;
-  let plateW = isDesktop
-    ? Math.min(420, Math.max(300, Math.round(vw * 0.28)))
-    : Math.min(300, Math.max(210, Math.round(vw * 0.62)));
-  let plateH = Math.round(plateW * 1.25);
-
-  const maxH = isDesktop ? Math.round(vh * 0.72) : Math.round(vh * 0.56);
-  if (plateH > maxH) {
-    plateH = maxH;
-    plateW = Math.round(plateH / 1.25);
-  }
-
-  const insetX = Math.max(0, Number(((vw - plateW) / 2).toFixed(1)));
-  const insetY = Math.max(0, Number(((vh - plateH) / 2).toFixed(1)));
-  const bottomStart = Math.max(insetY, Number((vh - insetY).toFixed(1)));
-
-  return { vw, vh, plateW, plateH, insetX, insetY, bottomStart, isDesktop };
-}
 
 /**
- * Museum-Grade "Editorial Gallery Plate" Opening Intro (~1.9s total, `#0E0E0E`):
- * - Strictly ONLY two visual elements: one sharp-edged centered photographic plate (`rounded-none`)
- *   and flanking split typography (`DISCOVER` / `BANGLADESH`).
- * - Beat 1 (0.00s -> 0.95s): Plate unveils from its bottom edge (`clip-path: inset`, `power4.inOut`)
- *   while flanking words rise from masked baselines (`expo.out`), cycling 3 high-contrast contact-sheet
- *   frames via crisp instant hard cuts (`0.16s`) onto the exact Page 1 Hero photograph.
- * - Beat 2 (0.95s -> 1.90s): Flanking words glide gently outward as the plate expands seamlessly
- *   edge-to-edge (`expo.inOut`), counter-scaling the Hero photo (`1.12 -> 1.04`) and handing
- *   momentum (`-=0.40`) straight into the live Navbar and Hero underneath.
+ * 3.75-second Zero-Cut 2.39:1 Anamorphic Film Intro (`z-[95]`):
+ * Transparent overlay mounted directly above the Hero's continuous live `<video>` stage.
+ * - Phase 1 (0.00s -> 1.30s): Solid matte-black anamorphic letterbox bars (`15vh` desktop)
+ *   frame the living aerial footage as vertical aperture shutters open cleanly from center.
+ * - Phase 2 (1.05s -> 2.55s): Pure film title card over live footage (`A VISUAL ARCHIVE` /
+ *   `BANGLADESH` breathing `0.18em -> 0.10em` / `বাংলাদেশ`).
+ * - Phase 3 (2.55s -> 3.75s): Title lifts and dissolves; matte-black bars retract smoothly
+ *   off-screen (`yPercent: -100` / `100`, `expo.inOut`), handing momentum (`-=0.45`) directly
+ *   to the Navbar and Hero headline over the exact same uninterrupted video.
  */
 export function SeamlessIntro() {
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined') return false;
     const shouldPlay = !window.matchMedia(MEDIA.reduceMotion).matches;
     window.__dbIntroState = shouldPlay ? 'playing' : 'done';
-    window.__dbIntroParting = true;
+    window.__dbIntroParting = !shouldPlay;
     window.__dbIntroRevealed = !shouldPlay;
     window.__dbIntroDone = !shouldPlay;
     return shouldPlay;
@@ -96,71 +26,52 @@ export function SeamlessIntro() {
   const [scrollLocked, setScrollLocked] = useState(true);
   const [readyToPlay, setReadyToPlay] = useState(false);
   const [replayNonce, setReplayNonce] = useState(0);
-  const [viewport, setViewport] = useState(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth || 1440 : 1440,
-    h: typeof window !== 'undefined' ? window.innerHeight || 900 : 900,
-  }));
 
   const rootRef = useRef(null);
   const tlRef = useRef(null);
+  const apertureFiredRef = useRef(false);
+  const partFiredRef = useRef(false);
   const revealFiredRef = useRef(false);
   const handoffFiredRef = useRef(false);
   const exitedRef = useRef(false);
 
   useScrollLock(visible && scrollLocked);
 
-  useEffect(() => {
+  // Mark <html> synchronously before paint while the full-bleed 2.39:1 intro is active
+  useLayoutEffect(() => {
     if (!visible) return undefined;
-    let rafId = 0;
-    const updateSize = () => {
-      rafId = 0;
-      setViewport((prev) => {
-        const nextW = window.innerWidth || prev.w;
-        const nextH = window.innerHeight || prev.h;
-        if (prev.w === nextW && prev.h === nextH) return prev;
-        return { w: nextW, h: nextH };
-      });
-    };
-    const onResize = () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      rafId = window.requestAnimationFrame(updateSize);
-    };
-    window.addEventListener('resize', onResize, { passive: true });
+    document.documentElement.setAttribute('data-intro-active', 'true');
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', onResize);
+      document.documentElement.removeAttribute('data-intro-active');
     };
   }, [visible]);
 
-  const frames = useMemo(() => {
-    const byId = Object.fromEntries(spotsData.map((s) => [s.id, s]));
-    const variant = viewport.w < 768 ? 'card' : 'full';
-    const heroSpot = byId[HERO_SPOT_ID] ?? spotsData[0];
-    const heroUrl = getImageSrc(resolveHeroUrl(heroSpot), variant);
-
-    const contactUrls = CONTACT_SHEET_IDS.map((id) => {
-      const sp = byId[id] ?? spotsData[0];
-      return getImageSrc(sp?.images?.cover ?? '', variant);
+  const fireAperture = useCallback(() => {
+    if (apertureFiredRef.current) return;
+    apertureFiredRef.current = true;
+    queueMicrotask(() => {
+      window.dispatchEvent(new CustomEvent('db:intro-aperture'));
     });
+  }, []);
 
-    return {
-      urls: [...contactUrls, heroUrl],
-      heroUrl,
-    };
-  }, [viewport.w]);
-
-  const bounds = useMemo(() => computePlateBounds(viewport.w, viewport.h), [viewport.w, viewport.h]);
+  const firePart = useCallback(() => {
+    if (partFiredRef.current) return;
+    partFiredRef.current = true;
+    window.__dbIntroParting = true;
+    queueMicrotask(() => {
+      window.dispatchEvent(new CustomEvent('db:intro-part'));
+    });
+  }, []);
 
   const fireReveal = useCallback(() => {
-    window.__dbIntroParting = true;
+    firePart();
     if (revealFiredRef.current) return;
     revealFiredRef.current = true;
     window.__dbIntroRevealed = true;
     queueMicrotask(() => {
-      window.dispatchEvent(new CustomEvent('db:intro-part'));
       window.dispatchEvent(new CustomEvent('db:intro-reveal'));
     });
-  }, []);
+  }, [firePart]);
 
   const fireHandoff = useCallback(() => {
     fireReveal();
@@ -185,19 +96,23 @@ export function SeamlessIntro() {
     });
   }, [fireHandoff]);
 
+  // Presenter Replay (`Shift + I`) without page reload
   useEffect(() => {
     const onReplay = () => {
       if (window.matchMedia(MEDIA.reduceMotion).matches) return;
       tlRef.current?.kill();
       tlRef.current = null;
       exitedRef.current = false;
+      apertureFiredRef.current = false;
+      partFiredRef.current = false;
       revealFiredRef.current = false;
       handoffFiredRef.current = false;
 
       window.__dbIntroState = 'playing';
-      window.__dbIntroParting = true;
+      window.__dbIntroParting = false;
       window.__dbIntroRevealed = false;
       window.__dbIntroDone = false;
+      document.documentElement.setAttribute('data-intro-active', 'true');
 
       setScrollLocked(true);
       setReadyToPlay(true);
@@ -210,34 +125,57 @@ export function SeamlessIntro() {
   }, []);
 
   useEffect(() => {
-    if (!visible) {
-      fireHandoff();
-    }
+    if (!visible) fireHandoff();
   }, [visible, fireHandoff]);
 
-  // Safety failsafe guarantees Lenis always unlocks even on stalled networks
+  // Hard 5.8s failsafe guarantees Lenis & body scroll always unlock
   useEffect(() => {
     if (!visible) return undefined;
-    const failsafeId = window.setTimeout(finishIntro, 3800);
+    const failsafeId = window.setTimeout(finishIntro, 5800);
     return () => {
       window.clearTimeout(failsafeId);
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
     };
   }, [visible, replayNonce, finishIntro]);
 
+  const handleSkip = useCallback(() => {
+    if (exitedRef.current) return;
+    tlRef.current?.kill();
+
+    const root = rootRef.current;
+    if (!root || window.matchMedia(MEDIA.reduceMotion).matches) {
+      finishIntro();
+      return;
+    }
+
+    const barTop = root.querySelector('[data-intro-bar-top]');
+    const barBottom = root.querySelector('[data-intro-bar-bottom]');
+    const shutterTop = root.querySelector('[data-intro-aperture-top]');
+    const shutterBottom = root.querySelector('[data-intro-aperture-bottom]');
+    const titleWrap = root.querySelector('[data-intro-title-card]');
+    const scrim = root.querySelector('[data-intro-scrim]');
+    const skipBtn = root.querySelector('[data-intro-skip]');
+
+    firePart();
+    fireReveal();
+
+    gsap.timeline({ onComplete: finishIntro })
+      .to([titleWrap, scrim, skipBtn], { opacity: 0, duration: 0.18, ease: 'power2.out' }, 0)
+      .to([shutterTop, shutterBottom], { scaleY: 0, duration: 0.25, ease: 'power3.out' }, 0)
+      .to(barTop, { yPercent: -100, duration: 0.35, ease: 'power3.inOut' }, 0)
+      .to(barBottom, { yPercent: 100, duration: 0.35, ease: 'power3.inOut' }, 0);
+  }, [firePart, fireReveal, finishIntro]);
+
   useEffect(() => {
     if (!visible) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        tlRef.current?.kill();
-        finishIntro();
-      }
+      if (e.key === 'Escape') handleSkip();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [visible, finishIntro]);
+  }, [visible, handleSkip]);
 
-  // Pre-Decode Guard: fonts + Hero photo + 3 contact-sheet frames (capped at 750ms)
+  // Brief fonts pre-guard (capped at 600ms) so film title renders crisply immediately
   useEffect(() => {
     if (!visible) return undefined;
     if (window.matchMedia(MEDIA.reduceMotion).matches) {
@@ -251,14 +189,11 @@ export function SeamlessIntro() {
     const fontsReady = document.fonts?.ready
       ? document.fonts.ready.catch(() => {})
       : Promise.resolve();
-    const imagesReady = Promise.all(
-      frames.urls.map((src, idx) => decodeImage(src, { highPriority: idx === frames.urls.length - 1 }))
-    );
     const capPromise = new Promise((resolve) => {
-      timeoutId = window.setTimeout(resolve, 750);
+      timeoutId = window.setTimeout(resolve, 600);
     });
 
-    Promise.race([Promise.all([fontsReady, imagesReady]), capPromise]).then(() => {
+    Promise.race([fontsReady, capPromise]).then(() => {
       window.clearTimeout(timeoutId);
       if (cancelled || exitedRef.current) return;
       setReadyToPlay(true);
@@ -268,38 +203,35 @@ export function SeamlessIntro() {
       cancelled = true;
       window.clearTimeout(timeoutId);
     };
-  }, [visible, frames.urls, finishIntro]);
+  }, [visible, finishIntro]);
 
-  // Initial resting geometry before timeline ticks
+  // Initial solid matte-black frame before timeline begins
   useLayoutEffect(() => {
     if (!visible || !rootRef.current) return undefined;
     const ctx = gsap.context(() => {
       const root = rootRef.current;
-      const plate = root.querySelector('[data-intro-plate]');
-      const photoStage = root.querySelector('[data-intro-photo-stage]');
-      const vignette = root.querySelector('[data-intro-vignette]');
-      const frameEls = root.querySelectorAll('[data-intro-frame]');
-      const wordLeft = root.querySelectorAll('[data-intro-word-left]');
-      const wordRight = root.querySelectorAll('[data-intro-word-right]');
+      const barTop = root.querySelector('[data-intro-bar-top]');
+      const barBottom = root.querySelector('[data-intro-bar-bottom]');
+      const shutterTop = root.querySelector('[data-intro-aperture-top]');
+      const shutterBottom = root.querySelector('[data-intro-aperture-bottom]');
+      const scrim = root.querySelector('[data-intro-scrim]');
+      const lines = root.querySelectorAll('[data-intro-line]');
+      const titleEl = root.querySelector('[data-intro-title]');
+      const skipBtn = root.querySelector('[data-intro-skip]');
 
-      gsap.set(root, { opacity: replayNonce > 0 ? 0 : 1, force3D: true });
-      gsap.set(photoStage, { scale: 1.12, force3D: true });
-      gsap.set(vignette, { opacity: 0.25 });
-      gsap.set(wordLeft, { x: 0, yPercent: 105, opacity: 0, force3D: true });
-      gsap.set(wordRight, { x: 0, yPercent: 105, opacity: 0, force3D: true });
-
-      frameEls.forEach((el, idx) => {
-        gsap.set(el, { opacity: idx === 0 ? 1 : 0 });
-      });
-
-      if (plate) {
-        plate.style.clipPath = `inset(${bounds.bottomStart}px ${bounds.insetX}px ${bounds.insetY}px ${bounds.insetX}px)`;
-      }
+      gsap.set(root, { opacity: 1 });
+      gsap.set([barTop, barBottom], { yPercent: 0, force3D: true });
+      gsap.set(shutterTop, { scaleY: 1, transformOrigin: '50% 0%', force3D: true });
+      gsap.set(shutterBottom, { scaleY: 1, transformOrigin: '50% 100%', force3D: true });
+      gsap.set(scrim, { opacity: 0 });
+      gsap.set(lines, { yPercent: 108, opacity: 0, force3D: true });
+      gsap.set(titleEl, { letterSpacing: '0.18em' });
+      gsap.set(skipBtn, { opacity: 0.55, y: 0 });
     }, rootRef);
     return () => ctx.revert();
-  }, [visible, replayNonce, bounds]);
+  }, [visible, replayNonce]);
 
-  // ~1.9s Editorial Gallery Plate Master Choreography
+  // Exact 3.75s 2.39:1 Anamorphic Cinema Master Timeline
   useLayoutEffect(() => {
     if (!visible || !readyToPlay || !rootRef.current) return undefined;
 
@@ -309,21 +241,26 @@ export function SeamlessIntro() {
     }
 
     exitedRef.current = false;
+    apertureFiredRef.current = false;
+    partFiredRef.current = false;
     revealFiredRef.current = false;
     handoffFiredRef.current = false;
     window.__dbIntroState = 'playing';
-    window.__dbIntroParting = true;
+    window.__dbIntroParting = false;
     window.__dbIntroRevealed = false;
     window.__dbIntroDone = false;
 
     const ctx = gsap.context(() => {
       const root = rootRef.current;
-      const plate = root.querySelector('[data-intro-plate]');
-      const photoStage = root.querySelector('[data-intro-photo-stage]');
-      const vignette = root.querySelector('[data-intro-vignette]');
-      const frameEls = Array.from(root.querySelectorAll('[data-intro-frame]'));
-      const wordLeft = root.querySelectorAll('[data-intro-word-left]');
-      const wordRight = root.querySelectorAll('[data-intro-word-right]');
+      const barTop = root.querySelector('[data-intro-bar-top]');
+      const barBottom = root.querySelector('[data-intro-bar-bottom]');
+      const shutterTop = root.querySelector('[data-intro-aperture-top]');
+      const shutterBottom = root.querySelector('[data-intro-aperture-bottom]');
+      const scrim = root.querySelector('[data-intro-scrim]');
+      const titleCard = root.querySelector('[data-intro-title-card]');
+      const lines = root.querySelectorAll('[data-intro-line]');
+      const titleEl = root.querySelector('[data-intro-title]');
+      const skipBtn = root.querySelector('[data-intro-skip]');
 
       const tl = gsap.timeline({ onComplete: finishIntro });
       tlRef.current = tl;
@@ -331,7 +268,6 @@ export function SeamlessIntro() {
       const t0 = replayNonce > 0 ? 0.14 : 0;
 
       if (replayNonce > 0) {
-        tl.to(root, { opacity: 1, duration: 0.14, ease: 'power2.out', force3D: true }, 0);
         tl.call(
           () => {
             const lenis = getLenis();
@@ -340,138 +276,100 @@ export function SeamlessIntro() {
             ScrollTrigger.refresh();
           },
           null,
-          0.13
+          0.02
         );
       }
 
-      /* BEAT 1 — Sharp Gallery Plate & Film-Contact Cuts (0.00s -> 0.95s) */
-      if (plate) {
-        const clipProxy = {
-          top: bounds.bottomStart,
-          right: bounds.insetX,
-          bottom: bounds.insetY,
-          left: bounds.insetX,
-        };
-        const applyClip = () => {
-          if (clipProxy.top <= 0.1 && clipProxy.right <= 0.1 && clipProxy.bottom <= 0.1 && clipProxy.left <= 0.1) {
-            plate.style.clipPath = 'none';
-          } else {
-            plate.style.clipPath = `inset(${clipProxy.top.toFixed(1)}px ${clipProxy.right.toFixed(1)}px ${clipProxy.bottom.toFixed(1)}px ${clipProxy.left.toFixed(1)}px)`;
-          }
-        };
+      /* PHASE 1 — 2.39:1 Anamorphic Cinema Aperture Open (0.00s -> 1.30s) */
+      tl.call(fireAperture, null, t0);
 
-        tl.to(
-          clipProxy,
-          {
-            top: bounds.insetY,
-            duration: 0.65,
-            ease: 'power4.inOut',
-            onUpdate: applyClip,
-          },
-          t0
-        );
-
-        /* BEAT 2 — Seamless Weighted Expansion into Live Hero (0.95s -> 1.90s) */
-        tl.to(
-          clipProxy,
-          {
-            top: 0,
-            right: 0,
-            bottom: 0,
-            left: 0,
-            duration: 0.95,
-            ease: 'expo.inOut',
-            onUpdate: applyClip,
-          },
-          t0 + 0.95
-        );
-      }
-
-      // Flanking split typography mask-rise
       tl.to(
-        [...wordLeft, ...wordRight],
+        [shutterTop, shutterBottom],
         {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.62,
-          stagger: 0.06,
-          ease: 'expo.out',
-          force3D: true,
-        },
-        t0 + 0.06
-      );
-
-      // Instant editorial contact-sheet hard cuts (0.16s each) locking on Frame 4 (Hero)
-      const cutTimes = [t0 + 0.38, t0 + 0.54, t0 + 0.70];
-      cutTimes.forEach((time, idx) => {
-        const prevFrame = frameEls[idx];
-        const nextFrame = frameEls[idx + 1];
-        if (prevFrame && nextFrame) {
-          tl.set(prevFrame, { opacity: 0 }, time);
-          tl.set(nextFrame, { opacity: 1 }, time);
-        }
-      });
-
-      // Flanking words glide softly outward as plate expands edge-to-edge
-      tl.to(
-        wordLeft,
-        {
-          x: -36,
-          opacity: 0,
-          duration: 0.45,
-          ease: 'power3.in',
-          force3D: true,
-        },
-        t0 + 0.95
-      );
-      tl.to(
-        wordRight,
-        {
-          x: 36,
-          opacity: 0,
-          duration: 0.45,
-          ease: 'power3.in',
-          force3D: true,
-        },
-        t0 + 0.95
-      );
-
-      // Counter-scale Hero photograph (1.12 -> 1.04) matching ReelCinemaStage's exact resting scale
-      tl.to(
-        photoStage,
-        {
-          scale: 1.04,
+          scaleY: 0,
           duration: 0.95,
-          ease: 'expo.inOut',
+          ease: 'power4.inOut',
           force3D: true,
         },
-        t0 + 0.95
+        t0 + 0.05
       );
 
       tl.to(
-        vignette,
+        scrim,
         {
           opacity: 1,
           duration: 0.75,
           ease: 'power2.out',
         },
+        t0 + 0.35
+      );
+
+      /* PHASE 2 — Film Title Card Over Living Footage (1.05s -> 2.55s) */
+      tl.to(
+        lines,
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.08,
+          ease: 'expo.out',
+          force3D: true,
+        },
         t0 + 1.05
       );
 
-      // Invisible handoff ("-=0.40") directly into expansion tail
-      tl.call(fireReveal, null, t0 + 1.50);
-
-      // Clean pixel-aligned fade out revealing live Page 1 Hero underneath
       tl.to(
-        root,
+        titleEl,
         {
-          opacity: 0,
-          duration: 0.15,
+          letterSpacing: '0.10em',
+          duration: 1.3,
           ease: 'power2.out',
+        },
+        t0 + 1.1
+      );
+
+      /* PHASE 3 — Letterbox Retract into Zero-Cut Live Video Hero (2.55s -> 3.75s) */
+      tl.to(
+        [titleCard, scrim, skipBtn],
+        {
+          y: -14,
+          opacity: 0,
+          duration: 0.45,
+          ease: 'power3.in',
           force3D: true,
         },
-        t0 + 1.88
+        t0 + 2.55
       );
+
+      const retractAt = t0 + 2.75;
+      const retractDuration = 1.0;
+
+      tl.call(firePart, null, retractAt);
+
+      tl.to(
+        barTop,
+        {
+          yPercent: -100,
+          duration: retractDuration,
+          ease: 'expo.inOut',
+          force3D: true,
+        },
+        retractAt
+      );
+
+      tl.to(
+        barBottom,
+        {
+          yPercent: 100,
+          duration: retractDuration,
+          ease: 'expo.inOut',
+          force3D: true,
+        },
+        retractAt
+      );
+
+      // Momentum handoff ("-=0.45") directly into the live Hero over the continuing video
+      tl.call(fireReveal, null, retractAt + retractDuration - 0.45);
     }, rootRef);
 
     return () => {
@@ -479,125 +377,100 @@ export function SeamlessIntro() {
       tlRef.current = null;
       ctx.revert();
     };
-  }, [visible, readyToPlay, replayNonce, bounds, fireReveal, finishIntro]);
+  }, [visible, readyToPlay, replayNonce, fireAperture, firePart, fireReveal, finishIntro]);
 
   if (!visible) return null;
-
-  const sideTextStyle = {
-    fontSize: 'clamp(1.25rem, 2.35vw, 2.15rem)',
-  };
 
   return (
     <div
       ref={rootRef}
       data-seamless-intro
-      data-intro-mode="editorial-gallery-plate"
+      data-intro-mode="anamorphic-cinema"
       role="presentation"
-      className="fixed inset-0 z-[95] overflow-hidden bg-[#0E0E0E] select-none"
+      className="pointer-events-auto fixed inset-0 z-[95] overflow-hidden select-none"
     >
-      {/* Element 1: Sharp-Edged Centered Architectural Photographic Plate */}
+      {/* Subtle radial center scrim over the live Hero video for crisp film title legibility */}
       <div
-        data-intro-plate
+        data-intro-scrim
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[1] overflow-hidden rounded-none will-change-[clip-path]"
+        className="pointer-events-none fixed inset-0 z-[1]"
         style={{
-          clipPath: `inset(${bounds.bottomStart}px ${bounds.insetX}px ${bounds.insetY}px ${bounds.insetX}px)`,
+          background:
+            'radial-gradient(ellipse 68% 48% at 50% 50%, rgba(6, 6, 8, 0.56) 0%, rgba(6, 6, 8, 0.24) 60%, rgba(6, 6, 8, 0.08) 100%)',
         }}
-      >
-        <div className="relative h-full w-full md:absolute md:-inset-4">
-          <div data-intro-photo-stage className="relative h-full w-full will-change-transform">
-            {frames.urls.map((src, idx) => (
-              <img
-                key={`${idx}-${src}`}
-                data-intro-frame={idx}
-                src={src}
-                alt=""
-                loading="eager"
-                fetchPriority={idx === frames.urls.length - 1 ? 'high' : 'auto'}
-                decoding="sync"
-                draggable={false}
-                className="absolute inset-0 h-full w-full object-cover object-center"
-                style={{ opacity: idx === 0 ? 1 : 0 }}
-              />
-            ))}
+      />
 
-            {/* Exact 2-layer Hero dark vignette stack from ReelCinemaStage */}
-            <div data-intro-vignette className="pointer-events-none absolute inset-0">
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(to bottom, rgba(10, 10, 11, 0.62) 0%, rgba(10, 10, 11, 0.34) 42%, rgba(10, 10, 11, 0.48) 72%, rgba(10, 10, 11, 0.90) 100%)',
-                }}
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0.14) 30%, rgba(10, 10, 11, 0.72) 100%)',
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Element 2: Flanking Split Typography (ONLY two words, pure negative space) */}
+      {/* Inner vertical aperture shutter blades (open cleanly from exact 50% centerline outward) */}
       <div
+        data-intro-aperture-top
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[2] hidden md:block"
-      >
-        <div
-          className="fixed top-1/2 -translate-y-1/2 overflow-hidden pb-[0.16em] -mb-[0.16em] pr-8 lg:pr-12"
-          style={{ right: `${bounds.insetX + bounds.plateW}px` }}
-        >
-          <span
-            data-intro-word-left
-            className="block font-display leading-[1.15] font-medium tracking-[-0.02em] text-[#F5F5F4] uppercase will-change-transform"
-            style={sideTextStyle}
-          >
-            DISCOVER
-          </span>
-        </div>
-
-        <div
-          className="fixed top-1/2 -translate-y-1/2 overflow-hidden pb-[0.16em] -mb-[0.16em] pl-8 lg:pl-12"
-          style={{ left: `${bounds.insetX + bounds.plateW}px` }}
-        >
-          <span
-            data-intro-word-right
-            className="block font-display leading-[1.15] font-medium tracking-[-0.02em] text-[#F5F5F4] uppercase will-change-transform"
-            style={sideTextStyle}
-          >
-            BANGLADESH
-          </span>
-        </div>
-      </div>
-
-      {/* Mobile stacking (< 768px): centered above & below the sharp 4:5 plate */}
+        className="pointer-events-none fixed inset-x-0 top-0 z-[2] h-1/2 bg-[#060608] will-change-transform"
+      />
       <div
+        data-intro-aperture-bottom
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[2] flex flex-col items-center justify-between px-6 md:hidden"
-        style={{ paddingTop: `${Math.max(24, bounds.insetY - 46)}px`, paddingBottom: `${Math.max(24, bounds.insetY - 46)}px` }}
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[2] h-1/2 bg-[#060608] will-change-transform"
+      />
+
+      {/* Solid matte-black 2.39:1 anamorphic letterbox bars (`15vh` each on desktop) */}
+      <div
+        data-intro-bar-top
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[3] h-[12vh] bg-[#060608] will-change-transform md:h-[15vh]"
+      />
+      <div
+        data-intro-bar-bottom
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[3] h-[12vh] bg-[#060608] will-change-transform md:h-[15vh]"
+      />
+
+      {/* Museum-grade Film Title Card centered in the 2.39:1 window */}
+      <div
+        data-intro-title-card
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[4] flex flex-col items-center justify-center px-6 text-center will-change-transform"
       >
         <div className="overflow-hidden pb-[0.16em] -mb-[0.16em]">
-          <span
-            data-intro-word-left
-            className="block font-display text-2xl leading-[1.15] font-medium tracking-[-0.02em] text-[#F5F5F4] uppercase will-change-transform"
+          <p
+            data-intro-line
+            className="font-sans text-[11px] font-medium leading-[1.15] tracking-[0.32em] text-[#F5F5F4]/75 uppercase will-change-transform"
           >
-            DISCOVER
-          </span>
+            A VISUAL ARCHIVE
+          </p>
         </div>
 
-        <div className="overflow-hidden pb-[0.16em] -mb-[0.16em]">
-          <span
-            data-intro-word-right
-            className="block font-display text-2xl leading-[1.15] font-medium tracking-[-0.02em] text-[#F5F5F4] uppercase will-change-transform"
+        <div className="mt-3 overflow-hidden pb-[0.16em] -mb-[0.16em] sm:mt-4">
+          <p
+            data-intro-line
+            data-intro-title
+            className="font-display leading-[1.15] font-semibold tracking-[0.18em] text-[#F5F5F4] uppercase will-change-transform"
+            style={{ fontSize: 'clamp(2.4rem, 7.2vw, 6.4rem)' }}
           >
             BANGLADESH
-          </span>
+          </p>
+        </div>
+
+        <div className="mt-2.5 overflow-hidden pb-[0.22em] -mb-[0.22em] sm:mt-3.5">
+          <p
+            data-intro-line
+            className="text-lg leading-[1.35] font-medium tracking-[0.08em] text-[#F5F5F4]/85 will-change-transform sm:text-xl md:text-2xl"
+            style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
+          >
+            বাংলাদেশ
+          </p>
         </div>
       </div>
+
+      {/* Quiet bottom-right Skip control nestled in the lower letterbox bar */}
+      <button
+        type="button"
+        data-intro-skip
+        onClick={handleSkip}
+        aria-label="Skip intro"
+        className="fixed right-5 bottom-[calc(6vh-14px)] z-[5] rounded-md px-2.5 py-1 font-sans text-[11px] font-medium tracking-[0.18em] text-[#F5F5F4] uppercase opacity-55 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 sm:right-10 md:bottom-[calc(7.5vh-14px)]"
+      >
+        Skip
+      </button>
     </div>
   );
 }

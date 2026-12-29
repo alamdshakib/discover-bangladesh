@@ -24,22 +24,18 @@ export function Navbar() {
   const [pastHero, setPastHero] = useState(false);
   const headerRef = useRef(null);
 
-  // Glide Navbar smoothly into place overlapped with SeamlessIntro Beat 3
+  // Glide Navbar smoothly into place overlapped with SeamlessIntro Phase 3 (+ Shift+I replay)
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header || window.matchMedia(MEDIA.reduceMotion).matches) return undefined;
-    if (window.__dbIntroState !== 'playing' || window.__dbIntroRevealed) return undefined;
 
     let didReveal = false;
     let failsafeId = 0;
 
-    const ctx = gsap.context(() => {
-      gsap.set(header, { y: -10, opacity: 0, force3D: true });
-    }, headerRef);
-
     const runGlide = () => {
       if (didReveal) return;
       didReveal = true;
+      window.clearTimeout(failsafeId);
       gsap.to(header, {
         y: 0,
         opacity: 1,
@@ -50,15 +46,30 @@ export function Navbar() {
       });
     };
 
-    failsafeId = window.setTimeout(runGlide, 4200);
-    window.addEventListener('db:intro-reveal', runGlide, { once: true });
-    window.addEventListener('db:intro-done', runGlide, { once: true });
+    const armIntro = () => {
+      didReveal = false;
+      window.clearTimeout(failsafeId);
+      gsap.set(header, { y: -12, opacity: 0, force3D: true });
+      failsafeId = window.setTimeout(runGlide, 5400);
+      window.removeEventListener('db:intro-reveal', runGlide);
+      window.removeEventListener('db:intro-done', runGlide);
+      window.addEventListener('db:intro-reveal', runGlide, { once: true });
+      window.addEventListener('db:intro-done', runGlide, { once: true });
+    };
+
+    if (window.__dbIntroState === 'playing' && !window.__dbIntroRevealed) {
+      armIntro();
+    }
+
+    const onReplay = () => armIntro();
+    window.addEventListener('db:intro-replay', onReplay);
 
     return () => {
       window.clearTimeout(failsafeId);
       window.removeEventListener('db:intro-reveal', runGlide);
       window.removeEventListener('db:intro-done', runGlide);
-      ctx.revert();
+      window.removeEventListener('db:intro-replay', onReplay);
+      gsap.killTweensOf(header);
     };
   }, []);
 

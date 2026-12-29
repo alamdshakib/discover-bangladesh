@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Film } from 'lucide-react';
 import { SECTION_IDS } from '@data';
 import { useBangladeshTime, useDhakaTelemetry, useLiveWeather, useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
@@ -153,6 +153,12 @@ export function ReelCinemaStage() {
   const pctRef = useRef(null);
   const mobileWrapRef = useRef(null);
 
+  const desktopVideoRef = useRef(null);
+  const mobileVideoRef = useRef(null);
+  const desktopKenBurnsRef = useRef(null);
+  const mobileKenBurnsRef = useRef(null);
+  const heroInViewRef = useRef(true);
+
   const wipeLayerRef = useRef(null);
   const wipeImgRef = useRef(null);
   const mobileWipeLayerRef = useRef(null);
@@ -164,11 +170,22 @@ export function ReelCinemaStage() {
   const enterAtlasBtnRef = useMagnetic({ strengthX: 10, strengthY: 7 });
   const tripFinderBtnRef = useMagnetic({ strengthX: 9, strengthY: 6 });
 
+  const [reduceMotion] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(MEDIA.reduceMotion).matches : false
+  );
+  const [activeMode, setActiveMode] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia(MEDIA.reduceMotion).matches ? 'photo' : 'cinema'
+  );
+  const [videoFailed, setVideoFailed] = useState(false);
   const [activeSceneIdx, setActiveSceneIdx] = useState(0);
   const [hoveredRealmIdx, setHoveredRealmIdx] = useState(null);
   const [baseSceneIdx, setBaseSceneIdx] = useState(0);
   const [wipeSceneIdx, setWipeSceneIdx] = useState(null);
   const [wipeNonce, setWipeNonce] = useState(0);
+  const [introReplayTick, setIntroReplayTick] = useState(0);
+
+  const isCinemaActive = activeMode === 'cinema' && !reduceMotion;
+  const videoSrc = `${import.meta.env.BASE_URL}videos/bangladesh-intro.mp4`;
 
   const { scenes, triptychPanels } = useMemo(() => {
     const byId = Object.fromEntries(spots.map((s) => [s.id, s]));
@@ -204,9 +221,116 @@ export function ReelCinemaStage() {
   const safeBaseIdx = baseSceneIdx < scenes.length ? baseSceneIdx : 0;
   const activeScene = scenes[safeActiveIdx] ?? null;
   const baseScene = scenes[safeBaseIdx] ?? activeScene;
+  const heroPosterScene = scenes[0] ?? activeScene;
   const wipeScene = wipeSceneIdx !== null ? (scenes[wipeSceneIdx] ?? null) : null;
 
   const hasJourneyDock = journeySpots.length > 0;
+
+  // Off-screen auto-pause + visibilitychange + mode gating for the single shared Hero video
+  const syncVideoPlayback = useCallback(() => {
+    const isDesktopNow = typeof window !== 'undefined' && window.innerWidth >= 768;
+    const activeVid = isDesktopNow ? desktopVideoRef.current : mobileVideoRef.current;
+    const inactiveVid = isDesktopNow ? mobileVideoRef.current : desktopVideoRef.current;
+
+    if (inactiveVid) {
+      if (!inactiveVid.paused) inactiveVid.pause();
+      inactiveVid.setAttribute('data-video-paused', 'true');
+    }
+
+    if (!activeVid) return;
+
+    const shouldPlay =
+      heroInViewRef.current &&
+      isCinemaActive &&
+      !videoFailed &&
+      !reduceMotion &&
+      (typeof document === 'undefined' || !document.hidden);
+
+    if (shouldPlay) {
+      const p = activeVid.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Ignore browser autoplay rejection gracefully; poster stays visible
+        });
+      }
+      activeVid.setAttribute('data-video-paused', 'false');
+    } else {
+      if (!activeVid.paused) activeVid.pause();
+      activeVid.setAttribute('data-video-paused', 'true');
+    }
+  }, [isCinemaActive, videoFailed, reduceMotion]);
+
+  useEffect(() => {
+    syncVideoPlayback();
+
+    const root = rootRef.current;
+    if (!root) return undefined;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        heroInViewRef.current = Boolean(entry?.isIntersecting);
+        syncVideoPlayback();
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(root);
+
+    const onVisibility = () => syncVideoPlayback();
+    const onResize = () => syncVideoPlayback();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('resize', onResize, { passive: true });
+
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [syncVideoPlayback]);
+
+  // Smooth slow Ken Burns fallback (scale: 1.04 -> 1.12) if video errors or cannot load
+  useEffect(() => {
+    if (!videoFailed || reduceMotion || !isCinemaActive) return undefined;
+    const targets = [desktopKenBurnsRef.current, mobileKenBurnsRef.current].filter(Boolean);
+    if (targets.length === 0) return undefined;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        targets,
+        { scale: 1.04 },
+        { scale: 1.12, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1, force3D: true }
+      );
+    }, rootRef);
+    return () => ctx.revert();
+  }, [videoFailed, reduceMotion, isCinemaActive]);
+
+  // Listen to Shift+I replay event to seamlessly return to live cinema video & reset Hero reveal
+  useEffect(() => {
+    const onReplay = () => {
+      if (reduceMotion) return;
+      window.__dbIntroState = 'playing';
+      window.__dbIntroParting = false;
+      window.__dbIntroRevealed = false;
+      window.__dbIntroDone = false;
+      wipeTweenRef.current?.kill();
+      wipeImgTweenRef.current?.kill();
+      pendingWipeTargetRef.current = null;
+      setWipeSceneIdx(null);
+      setBaseSceneIdx(0);
+      setActiveSceneIdx(0);
+      setActiveMode('cinema');
+      setIntroReplayTick((n) => n + 1);
+      [desktopVideoRef.current, mobileVideoRef.current].forEach((vid) => {
+        if (!vid) return;
+        try {
+          vid.currentTime = 0;
+        } catch {
+          // Ignore seek errors before metadata loads
+        }
+      });
+    };
+    window.addEventListener('db:intro-replay', onReplay);
+    return () => window.removeEventListener('db:intro-replay', onReplay);
+  }, [reduceMotion]);
 
   // Defer background preload of non-active scenes so initial Hero image decode stays uncontested
   useEffect(() => {
@@ -225,11 +349,21 @@ export function ReelCinemaStage() {
     return () => window.clearTimeout(timerId);
   }, [scenes, triptychPanels]);
 
-  // Interactive 4-Scene switcher triggering numeric-proxy horizontal clip-path wipe
+  // Interactive switcher: live cinema Reel <-> 4 landscape photos with horizontal clip-path wipe
+  const selectReel = useCallback(() => {
+    if (reduceMotion) return;
+    wipeTweenRef.current?.kill();
+    wipeImgTweenRef.current?.kill();
+    pendingWipeTargetRef.current = null;
+    setWipeSceneIdx(null);
+    setHoveredRealmIdx(null);
+    setActiveMode('cinema');
+  }, [reduceMotion]);
+
   const selectScene = useCallback(
     (nextIdx) => {
       if (nextIdx < 0 || nextIdx >= scenes.length) return;
-      if (nextIdx === safeActiveIdx && pendingWipeTargetRef.current === null) return;
+      if (activeMode === 'photo' && nextIdx === safeActiveIdx && pendingWipeTargetRef.current === null) return;
 
       if (pendingWipeTargetRef.current !== null) {
         wipeTweenRef.current?.kill();
@@ -237,12 +371,17 @@ export function ReelCinemaStage() {
         setBaseSceneIdx(pendingWipeTargetRef.current);
       }
 
+      const wasCinema = activeMode === 'cinema';
+      setActiveMode('photo');
       pendingWipeTargetRef.current = nextIdx;
       setActiveSceneIdx(nextIdx);
       setWipeSceneIdx(nextIdx);
       setWipeNonce((n) => n + 1);
+      if (wasCinema) {
+        heroInViewRef.current = true;
+      }
     },
-    [scenes.length, safeActiveIdx]
+    [scenes.length, safeActiveIdx, activeMode]
   );
 
   const handleRealmEnter = useCallback(
@@ -338,11 +477,13 @@ export function ReelCinemaStage() {
       const manifestoLines = (scopeContainer || root).querySelectorAll('[data-hero-manifesto-line]');
       const fades = (scopeContainer || root).querySelectorAll('[data-hero-arrival-fade]');
 
-      const shouldWaitPart = window.__dbIntroState === 'playing' && !window.__dbIntroParting;
-      const shouldWaitReveal = window.__dbIntroState === 'playing' && !window.__dbIntroRevealed;
+      const isPlaying = window.__dbIntroState === 'playing' || introReplayTick > 0;
+      const shouldWaitAperture = isPlaying && !window.__dbIntroRevealed;
+      const shouldWaitPart = isPlaying && !window.__dbIntroParting;
+      const shouldWaitReveal = isPlaying && !window.__dbIntroRevealed;
 
-      if (shouldWaitPart && introScaleEls.length > 0) {
-        // 1.04 * 1.0577 = 1.10 subtle optical settle as curtain lifts
+      if (shouldWaitAperture && introScaleEls.length > 0) {
+        // 1.04 * 1.0577 ≈ 1.10 subtle optical cinema settle during 2.39:1 aperture reveal
         gsap.set(introScaleEls, { scale: 1.0577, force3D: true });
       }
       if (shouldWaitReveal && (manifestoLines.length > 0 || fades.length > 0)) {
@@ -350,15 +491,29 @@ export function ReelCinemaStage() {
         gsap.set(fades, { y: 14, opacity: 0, force3D: true });
       }
 
+      let didAperture = false;
+      const runApertureScale = () => {
+        if (didAperture || introScaleEls.length === 0) return;
+        didAperture = true;
+        gsap.to(introScaleEls, {
+          scale: 0.9904,
+          duration: 0.95,
+          ease: 'power4.inOut',
+          force3D: true,
+          overwrite: 'auto',
+        });
+      };
+
       let didPart = false;
       const runPartScale = () => {
         if (didPart || introScaleEls.length === 0) return;
         didPart = true;
         gsap.to(introScaleEls, {
           scale: 1,
-          duration: 1.05,
-          ease: 'power3.out',
+          duration: 0.95,
+          ease: 'expo.inOut',
           force3D: true,
+          overwrite: 'auto',
           clearProps: 'transform',
         });
       };
@@ -377,6 +532,7 @@ export function ReelCinemaStage() {
             stagger: 0.055,
             ease: 'expo.out',
             force3D: true,
+            overwrite: 'auto',
             clearProps: 'transform,opacity',
           });
         }
@@ -389,19 +545,22 @@ export function ReelCinemaStage() {
             delay: 0.08,
             ease: 'expo.out',
             force3D: true,
+            overwrite: 'auto',
             clearProps: 'transform,opacity',
           });
         }
       };
 
-      if (shouldWaitPart || shouldWaitReveal) {
-        const failsafeId = window.setTimeout(runArrival, 4200);
+      if (shouldWaitAperture || shouldWaitPart || shouldWaitReveal) {
+        const failsafeId = window.setTimeout(runArrival, 5400);
+        window.addEventListener('db:intro-aperture', runApertureScale, { once: true });
         window.addEventListener('db:intro-part', runPartScale, { once: true });
         window.addEventListener('db:intro-reveal', runArrival, { once: true });
         window.addEventListener('db:intro-done', runArrival, { once: true });
 
         introCleanup = () => {
           window.clearTimeout(failsafeId);
+          window.removeEventListener('db:intro-aperture', runApertureScale);
           window.removeEventListener('db:intro-part', runPartScale);
           window.removeEventListener('db:intro-reveal', runArrival);
           window.removeEventListener('db:intro-done', runArrival);
@@ -475,28 +634,28 @@ export function ReelCinemaStage() {
             tl.fromTo(
               manifestoWrap,
               { y: 0, opacity: 1 },
-              { y: -36, opacity: 0, duration: 0.32, ease: 'power2.in' },
+              { y: -36, opacity: 0, duration: 0.32, ease: 'power2.in', immediateRender: false },
               0.02
             );
-            tl.fromTo(manifestoWrap, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01 }, 0.32);
+            tl.fromTo(manifestoWrap, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01, immediateRender: false }, 0.32);
           }
           if (subActions) {
             tl.fromTo(
               subActions,
               { y: 0, opacity: 1 },
-              { y: -22, opacity: 0, duration: 0.22, ease: 'power2.in' },
+              { y: -22, opacity: 0, duration: 0.22, ease: 'power2.in', immediateRender: false },
               0.02
             );
-            tl.fromTo(subActions, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01 }, 0.24);
+            tl.fromTo(subActions, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01, immediateRender: false }, 0.24);
           }
           if (filmstripDock) {
             tl.fromTo(
               filmstripDock,
               { y: 0, opacity: 1 },
-              { y: 24, opacity: 0, duration: 0.2, ease: 'power2.in' },
+              { y: 24, opacity: 0, duration: 0.2, ease: 'power2.in', immediateRender: false },
               0.02
             );
-            tl.fromTo(filmstripDock, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01 }, 0.22);
+            tl.fromTo(filmstripDock, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01, immediateRender: false }, 0.22);
           }
 
           /* --- ACT B (0.30 -> 0.78): Panoramic 3-Panel Vertical Triptych + Floating Statement --- */
@@ -657,9 +816,9 @@ export function ReelCinemaStage() {
       arrivalCtx.revert();
       mm.revert();
     };
-    // Intentionally omit `activeScene` identity changes; triptychPanels count remains stable
+    // Intentionally omit `activeScene` identity changes; re-arm cleanly on `introReplayTick`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [triptychPanels]);
+  }, [triptychPanels, introReplayTick]);
 
   if (!activeScene || !baseScene) return null;
 
@@ -731,17 +890,38 @@ export function ReelCinemaStage() {
                 data-hero-bg-zoom
                 className="relative h-full w-full scale-[1.04] will-change-transform"
               >
-                <img
-                  key={baseScene.spot.id}
-                  data-hero-bg-img
-                  src={baseScene.desktopUrl}
-                  alt=""
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="sync"
-                  draggable={false}
-                  className="h-full w-full object-cover object-center"
-                />
+                {/* Base layer: Continuous Live Cinema Video (default) or Selected Landscape Photo */}
+                {isCinemaActive && !videoFailed ? (
+                  <video
+                    ref={desktopVideoRef}
+                    data-hero-cinema-video
+                    data-video-paused="false"
+                    src={videoSrc}
+                    poster={heroPosterScene?.desktopUrl}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    aria-hidden="true"
+                    onError={() => setVideoFailed(true)}
+                    className="h-full w-full object-cover object-center"
+                  />
+                ) : (
+                  <img
+                    ref={isCinemaActive && videoFailed ? desktopKenBurnsRef : undefined}
+                    key={isCinemaActive ? 'cinema-fallback' : baseScene.spot.id}
+                    data-hero-bg-img
+                    data-hero-fallback={isCinemaActive && videoFailed ? 'ken-burns' : undefined}
+                    src={isCinemaActive ? heroPosterScene?.desktopUrl : baseScene.desktopUrl}
+                    alt=""
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="sync"
+                    draggable={false}
+                    className="h-full w-full object-cover object-center will-change-transform"
+                  />
+                )}
 
                 {wipeScene && (
                   <div
@@ -923,9 +1103,12 @@ export function ReelCinemaStage() {
               {/* Subcopy & Underlined Architectural Navigation Band */}
               <div
                 data-hero-sub-actions
-                data-hero-arrival-fade
-                className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-white/15 pt-5 will-change-transform sm:mt-10 sm:pt-6"
+                className="mt-8 will-change-transform sm:mt-10"
               >
+                <div
+                  data-hero-arrival-fade
+                  className="flex flex-wrap items-end justify-between gap-6 border-t border-white/15 pt-5 will-change-transform sm:pt-6"
+                >
                 <p className="max-w-xl text-sm leading-relaxed text-[#C4C5CA] sm:text-base">
                   Eight divisions. Six seasons. Forty-eight curated landscapes across the Bengal delta and eastern highlands.
                 </p>
@@ -958,6 +1141,7 @@ export function ReelCinemaStage() {
                     />
                   </button>
                 </div>
+                </div>
               </div>
             </div>
           </div>
@@ -965,39 +1149,79 @@ export function ReelCinemaStage() {
           {/* INTERACTIVE 4-SCENE LIVE FILMSTRIP DOCK + LOCATION CAPTION */}
           <div
             data-hero-filmstrip-dock
-            data-hero-arrival-fade
             className={`absolute inset-x-0 z-30 transition-[bottom] duration-300 will-change-transform ${
               hasJourneyDock ? 'bottom-20 sm:bottom-24' : 'bottom-8 sm:bottom-9'
             }`}
           >
-            <div className="mx-auto flex max-w-[1600px] items-end justify-between gap-6 border-t border-white/[0.1] px-8 pt-3.5 sm:px-14 lg:pr-28">
+            <div data-hero-arrival-fade className="mx-auto flex max-w-[1600px] items-end justify-between gap-6 border-t border-white/[0.1] px-8 pt-3.5 will-change-transform sm:px-14 lg:pr-28">
               {/* Quiet Live Location Caption */}
               <div className="min-w-0">
                 <p
                   data-hero-scene-caption
                   className="truncate font-mono text-[11px] font-medium tracking-[0.18em] text-[#FAF9F6]/90 uppercase tabular-nums"
                 >
-                  <span className="text-stone-400">
-                    {activeScene.indexLabel} / 0{scenes.length}
-                  </span>
-                  <span className="mx-2.5 text-white/30" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>{activeScene.locationCaption}</span>
+                  {isCinemaActive ? (
+                    <>
+                      <span className="text-stone-400">REEL</span>
+                      <span className="mx-2.5 text-white/30" aria-hidden="true">
+                        ·
+                      </span>
+                      <span>Bengal Aerial · Living Landscape</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-stone-400">
+                        {activeScene.indexLabel} / 0{scenes.length}
+                      </span>
+                      <span className="mx-2.5 text-white/30" aria-hidden="true">
+                        ·
+                      </span>
+                      <span>{activeScene.locationCaption}</span>
+                    </>
+                  )}
                 </p>
                 <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-white/50 uppercase">
                   Hover realms above or select frame ↓
                 </p>
               </div>
 
-              {/* 4-Thumbnail Micro Filmstrip Selector */}
+              {/* Reel Pill + 4-Thumbnail Micro Filmstrip Selector */}
               <div
                 role="tablist"
                 aria-label="Select Hero landscape scene"
                 className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-[#0A0A0B]/70 p-1.5 backdrop-blur-md"
               >
+                {!reduceMotion && (
+                  <>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={isCinemaActive}
+                      data-hero-reel-btn
+                      data-scene-active={isCinemaActive ? 'true' : 'false'}
+                      data-cursor="magnetic"
+                      onClick={selectReel}
+                      className={`group relative flex h-11 items-center gap-1.5 rounded-lg px-2.5 font-mono text-[10px] font-medium tracking-[0.16em] uppercase transition-colors ${
+                        isCinemaActive
+                          ? 'bg-white/12 text-white'
+                          : 'text-stone-300 hover:bg-white/[0.06] hover:text-white'
+                      }`}
+                    >
+                      <Film className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                      <span>Reel</span>
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-x-2 bottom-0 h-[1.5px] origin-left rounded-full bg-[#FAF9F6] transition-transform duration-300 ${
+                          isCinemaActive ? 'scale-x-100' : 'scale-x-0'
+                        }`}
+                      />
+                    </button>
+                    <span aria-hidden="true" className="h-6 w-px shrink-0 bg-white/15" />
+                  </>
+                )}
+
                 {scenes.map((scene, idx) => {
-                  const isActive = idx === safeActiveIdx;
+                  const isActive = !isCinemaActive && idx === safeActiveIdx;
                   return (
                     <button
                       key={scene.spot.id}
@@ -1082,14 +1306,33 @@ export function ReelCinemaStage() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
             <div data-hero-intro-scale className="h-full w-full will-change-transform">
               <div className="relative h-full w-full scale-[1.04]">
-                <img
-                  key={`mob-${baseScene.spot.id}`}
-                  src={baseScene.mobileUrl}
-                  alt=""
-                  loading="eager"
-                  fetchPriority="high"
-                  className="h-full w-full object-cover object-center"
-                />
+                {isCinemaActive && !videoFailed ? (
+                  <video
+                    ref={mobileVideoRef}
+                    data-hero-cinema-video-mobile
+                    data-video-paused="false"
+                    src={videoSrc}
+                    poster={heroPosterScene?.mobileUrl}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    aria-hidden="true"
+                    onError={() => setVideoFailed(true)}
+                    className="h-full w-full object-cover object-center"
+                  />
+                ) : (
+                  <img
+                    ref={isCinemaActive && videoFailed ? mobileKenBurnsRef : undefined}
+                    key={isCinemaActive ? 'mob-cinema-fallback' : `mob-${baseScene.spot.id}`}
+                    src={isCinemaActive ? heroPosterScene?.mobileUrl : baseScene.mobileUrl}
+                    alt=""
+                    loading="eager"
+                    fetchPriority="high"
+                    className="h-full w-full object-cover object-center will-change-transform"
+                  />
+                )}
 
                 {wipeScene && (
                   <div
@@ -1200,22 +1443,58 @@ export function ReelCinemaStage() {
               data-hero-scene-caption-mobile
               className="truncate font-mono text-[10px] font-medium tracking-[0.14em] text-[#FAF9F6]/85 uppercase tabular-nums"
             >
-              <span className="text-stone-400">
-                {activeScene.indexLabel} / 0{scenes.length}
-              </span>
-              <span className="mx-1.5 text-white/30" aria-hidden="true">
-                ·
-              </span>
-              <span>{activeScene.locationCaption}</span>
+              {isCinemaActive ? (
+                <>
+                  <span className="text-stone-400">REEL</span>
+                  <span className="mx-1.5 text-white/30" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>Bengal Aerial · Living Landscape</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-stone-400">
+                    {activeScene.indexLabel} / 0{scenes.length}
+                  </span>
+                  <span className="mx-1.5 text-white/30" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{activeScene.locationCaption}</span>
+                </>
+              )}
             </p>
 
             <div
               role="tablist"
               aria-label="Select Hero landscape scene"
-              className="grid grid-cols-4 gap-1.5 rounded-xl border border-white/15 bg-[#0A0A0B]/75 p-1.5 backdrop-blur-md"
+              className={`grid ${!reduceMotion ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 rounded-xl border border-white/15 bg-[#0A0A0B]/75 p-1.5 backdrop-blur-md`}
             >
+              {!reduceMotion && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isCinemaActive}
+                  data-hero-reel-btn-mobile
+                  onClick={selectReel}
+                  className={`relative flex flex-col items-center justify-center rounded-lg p-1 text-center transition-colors ${
+                    isCinemaActive ? 'bg-white/15 text-white' : 'text-stone-300 opacity-75'
+                  }`}
+                >
+                  <Film className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                  <span className="mt-1 block truncate font-mono text-[9px] tracking-[0.12em] uppercase">
+                    Reel
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 block h-[1.5px] w-full origin-left bg-[#FAF9F6] transition-transform duration-300 ${
+                      isCinemaActive ? 'scale-x-100' : 'scale-x-0'
+                    }`}
+                  />
+                </button>
+              )}
+
               {scenes.map((scene, idx) => {
-                const isActive = idx === safeActiveIdx;
+                const isActive = !isCinemaActive && idx === safeActiveIdx;
                 return (
                   <button
                     key={`mob-${scene.spot.id}`}
