@@ -178,7 +178,6 @@ export function ReelCinemaStage() {
   );
   const [videoFailed, setVideoFailed] = useState(false);
   const [activeSceneIdx, setActiveSceneIdx] = useState(0);
-  const [hoveredRealmIdx, setHoveredRealmIdx] = useState(null);
   const [baseSceneIdx, setBaseSceneIdx] = useState(0);
   const [wipeSceneIdx, setWipeSceneIdx] = useState(null);
   const [wipeNonce, setWipeNonce] = useState(0);
@@ -356,7 +355,6 @@ export function ReelCinemaStage() {
     wipeImgTweenRef.current?.kill();
     pendingWipeTargetRef.current = null;
     setWipeSceneIdx(null);
-    setHoveredRealmIdx(null);
     setActiveMode('cinema');
   }, [reduceMotion]);
 
@@ -383,18 +381,6 @@ export function ReelCinemaStage() {
     },
     [scenes.length, safeActiveIdx, activeMode]
   );
-
-  const handleRealmEnter = useCallback(
-    (idx) => {
-      setHoveredRealmIdx(idx);
-      selectScene(idx);
-    },
-    [selectScene]
-  );
-
-  const handleRealmLeave = useCallback(() => {
-    setHoveredRealmIdx(null);
-  }, []);
 
   const handleRealmClick = useCallback((chapterId) => {
     scrollToTarget(`#${chapterId}`, { offset: -88 });
@@ -825,27 +811,14 @@ export function ReelCinemaStage() {
   const renderRealmNoun = (idx, keyPrefix, trailing = null) => {
     const sc = scenes[idx];
     if (!sc) return null;
-    const isHighlighted = hoveredRealmIdx === idx || (hoveredRealmIdx === null && safeActiveIdx === idx);
-    const isHovered = hoveredRealmIdx === idx;
     return (
       <span key={`${keyPrefix}-${sc.spot.id}`} className="inline-block whitespace-nowrap">
         <button
           type="button"
           data-hero-realm-btn={idx}
-          data-realm-highlighted={isHovered ? 'solid' : isHighlighted ? 'underline' : 'rest'}
           data-cursor-circle={sc.cursorLabel}
-          onMouseEnter={() => handleRealmEnter(idx)}
-          onMouseLeave={handleRealmLeave}
-          onFocus={() => handleRealmEnter(idx)}
-          onBlur={handleRealmLeave}
           onClick={() => handleRealmClick(sc.chapterId)}
-          className={`inline-block cursor-pointer rounded-[4px] border-b-[1.5px] px-[0.14em] pb-[0.04em] transition-[background-color,color,border-color] duration-200 focus-visible:outline-none ${
-            isHovered
-              ? 'border-transparent bg-[#FAF9F6] text-[#0A0A0B]'
-              : isHighlighted
-                ? 'border-[#FAF9F6] text-[#FAF9F6] hover:border-transparent hover:bg-[#FAF9F6] hover:text-[#0A0A0B]'
-                : 'border-white/45 text-[#FAF9F6]/90 hover:border-transparent hover:bg-[#FAF9F6] hover:text-[#0A0A0B]'
-          }`}
+          className="inline-block cursor-pointer border-b-[1.5px] border-white/40 pb-[0.04em] text-[#FAF9F6]/88 transition-[color,border-color] duration-200 hover:border-[#FAF9F6] hover:text-white focus-visible:border-[#FAF9F6] focus-visible:text-white focus-visible:outline-none"
         >
           {sc.realmLabel}
         </button>
@@ -890,8 +863,8 @@ export function ReelCinemaStage() {
                 data-hero-bg-zoom
                 className="relative h-full w-full scale-[1.04] will-change-transform"
               >
-                {/* Base layer: Continuous Live Cinema Video (default) or Selected Landscape Photo */}
-                {isCinemaActive && !videoFailed ? (
+                {/* Persistent base layer: live Hero video stays permanently mounted while Hero is supported */}
+                {!videoFailed && !reduceMotion ? (
                   <video
                     ref={desktopVideoRef}
                     data-hero-cinema-video
@@ -905,21 +878,35 @@ export function ReelCinemaStage() {
                     preload="auto"
                     aria-hidden="true"
                     onError={() => setVideoFailed(true)}
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-cover object-center opacity-100"
                   />
                 ) : (
                   <img
-                    ref={isCinemaActive && videoFailed ? desktopKenBurnsRef : undefined}
-                    key={isCinemaActive ? 'cinema-fallback' : baseScene.spot.id}
+                    ref={videoFailed ? desktopKenBurnsRef : undefined}
+                    key="cinema-fallback"
                     data-hero-bg-img
-                    data-hero-fallback={isCinemaActive && videoFailed ? 'ken-burns' : undefined}
-                    src={isCinemaActive ? heroPosterScene?.desktopUrl : baseScene.desktopUrl}
+                    data-hero-fallback={videoFailed ? 'ken-burns' : undefined}
+                    src={heroPosterScene?.desktopUrl}
                     alt=""
                     loading="eager"
                     fetchPriority="high"
                     decoding="sync"
                     draggable={false}
                     className="h-full w-full object-cover object-center will-change-transform"
+                  />
+                )}
+
+                {/* Optional static photo overlay only when explicitly chosen via Filmstrip Dock */}
+                {!isCinemaActive && (
+                  <img
+                    key={baseScene.spot.id}
+                    data-hero-bg-img
+                    src={baseScene.desktopUrl}
+                    alt=""
+                    loading="eager"
+                    decoding="sync"
+                    draggable={false}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                   />
                 )}
 
@@ -1181,7 +1168,7 @@ export function ReelCinemaStage() {
                   )}
                 </p>
                 <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-white/50 uppercase">
-                  Hover realms above or select frame ↓
+                  Click a realm above or select frame ↓
                 </p>
               </div>
 
@@ -1306,7 +1293,7 @@ export function ReelCinemaStage() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
             <div data-hero-intro-scale className="h-full w-full will-change-transform">
               <div className="relative h-full w-full scale-[1.04]">
-                {isCinemaActive && !videoFailed ? (
+                {!videoFailed && !reduceMotion ? (
                   <video
                     ref={mobileVideoRef}
                     data-hero-cinema-video-mobile
@@ -1320,17 +1307,29 @@ export function ReelCinemaStage() {
                     preload="auto"
                     aria-hidden="true"
                     onError={() => setVideoFailed(true)}
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-cover object-center opacity-100"
                   />
                 ) : (
                   <img
-                    ref={isCinemaActive && videoFailed ? mobileKenBurnsRef : undefined}
-                    key={isCinemaActive ? 'mob-cinema-fallback' : `mob-${baseScene.spot.id}`}
-                    src={isCinemaActive ? heroPosterScene?.mobileUrl : baseScene.mobileUrl}
+                    ref={videoFailed ? mobileKenBurnsRef : undefined}
+                    key="mob-cinema-fallback"
+                    src={heroPosterScene?.mobileUrl}
                     alt=""
                     loading="eager"
                     fetchPriority="high"
                     className="h-full w-full object-cover object-center will-change-transform"
+                  />
+                )}
+
+                {!isCinemaActive && (
+                  <img
+                    key={`mob-${baseScene.spot.id}`}
+                    src={baseScene.mobileUrl}
+                    alt=""
+                    loading="eager"
+                    decoding="sync"
+                    draggable={false}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
                   />
                 )}
 
