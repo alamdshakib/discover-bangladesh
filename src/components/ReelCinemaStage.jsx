@@ -1011,7 +1011,7 @@ export function ReelCinemaStage() {
                 <div
                   key={panel.spot.id}
                   data-triptych-panel={idx}
-                  className={`relative ${panel.heightClass} overflow-hidden rounded-xl border border-white/15 bg-[#0F1012] opacity-0 shadow-[0_30px_70px_-24px_rgba(0,0,0,0.9)] will-change-transform`}
+                  className={`relative ${panel.heightClass} overflow-hidden rounded-xl border border-white/15 bg-[#0F1012] opacity-0 will-change-transform`}
                 >
                   <img
                     data-triptych-img={idx}

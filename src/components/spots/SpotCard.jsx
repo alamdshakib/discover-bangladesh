@@ -96,14 +96,14 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
                       fallbackSrc={images[active]}
                       alt={`${spot.name} — photo ${active + 1} of ${images.length}`}
                       className="h-full w-full"
-                      imgClassName="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                      imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.035]"
                     />
                   </div>
                 </div>
               </div>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/40 via-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/65 via-black/15 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
               />
             </button>
           </div>
@@ -152,7 +152,7 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
           }`}
         >
           <div className={wide ? 'lg:flex-1' : ''}>
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-medium text-ink-soft dark:text-[#9C978E]">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-ink-soft/80 dark:text-[#9C978E] md:text-[11px]">
               <span className="inline-flex min-w-0 items-center gap-2">
                 {catalogCode && (
                   <span
@@ -205,7 +205,7 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
                 data-cursor="magnetic"
                 onClick={() => setNotesOpen((v) => !v)}
                 aria-expanded={notesOpen}
-                className="inline-flex items-center gap-2 rounded-lg border border-hairline-editorial bg-canvas py-1.5 pr-2.5 pl-3 text-xs font-medium text-ink transition-colors duration-300 hover:border-haze active:scale-95 dark:bg-white/[0.04] dark:text-[#F2EFE9] dark:hover:border-white/25"
+                className="inline-flex items-center gap-2 rounded-lg border border-hairline-editorial bg-canvas py-1.5 pr-2.5 pl-3 text-xs font-medium text-ink transition-colors duration-200 hover:bg-[var(--color-surface-step)] active:scale-95 dark:bg-[#171A20] dark:text-[#F2EFE9] dark:hover:bg-white/[0.08]"
               >
                 Travel Notes
                 <span className="text-mist" aria-hidden="true">

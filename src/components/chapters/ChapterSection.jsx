@@ -57,13 +57,6 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
         },
       });
 
-      expandTl.fromTo(
-        banner,
-        { clipPath: 'inset(12% 0% 12% 0% round 16px)', scale: 0.96, transformOrigin: 'center center' },
-        { clipPath: 'inset(0% 0% 0% 0% round 12px)', scale: 1, immediateRender: false },
-        0
-      );
-
       if (glow) {
         expandTl.fromTo(
           glow,
@@ -427,7 +420,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       </span>
       <ChapterHeader chapter={chapter} count={spots.length} coverUrl={coverUrl} />
 
-      <div className="relative">
+      <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 flex -translate-y-1/2 justify-center overflow-hidden select-none"
@@ -443,7 +436,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
 
         <div
           data-chapter-grid
-          className="mt-5 grid grid-cols-1 gap-4 sm:mt-6 sm:gap-5 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-6"
+          className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-6"
         >
           {visibleSpots.map((spot, i) => (
             <SpotCard
@@ -459,7 +452,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       </div>
 
       {hasOverflow && (
-        <div className="mt-6 flex justify-center sm:mt-8">
+        <div className="mx-auto mt-8 flex max-w-[1600px] justify-center px-4 sm:mt-10 sm:px-6 lg:px-8">
           <MagneticWrap maxOffset={5}>
             <button
               ref={expandBtnRef}
@@ -468,7 +461,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
               data-cursor="magnetic"
               aria-expanded={isExpanded}
               onClick={handleToggleExpand}
-              className="glass inline-flex items-center gap-2 rounded-full border border-white/80 px-5 py-3 text-xs font-semibold tracking-wide text-ink shadow-[0_14px_34px_-16px_rgba(15,23,42,0.32)] transition-[transform,background-color,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-haze hover:shadow-[0_18px_40px_-16px_rgba(15,23,42,0.4)] active:scale-95 dark:border-white/15 dark:text-slate-100 dark:hover:border-white/30 dark:shadow-[0_14px_34px_-16px_rgba(0,0,0,0.85)] sm:px-6 sm:py-3.5 sm:text-sm"
+              className="inline-flex items-center gap-2 rounded-full border border-hairline-editorial bg-card px-5 py-3 text-xs font-medium tracking-wide text-ink transition-colors duration-200 hover:bg-[var(--color-surface-step)] active:scale-95 dark:bg-[#111317] dark:text-[#F2EFE9] dark:hover:bg-[#171A20] sm:px-6 sm:py-3.5 sm:text-sm"
             >
               {isExpanded ? (
                 <>

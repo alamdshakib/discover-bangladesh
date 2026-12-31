@@ -466,41 +466,47 @@ export function SixSeasonsShowcase() {
       ref={sectionRef}
       data-six-seasons
       aria-labelledby="six-seasons-heading"
-      className="relative bg-canvas py-16 text-ink transition-colors duration-300 dark:bg-[#0A0A0B] dark:text-stone-100 sm:py-24 lg:py-28"
+      className="relative w-full border-y border-hairline-editorial bg-[#EFEAE0] py-24 text-ink transition-colors duration-300 dark:bg-[#111317] dark:text-[#F2EFE9] lg:py-32"
     >
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
-        {/* Editorial Header Strip */}
-        <div className="mb-8 flex flex-col justify-between gap-4 border-b border-line pb-6 dark:border-white/[0.09] sm:mb-12 sm:flex-row sm:items-end">
-          <div>
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
+        {/* Swiss Asymmetric Editorial Header */}
+        <div className="mb-10 grid grid-cols-1 gap-6 border-b border-hairline-editorial pb-8 lg:mb-14 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <div className="lg:col-span-7">
             <p
               data-seasons-reveal
-              className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft uppercase dark:text-zinc-400 sm:text-[11px]"
+              className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/75 uppercase dark:text-[#9C978E] md:text-[11px]"
             >
               BENGALI CALENDAR · RITU
             </p>
             <h2
               id="six-seasons-heading"
               data-seasons-reveal
-              className="mt-2 font-display text-3xl leading-[1.18] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-stone-100 sm:text-4xl lg:text-[2.75rem]"
+              className="mt-3 font-display leading-[1.16] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-[#F2EFE9]"
+              style={{ fontSize: 'clamp(2.4rem, 5vw, 5rem)' }}
             >
               <span
                 className="inline-block px-[0.06em] -mx-[0.06em] font-semibold tracking-normal"
-                style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
+                style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
               >
                 ষড়ঋতু
               </span>{' '}
-              <span className="font-serif text-[1.12em] font-normal italic text-ink-soft dark:text-[#9C978E]">
+              <span className="font-serif text-[1.1em] font-normal italic text-ink-soft dark:text-[#9C978E]">
                 — Six Seasons of Bengal
               </span>
             </h2>
           </div>
 
-          <p
+          <div
             data-seasons-reveal
-            className="shrink-0 font-mono text-[10px] font-medium tracking-[0.2em] text-ink-soft uppercase tabular-nums dark:text-zinc-400 sm:text-[11px]"
+            className="flex flex-col gap-3 lg:col-span-5 lg:col-start-8 lg:pb-1"
           >
-            06 SEASONS · 12 MONTHS
-          </p>
+            <p className="max-w-md text-sm leading-relaxed text-ink-soft dark:text-[#9C978E] sm:text-[15px]">
+              Six distinct climates reshape rivers, canopy, cloud altitude, and golden-hour light across the Bengal year.
+            </p>
+            <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/60 uppercase tabular-nums dark:text-[#9C978E]/70 md:text-[11px]">
+              06 SEASONS · 12 MONTHS
+            </p>
+          </div>
         </div>
 
         {/* MOBILE (< 1024px): Scrollable 6-Season Pill Bar */}
@@ -634,7 +640,7 @@ export function SixSeasonsShowcase() {
                   loading="lazy"
                   decoding="async"
                   onError={(e) => handleImageFallback(e, activeSeason.heroSpot?.images?.cover)}
-                  className="h-full w-full object-cover object-center will-change-transform"
+                  className="editorial-film-photo h-full w-full object-cover object-center will-change-transform"
                 />
               </div>
 
@@ -644,7 +650,7 @@ export function SixSeasonsShowcase() {
               {/* Subtle Bottom Editorial Scrim & Season Badge */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 bg-gradient-to-t from-[#0A0A0B]/85 via-[#0A0A0B]/35 to-transparent px-4 pt-12 pb-3.5 sm:px-6 sm:pb-5"
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 bg-gradient-to-t from-black/65 via-black/15 to-transparent px-4 pt-12 pb-3.5 sm:px-6 sm:pb-5"
               >
                 <div>
                   <p className="font-mono text-[10px] font-medium tracking-[0.2em] text-stone-300 uppercase tabular-nums">

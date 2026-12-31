@@ -334,22 +334,23 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
       ref={sectionRef}
       data-four-realms
       aria-labelledby="four-realms-heading"
-      className="relative bg-canvas py-16 text-ink transition-colors duration-300 dark:bg-[#0A0A0B] dark:text-stone-100 sm:py-24 lg:py-28"
+      className="relative bg-canvas py-24 text-ink transition-colors duration-300 dark:bg-[#090A0C] dark:text-[#F2EFE9] lg:py-32"
     >
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
-        {/* Minimal Top Editorial Strip */}
-        <div className="mb-8 flex flex-col justify-between gap-4 border-b border-line pb-6 dark:border-white/[0.09] sm:mb-10 sm:flex-row sm:items-end">
-          <div>
+        {/* Swiss Asymmetric Header Grid */}
+        <div className="mb-10 grid grid-cols-1 gap-6 border-b border-hairline-editorial pb-8 lg:mb-14 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <div className="lg:col-span-6">
             <p
               data-realms-header-reveal
-              className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft uppercase dark:text-zinc-400 sm:text-[11px]"
+              className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/75 uppercase dark:text-[#9C978E] md:text-[11px]"
             >
-              CURATED CHAPTERS
+              CURATED CHAPTERS · 04
             </p>
             <h2
               id="four-realms-heading"
               data-realms-header-reveal
-              className="mt-2 font-display text-3xl leading-[1.14] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-stone-100 sm:text-4xl lg:text-[2.75rem]"
+              className="mt-3 font-display leading-[1.12] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-[#F2EFE9]"
+              style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.75rem)' }}
             >
               Four landscapes.{' '}
               <span className="font-serif text-[1.12em] font-normal italic text-ink-soft dark:text-[#9C978E]">
@@ -358,12 +359,17 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
             </h2>
           </div>
 
-          <p
+          <div
             data-realms-header-reveal
-            className="shrink-0 font-mono text-[10px] font-medium tracking-[0.2em] text-ink-soft uppercase tabular-nums dark:text-zinc-400 sm:text-[11px]"
+            className="flex flex-col gap-3 lg:col-span-5 lg:col-start-8 lg:pb-1"
           >
-            04 REALMS · {spots.length} PLACES
-          </p>
+            <p className="max-w-md text-sm leading-relaxed text-ink-soft dark:text-[#9C978E] sm:text-[15px]">
+              From cloud-wrapped eastern ridges and unbroken southern shores to tidal mangrove deltas and terracotta citadels.
+            </p>
+            <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/60 uppercase tabular-nums dark:text-[#9C978E]/70 md:text-[11px]">
+              04 REALMS · {spots.length} PLACES
+            </p>
+          </div>
         </div>
 
         {/* DESKTOP (md+): 4-Column Architectural Expanding Editorial Accordion */}
@@ -427,7 +433,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%]"
                   style={{
                     background:
-                      'linear-gradient(to top, rgba(10, 10, 11, 0.9) 0%, rgba(10, 10, 11, 0.52) 48%, rgba(10, 10, 11, 0) 100%)',
+                      'linear-gradient(to top, rgba(9, 10, 12, 0.72) 0%, rgba(9, 10, 12, 0.2) 52%, rgba(9, 10, 12, 0) 100%)',
                   }}
                 />
 

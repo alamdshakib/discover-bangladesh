@@ -41,8 +41,9 @@ export function HomePage() {
       <SectionDivider index="SEC. 03" label="SIX SEASONS · ষড়ঋতু" meta="12 MONTHS · 06 RITU" />
       <SixSeasonsShowcase />
       <SectionDivider index="SEC. 04" label="TOPOGRAPHIC ATLAS" meta="23.6850° N · 90.3563° E" />
-      <SpotAtlas />
-      <SectionDivider index="SEC. 05" label="TWILIGHT PORTAL" meta="EXHIBITION FINALE" />
+      <div className="mt-6">
+        <SpotAtlas />
+      </div>
       <BengalPortal />
     </>
   );

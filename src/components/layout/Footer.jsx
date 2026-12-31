@@ -218,14 +218,15 @@ export function Footer() {
   return (
     <footer
       ref={footerRef}
-      className={`relative z-0 mt-10 overflow-x-clip px-3 sm:mt-14 sm:px-5 ${
-        hasJourneyDock ? 'pb-20 sm:pb-24 lg:pb-5' : 'pb-3 sm:pb-5'
+      data-obsidian-gallery="footer"
+      className={`relative z-0 w-full overflow-x-clip border-t border-white/10 bg-[#090A0C] text-[#F2EFE9] ${
+        hasJourneyDock ? 'pb-20 sm:pb-24 lg:pb-6' : 'pb-6 sm:pb-8'
       }`}
     >
       <div
         ref={cardRef}
         data-footer-card
-        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#090A0C] px-5 pt-10 pb-6 text-[#F2EFE9] transition-colors duration-300 will-change-transform sm:px-10 sm:pt-14 lg:px-14"
+        className="relative isolate mx-auto max-w-[1600px] overflow-hidden px-4 pt-16 sm:px-8 sm:pt-20 lg:px-12"
       >
         {/* 3-Column Museum Exhibition Colophon Grid */}
         <div

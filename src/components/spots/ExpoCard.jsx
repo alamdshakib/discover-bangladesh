@@ -47,11 +47,11 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
                 fallbackSrc={spot.images.cover}
                 alt=""
                 className="h-full w-full"
-                imgClassName="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.035]"
               />
             </span>
           </span>
-          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/15 to-transparent" />
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
         </span>
 
         {/* Single quiet top-left chapter stamp */}

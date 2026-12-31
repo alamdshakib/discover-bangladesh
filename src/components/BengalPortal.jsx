@@ -119,7 +119,7 @@ export function BengalPortal() {
       ref={sectionRef}
       data-bengal-portal
       aria-label="Portal to Bengal twilight finale"
-      className="relative mt-20 overflow-x-clip sm:mt-28"
+      className="relative overflow-x-clip bg-[#090A0C]"
     >
       <div
         ref={frameRef}

@@ -175,7 +175,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
     <header
       ref={bannerRef}
       data-chapter-banner
-      className="relative isolate overflow-hidden rounded-xl border border-transparent bg-[#141413] px-5 pt-6 pb-7 text-[#F2EFE9] ring-1 ring-inset ring-white/10 dark:bg-[#0B0D10] sm:px-10 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-12 lg:pb-14"
+      className="relative isolate w-full overflow-hidden rounded-none border-y border-white/10 bg-[#141413] py-14 text-[#F2EFE9] dark:bg-[#0B0D10] sm:py-20 lg:py-24"
     >
       <div
         ref={bgWrapRef}
@@ -255,12 +255,28 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
         ))}
       </svg>
 
-      <div className="flex items-center justify-between gap-4 text-[11px] font-semibold tracking-[0.24em] uppercase">
-        <span className="flex items-center gap-2 text-white/70">
+      {/* Monumental Whisper-Quiet Bengali Numeral Graphic Anchor (`০১`–`০৪`) */}
+      {chapter.numberBn && (
+        <span
+          aria-hidden="true"
+          data-chapter-bn-numeral
+          className="pointer-events-none absolute -top-6 right-4 -z-[5] leading-none font-medium text-[#F2EFE9] opacity-[0.055] select-none sm:right-10 lg:right-16"
+          style={{
+            fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif",
+            fontSize: 'clamp(10rem, 23vw, 22rem)',
+          }}
+        >
+          {chapter.numberBn}
+        </span>
+      )}
+
+      <div className="relative mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
+      <div className="flex items-center justify-between gap-4 font-mono text-[10px] font-medium tracking-[0.22em] uppercase md:text-[11px]">
+        <span className="flex items-center gap-2 text-[#F2EFE9]/65">
           <span className={`h-2 w-2 rounded-full ${chapter.dotClass}`} aria-hidden="true" />
           Chapter {chapter.number}
         </span>
-        <span className="rounded-full border border-white/20 px-3 py-1 text-white/80 dark:border-white/[0.12]">
+        <span className="rounded-full border border-white/15 px-3 py-1 text-[#F2EFE9]/75 tabular-nums">
           {count} destinations
         </span>
       </div>
@@ -269,11 +285,11 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
       <div
         data-chapter-rule
         aria-hidden="true"
-        className="mt-5 h-px w-full origin-left bg-gradient-to-r from-white/40 via-white/15 to-transparent"
+        className="mt-5 h-px w-full origin-left bg-gradient-to-r from-white/35 via-white/15 to-transparent"
       />
 
-      <div className="relative mt-7 flex flex-col gap-6 lg:mt-10 lg:flex-row lg:items-end lg:justify-between">
-        <div className="relative">
+      <div className="relative mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <div className="relative lg:col-span-7">
           <h2 className="flex items-end gap-4 font-display sm:gap-6">
             <span data-chapter-number-scrub className="inline-block will-change-transform">
               <span
@@ -282,8 +298,8 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
               >
                 <span
                   data-chapter-number
-                  className="block leading-[1.14] font-bold tracking-[-0.02em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.55)] will-change-transform"
-                  style={{ fontSize: 'clamp(2.5rem, 9.5vw, 9.5rem)' }}
+                  className="block leading-[1.12] font-bold tracking-[-0.02em] text-transparent [-webkit-text-stroke:1.5px_rgb(242_239_233/0.52)] will-change-transform"
+                  style={{ fontSize: 'clamp(3.25rem, 7.2vw, 7.5rem)' }}
                 >
                   {chapter.number}
                 </span>
@@ -299,8 +315,8 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
               >
                 <span
                   data-chapter-title
-                  className="block leading-[1.14] font-bold tracking-[-0.025em] will-change-transform"
-                  style={{ fontSize: 'clamp(2.5rem, 9.5vw, 9.5rem)' }}
+                  className="block leading-[1.12] font-bold tracking-[-0.025em] will-change-transform"
+                  style={{ fontSize: 'clamp(3.25rem, 7.2vw, 7.5rem)' }}
                 >
                   {chapter.title}
                 </span>
@@ -309,8 +325,8 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
           </h2>
         </div>
 
-        <div data-chapter-desc className="max-w-md will-change-transform lg:pb-2">
-          <p className="flex flex-wrap gap-x-1.5 text-[11px] font-semibold tracking-[0.22em] text-white/60 uppercase">
+        <div data-chapter-desc className="lg:col-span-5 lg:col-start-8 lg:pb-2">
+          <p className="flex flex-wrap gap-x-1.5 font-mono text-[10px] font-medium tracking-[0.22em] text-[#F2EFE9]/60 uppercase md:text-[11px]">
             {kickerWords.map((word, idx) => (
               <span
                 key={`${word}-${idx}`}
@@ -323,12 +339,12 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
               </span>
             ))}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-white/85 sm:text-base">{chapter.intro}</p>
+          <p className="mt-3 text-sm leading-relaxed text-[#F2EFE9]/82 sm:text-base">{chapter.intro}</p>
 
-          {/* Compact frosted-glass studio micro-quote & telemetry HUD pill */}
+          {/* Compact shadow-free studio micro-quote & telemetry block */}
           <div
             data-chapter-hud-pill
-            className="mt-4 inline-flex max-w-full flex-col items-start gap-1 rounded-lg border border-white/15 bg-[#090A0C]/85 px-3.5 py-2 dark:border-white/[0.1]"
+            className="mt-5 inline-flex max-w-full flex-col items-start gap-1 rounded-lg border border-white/15 bg-[#090A0C]/85 px-3.5 py-2.5"
           >
             <div className="flex items-center gap-2">
               <span
@@ -336,47 +352,60 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
                 style={{ backgroundColor: contour.accentHex }}
                 aria-hidden="true"
               />
-              <span className="font-serif text-[15px] leading-snug italic text-white/95">{contour.quote}</span>
+              <span className="font-serif text-[16px] leading-snug italic text-[#F2EFE9]/95">{contour.quote}</span>
             </div>
-            <span className="pl-3.5 font-mono text-[10px] tracking-[0.12em] text-white/60 uppercase tabular-nums">
+            <span className="pl-3.5 font-mono text-[10px] tracking-[0.16em] text-[#F2EFE9]/55 uppercase tabular-nums">
               {contour.telemetry}
             </span>
           </div>
         </div>
       </div>
+      </div>
     </header>
 
     {/* Quiet Architectural Chapter Epigraph Strip */}
     {chapter.epigraphEn && (
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
       <div
         data-chapter-epigraph={chapter.id}
-        className="mt-3 flex flex-col justify-between gap-2 border-y border-hairline-editorial py-3 sm:flex-row sm:items-baseline sm:px-1"
+        className="mt-5 flex flex-col justify-between gap-2 border-b border-hairline-editorial pb-4 sm:flex-row sm:items-baseline"
       >
-        <div className="flex min-w-0 items-baseline gap-3">
+        <div className="flex min-w-0 items-baseline gap-3.5">
           <span
             aria-hidden="true"
             className="inline-block h-2 w-2 shrink-0 self-center rounded-full"
             style={{ backgroundColor: chapter.accent }}
           />
           <span
-            className="shrink-0 py-[0.04em] text-base leading-[1.4] font-medium tracking-normal text-ink dark:text-[#F2EFE9]"
-            style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
+            className="shrink-0 py-[0.04em] text-xl leading-[1.2] font-medium tracking-normal text-ink dark:text-[#F2EFE9] sm:text-2xl"
+            style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
           >
             {chapter.epigraphBn}
           </span>
-          <span className="text-ink-soft/45" aria-hidden="true">
+          <span className="text-ink-soft/40" aria-hidden="true">
             ·
           </span>
-          <p className="font-serif text-lg leading-[1.2] italic text-ink-soft dark:text-[#9C978E] sm:text-xl">
-            {chapter.epigraphEn}
+          <p className="font-sans text-base leading-[1.25] text-ink-soft dark:text-[#9C978E] sm:text-lg">
+            {Array.isArray(chapter.epigraphParts) ? (
+              <>
+                {chapter.epigraphParts[0]}
+                <em className="font-serif text-[1.2em] italic text-ink dark:text-[#F2EFE9]">
+                  {chapter.epigraphParts[1]}
+                </em>
+                {chapter.epigraphParts[2]}
+              </>
+            ) : (
+              <span className="font-serif italic">{chapter.epigraphEn}</span>
+            )}
           </p>
         </div>
 
         <span
-          className="shrink-0 font-mono text-[10px] font-medium tracking-[0.2em] uppercase tabular-nums text-ink-soft dark:text-[#9C978E]"
+          className="shrink-0 font-mono text-[10px] font-medium tracking-[0.22em] uppercase tabular-nums text-ink-soft/60 dark:text-[#9C978E]/70 md:text-[11px]"
         >
           CH. {chapter.number} — {String(count).padStart(2, '0')} PLACES
         </span>
+      </div>
       </div>
     )}
     </>

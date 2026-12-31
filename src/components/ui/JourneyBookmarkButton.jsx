@@ -33,7 +33,7 @@ export function JourneyBookmarkButton({
   };
 
   const baseTone = saved
-    ? 'border-emerald-500/70 bg-bd-green text-white shadow-[0_8px_22px_-8px_rgba(0,106,78,0.65)] dark:border-emerald-400/60 dark:bg-emerald-500 dark:text-[#081214]'
+    ? 'border-[#2D5A3D] bg-[#2D5A3D] text-[#F2EFE9] dark:border-[#4C8C64] dark:bg-[#4C8C64] dark:text-[#090A0C]'
     : tone === 'overlay'
       ? 'border-white/35 bg-black/68 text-white hover:border-white/70 hover:bg-black/82'
       : 'border-line bg-canvas text-ink hover:border-haze hover:bg-white dark:border-white/15 dark:bg-white/[0.07] dark:text-slate-100 dark:hover:border-white/30 dark:hover:bg-white/[0.12]';

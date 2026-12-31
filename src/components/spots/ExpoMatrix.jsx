@@ -336,7 +336,7 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
                         data-cursor="magnetic"
                         aria-expanded={expanded}
                         onClick={() => toggleChapterExpand(chapter.id)}
-                        className="glass inline-flex items-center gap-2 rounded-full border border-white/80 px-5 py-2.5 text-xs font-semibold tracking-wide text-ink shadow-[0_14px_34px_-16px_rgba(15,23,42,0.32)] transition-[transform,background-color,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-haze hover:shadow-[0_18px_40px_-16px_rgba(15,23,42,0.4)] active:scale-95 dark:border-white/15 dark:text-slate-100 dark:hover:border-white/30 dark:shadow-[0_14px_34px_-16px_rgba(0,0,0,0.85)] sm:px-6 sm:py-3 sm:text-sm"
+                        className="inline-flex items-center gap-2 rounded-full border border-hairline-editorial bg-card px-5 py-2.5 text-xs font-medium tracking-wide text-ink transition-colors duration-200 hover:bg-[var(--color-surface-step)] active:scale-95 dark:bg-[#111317] dark:text-[#F2EFE9] dark:hover:bg-[#171A20] sm:px-6 sm:py-3 sm:text-sm"
                       >
                         {expanded ? (
                           <>

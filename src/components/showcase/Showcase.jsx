@@ -395,10 +395,10 @@ export function Showcase() {
         onTop={() => scrollToTarget(0, { offset: 0 })}
       />
 
-      <div ref={viewRef} className="mx-auto mt-6 max-w-[1600px] px-3 sm:mt-8 sm:px-5">
+      <div ref={viewRef} className="mt-8 w-full sm:mt-12">
         {displayMode === 'editorial' ? (
           visibleChapters.length > 0 ? (
-            <div className="flex flex-col gap-16 sm:gap-20 lg:gap-28">
+            <div className="flex flex-col gap-20 sm:gap-24 lg:gap-32">
               {visibleChapters.map((chapter) => (
                 <ChapterSection
                   key={chapter.id}
@@ -410,32 +410,38 @@ export function Showcase() {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center rounded-4xl border border-dashed border-haze bg-card px-6 py-16 text-center transition-colors duration-300 dark:border-white/15 dark:bg-[#111113]">
-              <p className="font-display text-xl font-bold text-ink dark:text-slate-50">
-                No destinations match this search &amp; season filter
-              </p>
-              <button
-                type="button"
-                data-cursor="magnetic"
-                onClick={resetAllFilters}
-                className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-white transition-colors active:scale-95 dark:bg-white dark:text-[#0A0A0B]"
-              >
-                <RotateCcw className="h-4 w-4" strokeWidth={2} />
-                Reset filters
-              </button>
+            <div className="mx-auto max-w-[1600px] px-3 sm:px-5">
+              <div className="flex flex-col items-center rounded-2xl border border-dashed border-haze bg-card px-6 py-16 text-center transition-colors duration-300 dark:border-white/15 dark:bg-[#111317]">
+                <p className="font-display text-xl font-bold text-ink dark:text-[#F2EFE9]">
+                  No destinations match this search &amp; season filter
+                </p>
+                <button
+                  type="button"
+                  data-cursor="magnetic"
+                  onClick={resetAllFilters}
+                  className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-[#F7F4EE] transition-colors active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
+                >
+                  <RotateCcw className="h-4 w-4" strokeWidth={2} />
+                  Reset filters
+                </button>
+              </div>
             </div>
           )
         ) : displayMode === 'expo' ? (
-          <ExpoMatrix spots={filteredSpots} isSeasonFiltered={isAnyFilterActive} onOpen={openSpot} />
+          <div className="mx-auto max-w-[1600px] px-3 sm:px-5">
+            <ExpoMatrix spots={filteredSpots} isSeasonFiltered={isAnyFilterActive} onOpen={openSpot} />
+          </div>
         ) : (
-          <IndexView
-            spots={filteredSpots}
-            totalCount={spots.length}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onResetAll={resetAllFilters}
-            onOpen={openSpot}
-          />
+          <div className="mx-auto max-w-[1600px] px-3 sm:px-5">
+            <IndexView
+              spots={filteredSpots}
+              totalCount={spots.length}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onResetAll={resetAllFilters}
+              onOpen={openSpot}
+            />
+          </div>
         )}
       </div>
     </section>
