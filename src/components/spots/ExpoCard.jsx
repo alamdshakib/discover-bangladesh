@@ -47,7 +47,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
                 fallbackSrc={spot.images.cover}
                 alt=""
                 className="h-full w-full"
-                imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.038]"
+                imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.035]"
               />
             </span>
           </span>

@@ -146,6 +146,9 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
       if (window.matchMedia(MEDIA.reduceMotion).matches) return;
 
       const headerEls = section.querySelectorAll('[data-realms-header-reveal]');
+      const titleLine = section.querySelector('[data-realms-title-line]');
+      const titleMask = section.querySelector('[data-realms-mask]');
+      const desktopStage = section.querySelector('[data-realms-desktop-stage]');
       if (headerEls.length > 0) {
         gsap.fromTo(
           headerEls,
@@ -161,6 +164,51 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
             scrollTrigger: {
               trigger: section,
               start: 'top 86%',
+              once: true,
+              fastScrollEnd: true,
+            },
+          }
+        );
+      }
+
+      if (titleLine) {
+        gsap.fromTo(
+          titleLine,
+          { yPercent: 105, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: 'power4.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+            onComplete: () => {
+              if (titleMask) titleMask.style.overflow = 'visible';
+            },
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 86%',
+              once: true,
+              fastScrollEnd: true,
+            },
+          }
+        );
+      }
+
+      // Editorial curtain unveil on Four Realms hero stage (desktop)
+      if (desktopStage && window.innerWidth >= 768) {
+        gsap.fromTo(
+          desktopStage,
+          { clipPath: 'inset(12% 0% 0% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1.0,
+            ease: 'power3.out',
+            immediateRender: false,
+            clearProps: 'clipPath',
+            scrollTrigger: {
+              trigger: desktopStage,
+              start: 'top 88%',
               once: true,
               fastScrollEnd: true,
             },
@@ -348,17 +396,22 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
               >
                 CURATED CHAPTERS · 04
               </p>
-              <h2
-                id="four-realms-heading"
-                data-realms-header-reveal
-                className="mt-3 font-display leading-[1.12] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-[#F2EFE9]"
-                style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.75rem)' }}
+              <div
+                data-realms-mask
+                className="mt-3 overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.15em] -my-[0.15em]"
               >
-                Four landscapes.{' '}
-                <span className="font-serif text-[1.12em] font-normal italic text-ink-soft dark:text-[#9C978E]">
-                  One homeland.
-                </span>
-              </h2>
+                <h2
+                  id="four-realms-heading"
+                  data-realms-title-line
+                  className="font-display leading-[1.15] font-bold tracking-[-0.025em] text-ink will-change-transform dark:text-[#F2EFE9]"
+                  style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.75rem)' }}
+                >
+                  Four landscapes.{' '}
+                  <span className="font-serif text-[1.12em] font-normal italic text-ink-soft dark:text-[#9C978E]">
+                    One homeland.
+                  </span>
+                </h2>
+              </div>
             </div>
 
             <div

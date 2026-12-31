@@ -37,9 +37,9 @@ export function GlobalMotion() {
     >
       <div
         ref={beamRef}
-        className="h-full w-full origin-left scale-x-0 will-change-transform"
+        className="h-full w-full origin-left scale-x-0 transition-colors duration-700 ease-out will-change-transform"
         style={{
-          background: 'linear-gradient(90deg, var(--chapter-accent, #2D5A3D) 0%, var(--chapter-accent, #4C8C64) 100%)',
+          backgroundColor: 'var(--chapter-accent, #2D5A3D)',
         }}
       />
     </div>

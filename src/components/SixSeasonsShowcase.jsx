@@ -431,6 +431,10 @@ export function SixSeasonsShowcase() {
       if (window.matchMedia(MEDIA.reduceMotion).matches) return;
 
       const reveals = section.querySelectorAll('[data-seasons-reveal]');
+      const titleLine = section.querySelector('[data-seasons-title-line]');
+      const titleMask = section.querySelector('[data-seasons-mask]');
+      const stageFrame = section.querySelector('[data-seasons-stage-frame]');
+
       if (reveals.length > 0) {
         gsap.fromTo(
           reveals,
@@ -445,12 +449,76 @@ export function SixSeasonsShowcase() {
             clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: section,
-              start: 'top 84%',
+              start: 'top 86%',
               once: true,
               fastScrollEnd: true,
             },
           }
         );
+      }
+
+      if (titleLine) {
+        gsap.fromTo(
+          titleLine,
+          { yPercent: 105, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: 'power4.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+            onComplete: () => {
+              if (titleMask) titleMask.style.overflow = 'visible';
+            },
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 86%',
+              once: true,
+              fastScrollEnd: true,
+            },
+          }
+        );
+      }
+
+      if (stageFrame) {
+        gsap.fromTo(
+          stageFrame,
+          { clipPath: 'inset(12% 0% 0% 0%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1.0,
+            ease: 'power3.out',
+            immediateRender: false,
+            clearProps: 'clipPath',
+            scrollTrigger: {
+              trigger: stageFrame,
+              start: 'top 88%',
+              once: true,
+              fastScrollEnd: true,
+            },
+          }
+        );
+        const stageImg = stageFrame.querySelector('img');
+        if (stageImg) {
+          gsap.fromTo(
+            stageImg,
+            { scale: 1.07 },
+            {
+              scale: 1,
+              duration: 1.0,
+              ease: 'power3.out',
+              immediateRender: false,
+              clearProps: 'transform',
+              scrollTrigger: {
+                trigger: stageFrame,
+                start: 'top 88%',
+                once: true,
+                fastScrollEnd: true,
+              },
+            }
+          );
+        }
       }
     }, sectionRef);
 
@@ -481,22 +549,27 @@ export function SixSeasonsShowcase() {
               >
                 BENGALI CALENDAR · RITU
               </p>
-              <h2
-                id="six-seasons-heading"
-                data-seasons-reveal
-                className="mt-3 font-display leading-[1.16] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-[#F2EFE9]"
-                style={{ fontSize: 'clamp(2.4rem, 5vw, 5rem)' }}
+              <div
+                data-seasons-mask
+                className="mt-3 overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.15em] -my-[0.15em]"
               >
-                <span
-                  className="inline-block px-[0.06em] -mx-[0.06em] font-semibold tracking-normal"
-                  style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
+                <h2
+                  id="six-seasons-heading"
+                  data-seasons-title-line
+                  className="font-display leading-[1.18] font-bold tracking-[-0.025em] text-ink will-change-transform dark:text-[#F2EFE9]"
+                  style={{ fontSize: 'clamp(2.4rem, 5vw, 5rem)' }}
                 >
-                  ষড়ঋতু
-                </span>{' '}
-                <span className="font-serif text-[1.1em] font-normal italic text-ink-soft dark:text-[#9C978E]">
-                  — Six Seasons of Bengal
-                </span>
-              </h2>
+                  <span
+                    className="inline-block px-[0.06em] -mx-[0.06em] font-semibold tracking-normal"
+                    style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
+                  >
+                    ষড়ঋতু
+                  </span>{' '}
+                  <span className="font-serif text-[1.1em] font-normal italic text-ink-soft dark:text-[#9C978E]">
+                    — Six Seasons of Bengal
+                  </span>
+                </h2>
+              </div>
             </div>
 
             <div
@@ -618,7 +691,10 @@ export function SixSeasonsShowcase() {
 
           {/* Right Column: Living Photographic Print Frame + Poetic Line + Spot Chips */}
           <div data-seasons-reveal className="lg:col-span-7">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-[#0A0A0B] dark:border-white/[0.1] lg:aspect-[16/11]">
+            <div
+              data-seasons-stage-frame
+              className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-[#0A0A0B] dark:border-white/[0.1] lg:aspect-[16/11]"
+            >
               {/* Previous photograph held underneath during vertical curtain wipe */}
               <img
                 src={prevSeason.photoDesktopUrl}

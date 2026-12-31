@@ -123,6 +123,7 @@ export const SpotCard = memo(function SpotCard({
 
           <div
             data-card-shutter
+            data-card-shutter-lead={isLead ? 'true' : undefined}
             className="absolute inset-0 overflow-hidden rounded-t-xl bg-line"
           >
             <button
@@ -145,7 +146,7 @@ export const SpotCard = memo(function SpotCard({
                       fallbackSrc={images[active]}
                       alt={`${spot.name} — photo ${active + 1} of ${images.length}`}
                       className="h-full w-full"
-                      imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.038]"
+                      imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.035]"
                     />
                   </div>
                 </div>

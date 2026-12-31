@@ -311,7 +311,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
         aria-hidden="true"
         viewBox="0 0 1200 320"
         preserveAspectRatio="xMaxYMid slice"
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full text-[#F2EFE9] opacity-[0.06]"
+        className="pointer-events-none absolute inset-0 -z-10 h-full w-full text-[#F2EFE9] opacity-[0.05]"
       >
         {CHAPTER_LINE_ART[chapter.category] ?? CHAPTER_LINE_ART.Hills}
       </svg>
@@ -321,7 +321,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
         <span
           aria-hidden="true"
           data-chapter-bn-numeral
-          className="pointer-events-none absolute -top-6 right-4 -z-[5] leading-none font-medium text-[#F2EFE9] opacity-[0.055] select-none sm:right-10 lg:right-16"
+          className="pointer-events-none absolute -top-6 right-4 -z-[5] leading-none font-medium text-[#F2EFE9] opacity-[0.045] select-none sm:right-10 lg:right-16"
           style={{
             fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif",
             fontSize: 'clamp(10rem, 23vw, 22rem)',
@@ -455,34 +455,39 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
           data-chapter-epigraph={chapter.id}
           className="mt-5 flex flex-col justify-between gap-2 pb-4 sm:flex-row sm:items-baseline"
         >
-          <div className="flex min-w-0 items-baseline gap-3.5">
-            <span
-              aria-hidden="true"
-              className="inline-block h-2 w-2 shrink-0 self-center rounded-full"
-              style={{ backgroundColor: chapter.accent }}
-            />
-            <span
-              className="shrink-0 py-[0.04em] text-xl leading-[1.2] font-medium tracking-normal text-ink dark:text-[#F2EFE9] sm:text-2xl"
-              style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
-            >
-              {chapter.epigraphBn}
-            </span>
-            <span className="text-ink-soft/40" aria-hidden="true">
-              ·
-            </span>
-            <p className="font-sans text-base leading-[1.25] text-ink-soft dark:text-[#9C978E] sm:text-lg">
-              {Array.isArray(chapter.epigraphParts) ? (
-                <>
-                  {chapter.epigraphParts[0]}
-                  <em className="font-serif text-[1.2em] italic text-ink dark:text-[#F2EFE9]">
-                    {chapter.epigraphParts[1]}
-                  </em>
-                  {chapter.epigraphParts[2]}
-                </>
-              ) : (
-                <span className="font-serif italic">{chapter.epigraphEn}</span>
-              )}
-            </p>
+          <div
+            data-chapter-epigraph-mask
+            className="overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.15em] -my-[0.15em]"
+          >
+            <div data-chapter-epigraph-inner className="flex min-w-0 items-baseline gap-3.5 will-change-transform">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2 w-2 shrink-0 self-center rounded-full"
+                style={{ backgroundColor: chapter.accent }}
+              />
+              <span
+                className="shrink-0 py-[0.04em] text-xl leading-[1.2] font-medium tracking-normal text-ink dark:text-[#F2EFE9] sm:text-2xl"
+                style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
+              >
+                {chapter.epigraphBn}
+              </span>
+              <span className="text-ink-soft/40" aria-hidden="true">
+                ·
+              </span>
+              <p className="font-sans text-base leading-[1.25] text-ink-soft dark:text-[#9C978E] sm:text-lg">
+                {Array.isArray(chapter.epigraphParts) ? (
+                  <>
+                    {chapter.epigraphParts[0]}
+                    <em className="font-serif text-[1.2em] italic text-ink dark:text-[#F2EFE9]">
+                      {chapter.epigraphParts[1]}
+                    </em>
+                    {chapter.epigraphParts[2]}
+                  </>
+                ) : (
+                  <span className="font-serif italic">{chapter.epigraphEn}</span>
+                )}
+              </p>
+            </div>
           </div>
 
           <span

@@ -39,6 +39,28 @@
   }
 }
 
+/* Minimal Hero 1px vertical scroll hairline light-pulse */
+@keyframes hero-scroll-pulse {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(220%);
+    opacity: 0;
+  }
+}
+
+.hero-scroll-pulse {
+  animation: hero-scroll-pulse 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 /* Circular expanding View Transition shockwave for Light / Dark theme toggle */
 html.theme-transitioning,
 html.theme-transitioning *,

@@ -115,7 +115,30 @@ export function Footer() {
         );
       }
 
-      // Scrubbed kinetic letter-rise & silhouette parallax settle
+      // Gentle one-shot arrival on monumental BANGLADESH wordmark
+      const wordmarkMask = scope.querySelector('[data-footer-mask]');
+      if (wordmarkMask) {
+        gsap.fromTo(
+          wordmarkMask,
+          { y: 36, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: 'power3.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: wordmarkMask,
+              start: 'top 94%',
+              once: true,
+              fastScrollEnd: true,
+            },
+          }
+        );
+      }
+
+      // Scrubbed ridge silhouette parallax settle
       const riseTl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
@@ -129,8 +152,8 @@ export function Footer() {
       if (letters.length > 0) {
         riseTl.fromTo(
           letters,
-          { yPercent: 35, opacity: 0.25 },
-          { yPercent: 0, opacity: 1, stagger: 0.025, immediateRender: false },
+          { yPercent: 18 },
+          { yPercent: 0, stagger: 0.02, immediateRender: false },
           0
         );
       }

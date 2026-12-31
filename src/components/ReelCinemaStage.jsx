@@ -518,7 +518,7 @@ export function ReelCinemaStage() {
         lineMasks.forEach((el) => {
           el.style.overflow = 'hidden';
         });
-        gsap.set(manifestoLines, { yPercent: 108, opacity: 0, force3D: true });
+        gsap.set(manifestoLines, { yPercent: 105, opacity: 0, force3D: true });
         gsap.set(fades, { y: 14, opacity: 0, force3D: true });
       }
 
@@ -561,9 +561,9 @@ export function ReelCinemaStage() {
           gsap.to(manifestoLines, {
             yPercent: 0,
             opacity: 1,
-            duration: 0.78,
-            stagger: 0.055,
-            ease: 'expo.out',
+            duration: 1.05,
+            stagger: 0.08,
+            ease: 'power4.out',
             force3D: true,
             overwrite: 'auto',
             clearProps: 'transform,opacity',
@@ -628,6 +628,7 @@ export function ReelCinemaStage() {
           const vignetteShift = stage.querySelector('[data-hero-vignette-shift]');
           const manifestoWrap = stage.querySelector('[data-hero-manifesto-wrap]');
           const subActions = stage.querySelector('[data-hero-sub-actions]');
+          const telemetryStrip = stage.querySelector('[data-hero-telemetry-strip]');
           const filmstripDock = stage.querySelector('[data-hero-filmstrip-dock]');
           const triptychWrap = stage.querySelector('[data-hero-triptych-wrap]');
           const triptychScrim = stage.querySelector('[data-hero-triptych-scrim]');
@@ -685,6 +686,14 @@ export function ReelCinemaStage() {
               0.02
             );
             tl.fromTo(subActions, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01, immediateRender: false }, 0.24);
+          }
+          if (telemetryStrip) {
+            tl.fromTo(
+              telemetryStrip,
+              { y: 0, opacity: 1 },
+              { y: 18, opacity: 0, duration: 0.18, ease: 'power2.in', immediateRender: false },
+              0.02
+            );
           }
           if (filmstripDock) {
             tl.fromTo(
@@ -1127,16 +1136,16 @@ export function ReelCinemaStage() {
           {/* RESTING STAGE: MONUMENTAL EDITORIAL MANIFESTO & ARCHITECTURAL ACTIONS */}
           <div
             ref={typeParallaxRef}
-            className="relative z-20 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-center px-8 pt-16 pb-28 will-change-transform sm:px-14"
+            className="relative z-20 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-center px-8 pt-16 pb-40 will-change-transform sm:px-14"
           >
             <div className="max-w-[1260px]">
               {/* Interactive Multi-Line Architectural Manifesto */}
               <div
                 data-hero-manifesto-wrap
-                className="font-display leading-[1.15] font-semibold tracking-[-0.025em] will-change-transform"
+                className="font-display leading-[1.16] font-semibold tracking-[-0.025em] will-change-transform"
                 style={{ fontSize: 'clamp(2.45rem, 5.5vw, 5.35rem)' }}
               >
-                <div data-hero-line-mask className="overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em]">
+                <div data-hero-line-mask className="overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.15em] -my-[0.15em]">
                   <div data-hero-manifesto-line className="will-change-transform">
                     <span className="text-[#FAF9F6]">Discover</span>{' '}
                     <span className="text-white/50">the</span>{' '}
@@ -1144,7 +1153,7 @@ export function ReelCinemaStage() {
                   </div>
                 </div>
 
-                <div data-hero-line-mask className="overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em]">
+                <div data-hero-line-mask className="overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.15em] -my-[0.15em]">
                   <div data-hero-manifesto-line className="will-change-transform">
                     {renderRealmNoun(1, 'dsk', <span className="text-white/50">,</span>)}{' '}
                     {renderRealmNoun(2, 'dsk')}{' '}
@@ -1153,10 +1162,12 @@ export function ReelCinemaStage() {
                   </div>
                 </div>
 
-                <div data-hero-line-mask className="overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em]">
+                <div data-hero-line-mask className="overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.15em] -my-[0.15em]">
                   <div data-hero-manifesto-line className="will-change-transform">
                     <span className="text-white/50">of</span>{' '}
-                    <span className="text-[#FAF9F6]">Bangladesh.</span>
+                    <span className="font-serif text-[1.08em] font-normal italic text-[#FAF9F6]">
+                      Bangladesh.
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1167,12 +1178,16 @@ export function ReelCinemaStage() {
                 className="mt-8 will-change-transform sm:mt-10"
               >
                 <div
-                  data-hero-arrival-fade
                   className="flex flex-wrap items-end justify-between gap-6 border-t border-white/15 pt-5 will-change-transform sm:pt-6"
                 >
-                <p className="max-w-xl text-sm leading-relaxed text-[#C4C5CA] sm:text-base">
-                  Eight divisions. Six seasons. Forty-eight curated landscapes across the Bengal delta and eastern highlands.
-                </p>
+                <div data-hero-line-mask className="overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.15em] -my-[0.15em]">
+                  <p
+                    data-hero-manifesto-line
+                    className="max-w-xl text-sm leading-relaxed text-[#C4C5CA] will-change-transform sm:text-base"
+                  >
+                    Eight divisions. Six seasons. Forty-eight curated landscapes across the Bengal delta and eastern highlands.
+                  </p>
+                </div>
 
                 <div className="flex flex-wrap items-center gap-6">
                   <button
@@ -1204,6 +1219,24 @@ export function ReelCinemaStage() {
                 </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* HERO ARCHITECTURAL TELEMETRY STRIP & MINIMAL 1px×36px SCROLL HAIRLINE */}
+          <div
+            data-hero-telemetry-strip
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-[114px] z-[24] will-change-transform sm:bottom-[122px]"
+          >
+            <div
+              data-hero-arrival-fade
+              className="mx-auto flex max-w-[1600px] items-end justify-between gap-6 px-8 font-mono text-[10px] font-medium tracking-[0.22em] text-[#FAF9F6]/75 uppercase tabular-nums sm:px-14"
+            >
+              <span>23.6850° N · 90.3563° E</span>
+              <span className="relative block h-9 w-px overflow-hidden bg-white/25">
+                <span className="hero-scroll-pulse absolute top-0 left-0 block h-3 w-full bg-[#FAF9F6]" />
+              </span>
+              <span>8 DIVISIONS · 48 ARCHIVED LANDSCAPES</span>
             </div>
           </div>
 

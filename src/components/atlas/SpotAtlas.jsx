@@ -108,6 +108,8 @@ export function SpotAtlas() {
       if (!scope) return;
 
       const rule = scope.querySelector('[data-atlas-rule]');
+      const titleMask = scope.querySelector('[data-atlas-title-mask]');
+      const titleInner = scope.querySelector('[data-atlas-title-inner]');
       const reveals = scope.querySelectorAll('[data-atlas-reveal]');
       const mapStage = scope.querySelector('[data-atlas-map-stage]');
 
@@ -133,6 +135,25 @@ export function SpotAtlas() {
             clearProps: 'transform',
           },
           0
+        );
+      }
+
+      if (titleInner) {
+        tl.fromTo(
+          titleInner,
+          { yPercent: 105, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: 'power4.out',
+            immediateRender: false,
+            clearProps: 'transform,opacity',
+            onComplete: () => {
+              if (titleMask) titleMask.style.overflow = 'visible';
+            },
+          },
+          0.04
         );
       }
 
@@ -222,15 +243,20 @@ export function SpotAtlas() {
 
             <div data-atlas-rule aria-hidden="true" className="mt-4 h-px w-full origin-left bg-white/10" />
 
-            <h2
-              id="atlas-title"
-              data-atlas-reveal
-              className="mt-5 pb-[0.08em] font-display leading-[1.12] font-bold tracking-[-0.025em] text-[#F2EFE9] will-change-transform"
-              style={{ fontSize: 'clamp(2.5rem, 5vw, 5rem)' }}
+            <div
+              data-atlas-title-mask
+              className="mt-5 overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.15em] -my-[0.15em]"
             >
-              Coordinate{' '}
-              <span className="font-serif text-[1.1em] font-normal italic text-[#9C978E]">Atlas</span>
-            </h2>
+              <h2
+                id="atlas-title"
+                data-atlas-title-inner
+                className="font-display leading-[1.14] font-bold tracking-[-0.025em] text-[#F2EFE9] will-change-transform"
+                style={{ fontSize: 'clamp(2.5rem, 5vw, 5rem)' }}
+              >
+                Coordinate{' '}
+                <span className="font-serif text-[1.1em] font-normal italic text-[#9C978E]">Atlas</span>
+              </h2>
+            </div>
             <p
               data-atlas-reveal
               className="mt-3 max-w-md text-sm leading-relaxed text-[#9C978E] will-change-transform"
