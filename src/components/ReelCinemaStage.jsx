@@ -96,7 +96,7 @@ const HeroDesktopClockTelemetry = memo(function HeroDesktopClockTelemetry({ acti
       ) : (
         <span className="inline-flex items-center gap-1.5 text-white/90">
           <WeatherConditionIcon icon={weather?.icon} className="h-3.5 w-3.5 text-stone-200" />
-          <span>{weather?.temperature ?? '--'}°C</span>
+          <span>{Number.isFinite(weather?.temperature) ? `${weather.temperature}°C` : '--°C'}</span>
           <span className="hidden text-stone-400 lg:inline">
             · {dhakaTelemetry.clock} · {dhakaTelemetry.utcLabel}
           </span>
@@ -127,7 +127,7 @@ const HeroMobileClockTelemetry = memo(function HeroMobileClockTelemetry({ active
 
   return (
     <span>
-      {weather?.temperature ?? '--'}°C · {bstTime}
+      {Number.isFinite(weather?.temperature) ? `${weather.temperature}°C` : '--°C'} · {bstTime}
     </span>
   );
 });
@@ -248,8 +248,11 @@ export function ReelCinemaStage() {
     if (shouldPlay) {
       const p = activeVid.play();
       if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          // Ignore browser autoplay rejection gracefully; poster stays visible
+        p.catch((err) => {
+          // If autoplay is permanently blocked or decoder fails, switch gracefully to Ken Burns poster
+          if (err && err.name && err.name !== 'AbortError') {
+            setVideoFailed(true);
+          }
         });
       }
       activeVid.setAttribute('data-video-paused', 'false');

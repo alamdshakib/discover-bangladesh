@@ -3,7 +3,7 @@ import { ArrowRight, Plus } from 'lucide-react';
 import { CHAPTERS } from '@data';
 import { useLiveWeather, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
-import { getImageSrc } from '@utils';
+import { getImageSrc, handleImageFallback } from '@utils';
 import { MagneticWrap } from './MagneticWrap.jsx';
 
 const REALMS_SPEC = [
@@ -56,7 +56,7 @@ const REALMS_SPEC = [
 
 function RealmWeatherMeta({ spot, bestSeason }) {
   const { weather } = useLiveWeather(spot);
-  const tempDisplay = typeof weather?.temperature === 'number' ? `${weather.temperature}°C` : '--°C';
+  const tempDisplay = Number.isFinite(weather?.temperature) ? `${weather.temperature}°C` : '--°C';
 
   return (
     <p className="font-mono text-[11px] font-medium tracking-[0.16em] text-stone-300 uppercase tabular-nums">
@@ -406,6 +406,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
                   loading="lazy"
                   decoding="async"
                   draggable={false}
+                  onError={(e) => handleImageFallback(e, realm.spot.images?.cover)}
                   className="h-full w-full object-cover object-center will-change-transform"
                 />
 
@@ -523,6 +524,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
                   loading="lazy"
                   decoding="async"
                   draggable={false}
+                  onError={(e) => handleImageFallback(e, realm.spot.images?.cover)}
                   className={`absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out ${
                     isActive ? 'scale-100' : 'scale-105'
                   }`}

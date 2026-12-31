@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useScrollLock, useShowcase } from '@hooks';
 import { gsap, MEDIA } from '@animations';
-import { computeJourneyMetrics, getImageSrc, getSeasonShort, isBestRightNow } from '@utils';
+import { computeJourneyMetrics, getImageSrc, getSeasonShort, handleImageFallback, isBestRightNow } from '@utils';
 import { LiveWeatherPill } from './ui/WeatherBadge.jsx';
 
 const QUIZ_STEPS = [
@@ -626,6 +626,7 @@ function TripFinderDialog({ onClose }) {
                             alt={spot.name}
                             loading="lazy"
                             decoding="async"
+                            onError={(e) => handleImageFallback(e, spot.images.cover)}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />

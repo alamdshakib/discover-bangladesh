@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useLiveWeather, useScrollLock, useShowcase } from '@hooks';
 import { gsap, MEDIA } from '@animations';
-import { getImageSrc, getSpotImages } from '@utils';
+import { getImageSrc, getSpotImages, handleImageFallback } from '@utils';
 import {
   exportPosterPngBlob,
   loadPosterPhoto,
@@ -536,6 +536,8 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                           src={getImageSrc(imgUrl, 'thumb')}
                           alt=""
                           loading="lazy"
+                          decoding="async"
+                          onError={(e) => handleImageFallback(e, imgUrl)}
                           className="h-full w-full object-cover"
                         />
                         {active && (

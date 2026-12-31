@@ -27,6 +27,7 @@ import {
   getSeasonReason,
   getSeasonWindow,
   getSpotImages,
+  handleImageFallback,
 } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
 import { MetaPill } from '../ui/MetaPill.jsx';
@@ -176,7 +177,14 @@ function DetailGallery({ spot }) {
                   : 'h-9 w-10 opacity-70 hover:opacity-100 sm:h-12 sm:w-14'
               }`}
             >
-              <img src={getImageSrc(url, 'thumb')} alt="" className="h-full w-full bg-ink-soft object-cover" />
+              <img
+                src={getImageSrc(url, 'thumb')}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                onError={(e) => handleImageFallback(e, url)}
+                className="h-full w-full bg-ink-soft object-cover"
+              />
             </button>
           ))}
         </div>
@@ -377,7 +385,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-display text-lg font-bold tracking-tight text-ink tabular-nums dark:text-stone-50">
-                        {weather?.temperature ?? '--'}°C
+                        {Number.isFinite(weather?.temperature) ? `${weather.temperature}°C` : '--°C'}
                       </span>
                       <span className="text-sm font-medium text-ink-soft dark:text-zinc-300">
                         {weather?.label ?? 'Clear'}
@@ -389,7 +397,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-ink tabular-nums dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
                     <Wind className="h-3.5 w-3.5 text-mist" strokeWidth={2} aria-hidden="true" />
-                    {weather?.windspeed ?? '--'} km/h wind
+                    {Number.isFinite(weather?.windspeed) ? weather.windspeed : '--'} km/h wind
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1.5 font-mono text-xs font-medium text-ink tabular-nums dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
                     <Clock className="h-3.5 w-3.5 text-mist" strokeWidth={2} aria-hidden="true" />
@@ -419,6 +427,9 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
           <img
             src={getImageSrc(nextSpot.images.cover, 'thumb')}
             alt=""
+            loading="lazy"
+            decoding="async"
+            onError={(e) => handleImageFallback(e, nextSpot.images.cover)}
             className="h-14 w-14 shrink-0 rounded-2xl bg-line object-cover"
           />
           <span className="min-w-0">

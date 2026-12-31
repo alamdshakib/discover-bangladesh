@@ -42,7 +42,7 @@ export function LiveWeatherPill({
 }) {
   const { weather } = useLiveWeather(spot);
 
-  if (!weather) {
+  if (!weather || !Number.isFinite(weather.temperature)) {
     if (variant === 'expo') {
       return (
         <span

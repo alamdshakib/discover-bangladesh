@@ -2,15 +2,64 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { spotsData } from '@data';
 import { getBangladeshMonth, getCoordCacheKey, getDhakaDaylightPhase, getSpotLatLng } from '@utils';
 
-const CACHE_TTL_MS = 15 * 60 * 1000;
+const CACHE_TTL_MS = 20 * 60 * 1000;
 const FALLBACK_TTL_MS = 2 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
+const SESSION_STORAGE_KEY = 'discover-bd-weather-v1';
 
 const weatherCache = new Map(); // coordKey -> { weather, expiresAt }
 const inFlight = new Map(); // key -> Promise<void>
 const listeners = new Set();
 let batchExpiresAt = 0;
 let batchInFlight = null;
+
+function isValidWeather(w) {
+  return Boolean(w && Number.isFinite(w.temperature) && typeof w.label === 'string');
+}
+
+function hydrateWeatherFromSession() {
+  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return;
+    const now = Date.now();
+    const entries = parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {};
+    Object.entries(entries).forEach(([key, entry]) => {
+      if (entry && entry.expiresAt > now && isValidWeather(entry.weather) && !entry.weather.isFallback) {
+        weatherCache.set(key, { weather: entry.weather, expiresAt: entry.expiresAt });
+      }
+    });
+    if (typeof parsed.batchExpiresAt === 'number' && parsed.batchExpiresAt > now && weatherCache.size > 0) {
+      batchExpiresAt = parsed.batchExpiresAt;
+    }
+  } catch {
+    // Ignore storage quota or restricted sessionStorage access
+  }
+}
+
+function persistWeatherToSession() {
+  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  try {
+    const now = Date.now();
+    const entries = {};
+    weatherCache.forEach((entry, key) => {
+      if (entry && entry.expiresAt > now && isValidWeather(entry.weather) && !entry.weather.isFallback) {
+        entries[key] = entry;
+      }
+    });
+    if (Object.keys(entries).length === 0) return;
+    window.sessionStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({ batchExpiresAt, entries })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+hydrateWeatherFromSession();
 
 function notifyWeatherListeners() {
   listeners.forEach((listener) => listener());
@@ -67,12 +116,13 @@ function getSeasonalFallbackWeather(lat) {
 
 function parseCurrentWeatherNode(node) {
   const cw = node?.current_weather;
-  if (!cw || typeof cw.temperature !== 'number') return null;
+  if (!cw || !Number.isFinite(cw.temperature)) return null;
   const mapped = mapWmoWeather(cw.weathercode, cw.is_day);
+  const rawWind = Number.isFinite(cw.windspeed) ? cw.windspeed : 0;
   return {
     temperature: Math.round(cw.temperature),
-    windspeed: Math.round(cw.windspeed ?? 0),
-    weathercode: cw.weathercode ?? 0,
+    windspeed: Math.max(0, Math.round(rawWind)),
+    weathercode: Number.isFinite(cw.weathercode) ? cw.weathercode : 0,
     label: mapped.label,
     icon: mapped.icon,
     isFallback: false,
@@ -139,6 +189,7 @@ export function prefetchAllSpotsWeather() {
       });
 
       batchExpiresAt = expiresAt;
+      persistWeatherToSession();
       notifyWeatherListeners();
     })
     .catch(() => {
@@ -152,6 +203,7 @@ export function prefetchAllSpotsWeather() {
         }
       });
       batchExpiresAt = expiresAt;
+      persistWeatherToSession();
       notifyWeatherListeners();
     })
     .finally(() => {
@@ -181,6 +233,7 @@ function fetchSingleCoordWeather(lat, lng, key) {
       const parsed = parseCurrentWeatherNode(Array.isArray(data) ? data[0] : data);
       if (!parsed) throw new Error('Malformed Open-Meteo payload');
       weatherCache.set(key, { weather: parsed, expiresAt: Date.now() + CACHE_TTL_MS });
+      persistWeatherToSession();
       notifyWeatherListeners();
     })
     .catch(() => {

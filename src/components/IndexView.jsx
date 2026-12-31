@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, CalendarDays, RotateCcw, Search, SearchX, X } from 'lucide-react';
 import { SPOT_CATEGORIES } from '@data';
 import { gsap, MEDIA, ScrollTrigger } from '@animations';
-import { getImageSrc, getSeasonShort } from '@utils';
+import { getImageSrc, getSeasonShort, handleImageFallback } from '@utils';
 import { LiveWeatherPill } from './ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from './ui/JourneyBookmarkButton.jsx';
 
@@ -416,6 +416,7 @@ export function IndexView({
                           loading="lazy"
                           decoding="async"
                           draggable={false}
+                          onError={(e) => handleImageFallback(e, spot.images.cover)}
                           className="h-full w-full object-cover"
                         />
                       </div>
@@ -549,7 +550,9 @@ export function IndexView({
             key={`prev-${previousPreview.spot.id}`}
             src={getImageSrc(previousPreview.spot.images.cover, 'card')}
             alt=""
+            loading="lazy"
             decoding="async"
+            onError={(e) => handleImageFallback(e, previousPreview.spot.images.cover)}
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
@@ -564,7 +567,9 @@ export function IndexView({
             <img
               src={getImageSrc(activePreview.spot.images.cover, 'card')}
               alt=""
+              loading="lazy"
               decoding="async"
+              onError={(e) => handleImageFallback(e, activePreview.spot.images.cover)}
               className="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />

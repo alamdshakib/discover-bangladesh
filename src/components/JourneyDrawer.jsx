@@ -14,7 +14,7 @@ import {
 import { SAMPLE_GRAND_TOUR_IDS } from '@data';
 import { useScrollLock, useShowcase } from '@hooks';
 import { gsap, MEDIA } from '@animations';
-import { getImageSrc } from '@utils';
+import { getImageSrc, handleImageFallback } from '@utils';
 import {
   Sheet,
   SheetContent,
@@ -231,6 +231,9 @@ function JourneySheet({ open, onOpenChange }) {
                         <img
                           src={getImageSrc(spot.images.cover, 'thumb')}
                           alt=""
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => handleImageFallback(e, spot.images.cover)}
                           className="h-11 w-11 shrink-0 rounded-lg bg-line object-cover"
                         />
                         <span className="min-w-0">

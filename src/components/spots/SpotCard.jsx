@@ -2,7 +2,14 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { gsap, MEDIA } from '@animations';
 import { useMagnetic, useShowcase } from '@hooks';
-import { getImageSrc, getSeasonShort, getSpotImages, handleCardPointerLeave, handleCardPointerMove } from '@utils';
+import {
+  getImageSrc,
+  getSeasonShort,
+  getSpotImages,
+  handleCardPointerLeave,
+  handleCardPointerMove,
+  handleImageFallback,
+} from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
 import { LiveWeatherPill } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
@@ -126,6 +133,7 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, onOpen }
                   loading="lazy"
                   decoding="async"
                   draggable={false}
+                  onError={(e) => handleImageFallback(e, img)}
                   className="h-full w-full bg-line object-cover"
                 />
               </button>

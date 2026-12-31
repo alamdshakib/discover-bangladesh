@@ -19,6 +19,21 @@ export function getImageSrc(url, size = 'card') {
   return url.replace('/1280px-', `/${width}px-`);
 }
 
+/**
+ * Graceful `onError` handler for raw `<img>` elements: tries `fallbackSrc` once,
+ * and if unavailable fades the element out cleanly so no broken-image icon renders.
+ */
+export function handleImageFallback(event, fallbackSrc) {
+  const img = event?.currentTarget;
+  if (!img) return;
+  if (fallbackSrc && !img.dataset.fallbackApplied && img.src !== fallbackSrc) {
+    img.dataset.fallbackApplied = '1';
+    img.src = fallbackSrc;
+    return;
+  }
+  img.style.opacity = '0';
+}
+
 /** All four images of a spot, cover first. */
 export function getSpotImages(spot) {
   return [spot.images.cover, ...spot.images.gallery];

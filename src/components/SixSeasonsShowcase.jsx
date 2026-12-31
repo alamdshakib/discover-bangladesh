@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger } from '@animations';
-import { getImageSrc } from '@utils';
+import { getImageSrc, handleImageFallback } from '@utils';
 
 const SEASONS_SPEC = [
   {
@@ -607,6 +607,7 @@ export function SixSeasonsShowcase() {
                 aria-hidden="true"
                 loading="lazy"
                 decoding="async"
+                onError={(e) => handleImageFallback(e, prevSeason.heroSpot?.images?.cover)}
                 className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
               />
 
@@ -625,6 +626,7 @@ export function SixSeasonsShowcase() {
                   alt={`${activeSeason.english} (${activeSeason.label}) — ${activeSeason.heroSpot?.name ?? ''}`}
                   loading="lazy"
                   decoding="async"
+                  onError={(e) => handleImageFallback(e, activeSeason.heroSpot?.images?.cover)}
                   className="h-full w-full object-cover object-center will-change-transform"
                 />
               </div>

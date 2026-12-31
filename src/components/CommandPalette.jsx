@@ -17,7 +17,7 @@ import {
 import { CHAPTERS, SECTION_IDS } from '@data';
 import { useScrollLock, useShowcase, useTheme } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
-import { getImageSrc, getSeasonShort } from '@utils';
+import { getImageSrc, getSeasonShort, handleImageFallback } from '@utils';
 import { LiveWeatherPill } from './ui/WeatherBadge.jsx';
 import {
   Command,
@@ -510,6 +510,7 @@ function CommandPaletteDialog({ onClose }) {
                             alt=""
                             loading="lazy"
                             decoding="async"
+                            onError={(e) => handleImageFallback(e, spot.images.cover)}
                             className="h-10 w-12 shrink-0 rounded-lg bg-line object-cover"
                           />
                           <div className="min-w-0">
