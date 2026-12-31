@@ -637,6 +637,8 @@ export function ReelCinemaStage({ introComplete = true }) {
           const statementWords = stage.querySelectorAll('[data-hero-statement-word]');
           const statementSub = stage.querySelector('[data-hero-statement-sub]');
 
+          if (statementWrap) statementWrap.style.pointerEvents = 'none';
+
           const tl = gsap.timeline({
             defaults: { ease: 'none' },
             scrollTrigger: {
@@ -657,6 +659,10 @@ export function ReelCinemaStage({ introComplete = true }) {
                 if (pctRef.current) {
                   pctRef.current.textContent = `${String(Math.round(p * 100)).padStart(2, '0')}%`;
                 }
+                if (manifestoWrap) manifestoWrap.style.pointerEvents = p >= 0.32 ? 'none' : '';
+                if (subActions) subActions.style.pointerEvents = p >= 0.24 ? 'none' : '';
+                if (filmstripDock) filmstripDock.style.pointerEvents = p >= 0.22 ? 'none' : '';
+                if (statementWrap) statementWrap.style.pointerEvents = p >= 0.46 ? 'auto' : 'none';
               },
             },
           });
@@ -675,7 +681,6 @@ export function ReelCinemaStage({ introComplete = true }) {
               { y: -36, opacity: 0, duration: 0.32, ease: 'power2.in', immediateRender: false },
               0.02
             );
-            tl.fromTo(manifestoWrap, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01, immediateRender: false }, 0.32);
           }
           if (subActions) {
             tl.fromTo(
@@ -684,7 +689,6 @@ export function ReelCinemaStage({ introComplete = true }) {
               { y: -22, opacity: 0, duration: 0.22, ease: 'power2.in', immediateRender: false },
               0.02
             );
-            tl.fromTo(subActions, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01, immediateRender: false }, 0.24);
           }
           if (telemetryStrip) {
             tl.fromTo(
@@ -701,7 +705,6 @@ export function ReelCinemaStage({ introComplete = true }) {
               { y: 24, opacity: 0, duration: 0.2, ease: 'power2.in', immediateRender: false },
               0.02
             );
-            tl.fromTo(filmstripDock, { pointerEvents: 'auto' }, { pointerEvents: 'none', duration: 0.01, immediateRender: false }, 0.22);
           }
 
           /* --- ACT B (0.30 -> 0.78): Panoramic 3-Panel Vertical Triptych + Floating Statement --- */
@@ -731,14 +734,6 @@ export function ReelCinemaStage({ introComplete = true }) {
 
           if (triptychScrim) {
             tl.fromTo(triptychScrim, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: 'power2.out' }, 0.42);
-          }
-          if (statementWrap) {
-            tl.fromTo(
-              statementWrap,
-              { pointerEvents: 'none' },
-              { pointerEvents: 'auto', duration: 0.01 },
-              0.46
-            );
           }
           if (statementSub) {
             tl.fromTo(

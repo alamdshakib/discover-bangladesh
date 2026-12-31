@@ -130,10 +130,8 @@ export function SeamlessIntro({ onIntroStart, onIntroComplete }) {
     if (exitedRef.current) return;
     exitedRef.current = true;
     fireHandoff();
-    queueMicrotask(() => {
-      setVisible(false);
-      window.requestAnimationFrame(() => ScrollTrigger.refresh());
-    });
+    setVisible(false);
+    window.requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [fireHandoff]);
 
   // Presenter Replay (`Shift + I`) cleanly from anywhere on the page
@@ -245,7 +243,7 @@ export function SeamlessIntro({ onIntroStart, onIntroComplete }) {
     Promise.race([Promise.all([fontsReady, videoWait.promise]), capPromise]).then(() => {
       window.clearTimeout(timeoutId);
       videoWait.cancel();
-      if (cancelled || exitedRef.current) return;
+      if (cancelled || exitedRef.current || skippingRef.current) return;
       setReadyToPlay(true);
     });
 
@@ -284,7 +282,9 @@ export function SeamlessIntro({ onIntroStart, onIntroComplete }) {
 
   // ~3.4s Calibrated 2.39:1 Anamorphic Cinema Master Timeline
   useLayoutEffect(() => {
-    if (!visible || !readyToPlay || !rootRef.current) return undefined;
+    if (!visible || !readyToPlay || !rootRef.current || skippingRef.current || exitedRef.current) {
+      return undefined;
+    }
 
     if (window.matchMedia(MEDIA.reduceMotion).matches) {
       finishIntro();
