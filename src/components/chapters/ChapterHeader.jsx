@@ -175,7 +175,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
     <header
       ref={bannerRef}
       data-chapter-banner
-      className="relative isolate overflow-hidden rounded-[2px] border border-transparent bg-[#141413] px-5 pt-6 pb-7 text-[#F2EFE9] ring-1 ring-inset ring-white/10 transition-colors duration-300 will-change-[clip-path,transform] dark:bg-[#0B0D10] sm:px-10 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-12 lg:pb-14"
+      className="relative isolate overflow-hidden rounded-xl border border-transparent bg-[#141413] px-5 pt-6 pb-7 text-[#F2EFE9] ring-1 ring-inset ring-white/10 transition-colors duration-300 will-change-[clip-path,transform] dark:bg-[#0B0D10] sm:px-10 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-12 lg:pb-14"
     >
       <div
         ref={bgWrapRef}
@@ -328,7 +328,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
           {/* Compact frosted-glass studio micro-quote & telemetry HUD pill */}
           <div
             data-chapter-hud-pill
-            className="mt-4 inline-flex max-w-full flex-col items-start gap-1 rounded-[2px] border border-white/15 bg-black/35 px-3.5 py-2 backdrop-blur-md will-change-transform dark:border-white/[0.1] dark:bg-[#050507]/65"
+            className="mt-4 inline-flex max-w-full flex-col items-start gap-1 rounded-lg border border-white/15 bg-black/35 px-3.5 py-2 backdrop-blur-md will-change-transform dark:border-white/[0.1] dark:bg-[#050507]/65"
           >
             <div className="flex items-center gap-2">
               <span

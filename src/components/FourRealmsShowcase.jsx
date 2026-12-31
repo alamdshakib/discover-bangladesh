@@ -370,7 +370,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
         <div
           ref={desktopStageRef}
           data-realms-desktop-stage
-          className="hidden h-[72vh] min-h-[540px] max-h-[760px] w-full gap-px overflow-hidden rounded-2xl border border-line bg-line p-px dark:border-white/[0.09] dark:bg-white/[0.09] md:flex"
+          className="hidden h-[72vh] min-h-[540px] max-h-[760px] w-full gap-1.5 overflow-hidden rounded-2xl border border-line bg-line p-1.5 dark:border-white/[0.09] dark:bg-white/[0.06] md:flex"
         >
           {realms.map((realm, idx) => {
             const isActive = idx === activeIndex;
@@ -399,7 +399,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
                   }
                 }}
                 style={{ flexBasis: 0, flexGrow: idx === 0 ? 2.555 : 1 }}
-                className="group relative h-full cursor-pointer overflow-hidden bg-[#0A0A0B] text-left outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-inset"
+                className="group relative h-full cursor-pointer overflow-hidden rounded-xl bg-[#090A0C] text-left outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-inset"
               >
                 {/* Full-bleed Realm Photograph */}
                 <img
@@ -517,7 +517,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
                 onTransitionEnd={(e) => {
                   if (e.propertyName === 'height') ScrollTrigger.refresh();
                 }}
-                className={`relative w-full overflow-hidden rounded-2xl border border-line bg-[#0A0A0B] transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/[0.09] ${
+                className={`relative w-full overflow-hidden rounded-xl border border-line bg-[#090A0C] transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-white/[0.09] ${
                   isActive ? 'h-[410px]' : 'h-[88px]'
                 }`}
               >

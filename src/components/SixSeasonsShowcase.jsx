@@ -574,7 +574,7 @@ export function SixSeasonsShowcase() {
                     onClick={() => selectSeason(idx)}
                     onMouseEnter={() => scheduleHoverSelect(idx)}
                     onFocus={() => selectSeason(idx)}
-                    className={`group flex w-full items-center justify-between gap-4 border-b border-line py-4 pr-3 pl-5 text-left transition-colors duration-200 dark:border-white/[0.09] ${
+                    className={`group flex w-full items-center justify-between gap-4 rounded-lg border-b border-line py-4 pr-3 pl-5 text-left transition-colors duration-200 dark:border-white/[0.09] ${
                       isActive
                         ? 'bg-neutral-100/75 text-ink dark:bg-white/[0.04] dark:text-stone-50'
                         : 'text-ink-soft hover:bg-neutral-100/40 hover:text-ink dark:text-zinc-400 dark:hover:bg-white/[0.02] dark:hover:text-stone-200'

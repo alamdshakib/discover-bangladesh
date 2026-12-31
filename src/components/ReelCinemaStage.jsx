@@ -1228,7 +1228,7 @@ export function ReelCinemaStage() {
               <div
                 role="tablist"
                 aria-label="Select Hero landscape scene"
-                className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-[#0A0A0B]/70 p-1.5 backdrop-blur-md"
+                className="flex shrink-0 items-center gap-1.5 rounded-2xl border border-white/15 bg-[#090A0C]/72 p-1.5 backdrop-blur-md"
               >
                 {!reduceMotion && (
                   <>
@@ -1240,7 +1240,7 @@ export function ReelCinemaStage() {
                       data-scene-active={isCinemaActive ? 'true' : 'false'}
                       data-cursor="magnetic"
                       onClick={selectReel}
-                      className={`group relative flex h-11 items-center gap-1.5 rounded-lg px-2.5 font-mono text-[10px] font-medium tracking-[0.16em] uppercase transition-colors ${
+                      className={`group relative flex h-11 items-center gap-1.5 rounded-xl px-2.5 font-mono text-[10px] font-medium tracking-[0.16em] uppercase transition-colors ${
                         isCinemaActive
                           ? 'bg-white/12 text-white'
                           : 'text-stone-300 hover:bg-white/[0.06] hover:text-white'
@@ -1271,11 +1271,11 @@ export function ReelCinemaStage() {
                       data-scene-active={isActive ? 'true' : 'false'}
                       data-cursor="magnetic"
                       onClick={() => selectScene(idx)}
-                      className={`group relative flex items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors ${
+                      className={`group relative flex items-center gap-2 rounded-xl px-1.5 py-1 text-left transition-colors ${
                         isActive ? 'bg-white/10' : 'hover:bg-white/[0.06]'
                       }`}
                     >
-                      <div className="h-9 w-14 shrink-0 overflow-hidden rounded-md border border-white/15">
+                      <div className="h-9 w-14 shrink-0 overflow-hidden rounded-lg border border-white/15">
                         <img
                           src={scene.thumbUrl}
                           alt={scene.spot.name}

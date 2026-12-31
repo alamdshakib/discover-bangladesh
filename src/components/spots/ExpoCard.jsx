@@ -28,7 +28,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
       data-cursor="VIEW ↗"
       onPointerMove={handleCardPointerMove}
       onPointerLeave={handleCardPointerLeave}
-      className={`cv-card-item group relative isolate overflow-hidden rounded-2xl border border-neutral-200/80 bg-ink text-white shadow-sm transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-neutral-400/75 hover:shadow-[0_22px_48px_-22px_rgba(17,17,17,0.34)] active:scale-[0.985] dark:border-white/[0.09] dark:hover:border-white/25 dark:hover:shadow-[0_24px_54px_-20px_rgba(0,0,0,0.85)] ${tileClass}`}
+      className={`cv-card-item group relative isolate overflow-hidden rounded-xl border border-hairline-editorial bg-ink text-white shadow-sm ring-1 ring-inset ring-black/10 transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-ink/30 hover:shadow-[0_22px_48px_-22px_rgba(20,20,19,0.34)] active:scale-[0.985] dark:ring-white/10 dark:hover:border-white/25 dark:hover:shadow-[0_24px_54px_-20px_rgba(0,0,0,0.85)] ${tileClass}`}
     >
       <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
       <button
@@ -41,7 +41,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
         {/* Clipped shutter photo window */}
         <span
           data-card-shutter
-          className="pointer-events-none absolute inset-0 -z-10 block overflow-hidden rounded-2xl"
+          className="pointer-events-none absolute inset-0 -z-10 block overflow-hidden rounded-xl"
         >
           <span data-card-media className="absolute inset-x-0 -top-[10%] -bottom-[10%] block">
             <span data-card-shutter-img className="block h-full w-full">
@@ -65,7 +65,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
         {/* Quiet ↗ affordance on hover */}
         <span
           ref={actionIconRef}
-          className="absolute top-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-xl bg-[#FAF9F6] text-[#111111] opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:top-3 sm:right-3"
+          className="absolute top-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-lg bg-[#F7F4EE] text-[#141413] opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:top-3 sm:right-3"
         >
           <ArrowUpRight
             className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -97,7 +97,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
         spotId={spot.id}
         spotName={spot.name}
         tone="overlay"
-        className={`absolute right-2.5 bottom-2.5 z-30 h-8 w-8 rounded-xl transition-opacity duration-200 sm:right-3 sm:bottom-3 ${
+        className={`absolute right-2.5 bottom-2.5 z-30 h-8 w-8 rounded-lg transition-opacity duration-200 sm:right-3 sm:bottom-3 ${
           bookmarked ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
         }`}
       />

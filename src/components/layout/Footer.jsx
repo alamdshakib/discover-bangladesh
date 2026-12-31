@@ -225,7 +225,7 @@ export function Footer() {
       <div
         ref={cardRef}
         data-footer-card
-        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[2px] border border-white/[0.1] bg-[#090A0C] px-5 pt-10 pb-6 text-[#F2EFE9] transition-colors duration-300 will-change-transform sm:px-10 sm:pt-14 lg:px-14"
+        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#090A0C] px-5 pt-10 pb-6 text-[#F2EFE9] transition-colors duration-300 will-change-transform sm:px-10 sm:pt-14 lg:px-14"
       >
         {/* 3-Column Museum Exhibition Colophon Grid */}
         <div
@@ -257,7 +257,7 @@ export function Footer() {
                 data-footer-poster-studio
                 data-cursor="magnetic"
                 onClick={() => openPosterStudio()}
-                className="inline-flex h-10 w-fit items-center gap-2 rounded-[2px] border border-white/15 bg-[#111317] px-4 text-xs font-medium text-[#F2EFE9] transition-colors hover:border-white/35 hover:bg-white/[0.08] active:scale-95"
+                className="inline-flex h-10 w-fit items-center gap-2 rounded-lg border border-white/15 bg-[#111317] px-4 text-xs font-medium text-[#F2EFE9] transition-colors hover:border-white/35 hover:bg-white/[0.08] active:scale-95"
               >
                 <span>Bengal Poster Studio</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-[#9C978E]" strokeWidth={1.85} aria-hidden="true" />
@@ -269,7 +269,7 @@ export function Footer() {
                 data-cursor="magnetic"
                 onPointerEnter={handleBackBtnEnter}
                 onClick={() => scrollToTarget(0, { offset: 0 })}
-                className="group inline-flex h-10 w-fit items-center gap-2 rounded-[2px] bg-[#F2EFE9] px-4 text-xs font-semibold text-[#090A0C] transition-colors hover:bg-white active:scale-95"
+                className="group inline-flex h-10 w-fit items-center gap-2 rounded-lg bg-[#F2EFE9] px-4 text-xs font-semibold text-[#090A0C] transition-colors hover:bg-white active:scale-95"
               >
                 <span className="relative inline-flex h-3.5 w-3.5 items-center justify-center overflow-hidden">
                   <ArrowUp

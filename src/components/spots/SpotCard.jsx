@@ -35,7 +35,7 @@ const MEDIA_ASPECT_CLASS = {
 
 /**
  * Editorial gallery-print destination card:
- * asymmetric magazine proportions, mounted `rounded-[2px]` photograph with subtle
+ * asymmetric magazine proportions, mounted `rounded-xl` photograph with subtle
  * inner hairline frame, crisp archival metadata strip (`№ 01.01`, Bengali subtitle),
  * level hover lift, and smooth `↗` arrow glide.
  */
@@ -77,14 +77,14 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
         data-cursor-circle="See place"
         onPointerMove={handleCardPointerMove}
         onPointerLeave={handleCardPointerLeave}
-        className="group relative flex h-full flex-col rounded-[2px] border border-hairline-editorial bg-card transition-[background-color,border-color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink/30 hover:shadow-[0_18px_42px_-24px_rgba(20,20,19,0.16)] dark:bg-[#111317] dark:hover:border-white/25 dark:hover:shadow-[0_22px_50px_-24px_rgba(0,0,0,0.85)]"
+        className="group relative flex h-full flex-col rounded-xl border border-hairline-editorial bg-card transition-[background-color,border-color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink/30 hover:shadow-[0_18px_42px_-24px_rgba(20,20,19,0.16)] dark:bg-[#111317] dark:hover:border-white/25 dark:hover:shadow-[0_22px_50px_-24px_rgba(0,0,0,0.85)]"
       >
         <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
         {/* Mounted gallery-print media region with architectural aspect ratio */}
         <div className={`relative w-full ${MEDIA_ASPECT_CLASS[span] ?? MEDIA_ASPECT_CLASS[6]}`}>
           <div
             data-card-shutter
-            className="absolute inset-0 overflow-hidden rounded-t-[2px] bg-line ring-1 ring-inset ring-black/10 dark:ring-white/10"
+            className="absolute inset-0 overflow-hidden rounded-t-xl bg-line ring-1 ring-inset ring-black/10 dark:ring-white/10"
           >
             <button
               type="button"
@@ -117,7 +117,7 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
           <div
             role="group"
             aria-label={`${spot.name} photos`}
-            className="absolute bottom-3 left-3 z-10 flex gap-1 rounded-[2px] border border-white/40 bg-[#F7F4EE]/94 p-1 opacity-90 shadow-sm transition-opacity duration-300 dark:border-white/15 dark:bg-[#090A0C]/94 sm:bottom-4 sm:left-4 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+            className="absolute bottom-3 left-3 z-10 flex gap-1 rounded-lg border border-white/40 bg-[#F7F4EE]/94 p-1 opacity-90 shadow-sm transition-opacity duration-300 dark:border-white/15 dark:bg-[#090A0C]/94 sm:bottom-4 sm:left-4 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
           >
             {images.map((img, i) => (
               <button
@@ -129,7 +129,7 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
                 onClick={() => setActive(i)}
                 aria-label={`Show photo ${i + 1} of ${spot.name}`}
                 aria-pressed={i === active}
-                className={`h-7 w-7 overflow-hidden rounded-[2px] transition active:scale-95 sm:h-8 sm:w-8 ${
+                className={`h-7 w-7 overflow-hidden rounded-md transition active:scale-95 sm:h-8 sm:w-8 ${
                   i === active
                     ? 'ring-2 ring-ink ring-offset-1 ring-offset-[#F7F4EE] dark:ring-[#F2EFE9] dark:ring-offset-[#090A0C]'
                     : 'opacity-75 hover:opacity-100'
@@ -210,7 +210,7 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
                 data-cursor="magnetic"
                 onClick={() => setNotesOpen((v) => !v)}
                 aria-expanded={notesOpen}
-                className="inline-flex items-center gap-2 rounded-[2px] border border-hairline-editorial bg-canvas py-1.5 pr-2.5 pl-3 text-xs font-medium text-ink transition-colors duration-300 hover:border-haze active:scale-95 dark:bg-white/[0.04] dark:text-[#F2EFE9] dark:hover:border-white/25"
+                className="inline-flex items-center gap-2 rounded-lg border border-hairline-editorial bg-canvas py-1.5 pr-2.5 pl-3 text-xs font-medium text-ink transition-colors duration-300 hover:border-haze active:scale-95 dark:bg-white/[0.04] dark:text-[#F2EFE9] dark:hover:border-white/25"
               >
                 Travel Notes
                 <span className="text-mist" aria-hidden="true">
@@ -238,7 +238,7 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
                   data-cursor="magnetic"
                   onClick={open}
                   aria-label={`Explore ${spot.name}`}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] bg-ink text-[#F7F4EE] transition-colors duration-200 hover:opacity-85 active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-[#F7F4EE] transition-colors duration-200 hover:opacity-85 active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
                 >
                   <ArrowUpRight
                     className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

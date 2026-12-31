@@ -59,8 +59,8 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
 
       expandTl.fromTo(
         banner,
-        { clipPath: 'inset(12% 0% 12% 0% round 20px)', scale: 0.96, transformOrigin: 'center center' },
-        { clipPath: 'inset(0% 0% 0% 0% round 16px)', scale: 1, immediateRender: false },
+        { clipPath: 'inset(12% 0% 12% 0% round 16px)', scale: 0.96, transformOrigin: 'center center' },
+        { clipPath: 'inset(0% 0% 0% 0% round 12px)', scale: 1, immediateRender: false },
         0
       );
 

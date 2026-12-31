@@ -424,7 +424,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
         data-detail-stagger
         data-cursor="explore"
         onClick={onNext}
-        className="group mt-6 flex w-full items-center justify-between gap-4 rounded-3xl border border-line bg-white p-3 pr-5 text-left transition-colors hover:border-haze active:scale-[0.98] dark:border-white/10 dark:bg-[#111113] dark:hover:border-white/25"
+        className="group mt-6 flex w-full items-center justify-between gap-4 rounded-2xl border border-line bg-card p-3 pr-5 text-left transition-colors hover:border-haze active:scale-[0.98] dark:border-white/10 dark:bg-[#111317] dark:hover:border-white/25"
       >
         <span className="flex min-w-0 items-center gap-3">
           <img
@@ -433,7 +433,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
             loading="lazy"
             decoding="async"
             onError={(e) => handleImageFallback(e, nextSpot.images.cover)}
-            className="h-14 w-14 shrink-0 rounded-2xl bg-line object-cover"
+            className="h-14 w-14 shrink-0 rounded-xl bg-line object-cover"
           />
           <span className="min-w-0">
             <span className="block text-[11px] font-semibold tracking-[0.2em] text-mist uppercase">

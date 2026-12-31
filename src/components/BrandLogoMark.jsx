@@ -1,6 +1,6 @@
 /**
  * Minimal monochrome Swiss/Editorial archival seal for Discover Bangladesh:
- * - Architectural hairline square frame (`rx="1.5"`, `1.1px` `currentColor` stroke)
+ * - Architectural hairline square frame (`rx="6"`, `1.1px` `currentColor` stroke)
  * - Optically centered Bengali letter `ব` representing Bangladesh
  * Zero circles, zero red discs, zero waves, zero gradients.
  */
@@ -22,7 +22,7 @@ export function BrandLogoMark({ size = 28, className = '', decorative = true }) 
         y="0.75"
         width="26.5"
         height="26.5"
-        rx="1.5"
+        rx="6"
         stroke="currentColor"
         strokeWidth="1.1"
       />
