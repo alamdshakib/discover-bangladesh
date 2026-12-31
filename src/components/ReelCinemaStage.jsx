@@ -166,6 +166,8 @@ export function ReelCinemaStage() {
   const wipeTweenRef = useRef(null);
   const wipeImgTweenRef = useRef(null);
   const pendingWipeTargetRef = useRef(null);
+  const pendingRealmListenerRef = useRef(null);
+  const pendingRealmRafRef = useRef(0);
 
   const enterAtlasBtnRef = useMagnetic({ strengthX: 10, strengthY: 7 });
   const tripFinderBtnRef = useMagnetic({ strengthX: 9, strengthY: 6 });
@@ -385,14 +387,39 @@ export function ReelCinemaStage() {
     [scenes.length, safeActiveIdx, activeMode]
   );
 
+  useEffect(() => {
+    return () => {
+      if (pendingRealmListenerRef.current) {
+        window.removeEventListener('db:view-rendered', pendingRealmListenerRef.current);
+        pendingRealmListenerRef.current = null;
+      }
+      if (pendingRealmRafRef.current) {
+        window.cancelAnimationFrame(pendingRealmRafRef.current);
+        pendingRealmRafRef.current = 0;
+      }
+    };
+  }, []);
+
   const handleRealmClick = useCallback(
     (chapterId) => {
       if (viewMode !== 'editorial') {
+        if (pendingRealmListenerRef.current) {
+          window.removeEventListener('db:view-rendered', pendingRealmListenerRef.current);
+          pendingRealmListenerRef.current = null;
+        }
+        const onRendered = (ev) => {
+          if (ev?.detail?.mode !== 'editorial') return;
+          window.removeEventListener('db:view-rendered', onRendered);
+          pendingRealmListenerRef.current = null;
+          pendingRealmRafRef.current = window.requestAnimationFrame(() => {
+            pendingRealmRafRef.current = 0;
+            ScrollTrigger.refresh();
+            scrollToTarget(`#${chapterId}`, { offset: -88 });
+          });
+        };
+        pendingRealmListenerRef.current = onRendered;
+        window.addEventListener('db:view-rendered', onRendered);
         setViewMode('editorial');
-        window.setTimeout(() => {
-          ScrollTrigger.refresh();
-          scrollToTarget(`#${chapterId}`, { offset: -88 });
-        }, 120);
         return;
       }
       scrollToTarget(`#${chapterId}`, { offset: -88 });

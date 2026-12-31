@@ -138,7 +138,11 @@ export function EditorialCursor() {
       };
     }, followerRef);
 
-    return () => ctx.revert();
+    return () => {
+      visibleRef.current = false;
+      stateKeyRef.current = 'default:';
+      ctx.revert();
+    };
   }, [enabled]);
 
   useEffect(() => {
@@ -149,46 +153,46 @@ export function EditorialCursor() {
     const circle = circleRef.current;
     if (!dot || !ring || !pill || !circle) return undefined;
 
-    const ctx = gsap.context(() => {
-      const isPill = cursorState.mode === 'pill';
-      const isCircle = cursorState.mode === 'circle';
-      const isMagnetic = cursorState.mode === 'magnetic';
-      const hideDot = isPill || isCircle;
+    const isPill = cursorState.mode === 'pill';
+    const isCircle = cursorState.mode === 'circle';
+    const isMagnetic = cursorState.mode === 'magnetic';
+    const hideDot = isPill || isCircle;
 
-      gsap.to(dot, {
-        scale: hideDot ? 0 : isMagnetic ? 0.55 : 1,
-        opacity: hideDot ? 0 : 1,
-        duration: 0.2,
-        ease: 'power3.out',
-        overwrite: 'auto',
-      });
+    gsap.to(dot, {
+      scale: hideDot ? 0 : isMagnetic ? 0.55 : 1,
+      opacity: hideDot ? 0 : 1,
+      duration: 0.2,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    });
 
-      gsap.to(ring, {
-        scale: isMagnetic ? 1.8 : 1,
-        opacity: isMagnetic ? 1 : 0,
-        duration: 0.22,
-        ease: 'power3.out',
-        overwrite: 'auto',
-      });
+    gsap.to(ring, {
+      scale: isMagnetic ? 1.8 : 1,
+      opacity: isMagnetic ? 1 : 0,
+      duration: 0.22,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    });
 
-      gsap.to(pill, {
-        scale: isPill ? 1 : 0.84,
-        opacity: isPill ? 1 : 0,
-        duration: 0.22,
-        ease: 'power3.out',
-        overwrite: 'auto',
-      });
+    gsap.to(pill, {
+      scale: isPill ? 1 : 0.84,
+      opacity: isPill ? 1 : 0,
+      duration: 0.22,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    });
 
-      gsap.to(circle, {
-        scale: isCircle ? 1 : 0.72,
-        opacity: isCircle ? 1 : 0,
-        duration: 0.24,
-        ease: 'power3.out',
-        overwrite: 'auto',
-      });
-    }, followerRef);
+    gsap.to(circle, {
+      scale: isCircle ? 1 : 0.72,
+      opacity: isCircle ? 1 : 0,
+      duration: 0.24,
+      ease: 'power3.out',
+      overwrite: 'auto',
+    });
 
-    return () => ctx.revert();
+    return () => {
+      gsap.killTweensOf([dot, ring, pill, circle]);
+    };
   }, [enabled, cursorState]);
 
   if (!enabled) return null;

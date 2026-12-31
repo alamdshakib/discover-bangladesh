@@ -4,27 +4,36 @@ import { gsap, MEDIA, ScrollTrigger, getLenis } from '@animations';
 
 function waitForActiveHeroVideoReady() {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return Promise.resolve();
+    return { promise: Promise.resolve(), cancel: () => {} };
   }
   const isDesktop = window.innerWidth >= 768;
   const video = document.querySelector(
     isDesktop ? '[data-hero-cinema-video]' : '[data-hero-cinema-video-mobile]'
   );
   if (!video || video.readyState >= 2) {
-    return Promise.resolve();
+    return { promise: Promise.resolve(), cancel: () => {} };
   }
 
-  return new Promise((resolve) => {
+  let settled = false;
+  let cleanup = () => {};
+  const promise = new Promise((resolve) => {
     const done = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve();
+    };
+    cleanup = () => {
       video.removeEventListener('loadeddata', done);
       video.removeEventListener('canplay', done);
       video.removeEventListener('error', done);
-      resolve();
     };
     video.addEventListener('loadeddata', done, { once: true });
     video.addEventListener('canplay', done, { once: true });
     video.addEventListener('error', done, { once: true });
   });
+
+  return { promise, cancel: cleanup };
 }
 
 /**
@@ -62,6 +71,7 @@ export function SeamlessIntro() {
   const revealFiredRef = useRef(false);
   const handoffFiredRef = useRef(false);
   const exitedRef = useRef(false);
+  const skippingRef = useRef(false);
 
   useScrollLock(visible && scrollLocked);
 
@@ -131,6 +141,7 @@ export function SeamlessIntro() {
       tlRef.current?.kill();
       tlRef.current = null;
       exitedRef.current = false;
+      skippingRef.current = false;
       apertureFiredRef.current = false;
       partFiredRef.current = false;
       revealFiredRef.current = false;
@@ -162,12 +173,12 @@ export function SeamlessIntro() {
     const failsafeId = window.setTimeout(finishIntro, 5400);
     return () => {
       window.clearTimeout(failsafeId);
-      window.requestAnimationFrame(() => ScrollTrigger.refresh());
     };
   }, [visible, replayNonce, finishIntro]);
 
   const handleSkip = useCallback(() => {
-    if (exitedRef.current) return;
+    if (exitedRef.current || skippingRef.current) return;
+    skippingRef.current = true;
     tlRef.current?.kill();
 
     const root = rootRef.current;
@@ -187,7 +198,14 @@ export function SeamlessIntro() {
     firePart();
     fireReveal();
 
-    gsap.timeline({ onComplete: finishIntro })
+    const skipTl = gsap.timeline({
+      onComplete: () => {
+        if (tlRef.current === skipTl) tlRef.current = null;
+        finishIntro();
+      },
+    });
+    tlRef.current = skipTl;
+    skipTl
       .to([lines, scrim, skipBtn], { opacity: 0, duration: 0.16, ease: 'power2.out' }, 0)
       .to([shutterTop, shutterBottom], { scaleY: 0, duration: 0.22, ease: 'power3.out' }, 0)
       .to(barTop, { yPercent: -100, duration: 0.32, ease: 'power3.inOut' }, 0)
@@ -217,13 +235,14 @@ export function SeamlessIntro() {
     const fontsReady = document.fonts?.ready
       ? document.fonts.ready.catch(() => {})
       : Promise.resolve();
-    const videoReady = waitForActiveHeroVideoReady();
+    const videoWait = waitForActiveHeroVideoReady();
     const capPromise = new Promise((resolve) => {
       timeoutId = window.setTimeout(resolve, 900);
     });
 
-    Promise.race([Promise.all([fontsReady, videoReady]), capPromise]).then(() => {
+    Promise.race([Promise.all([fontsReady, videoWait.promise]), capPromise]).then(() => {
       window.clearTimeout(timeoutId);
+      videoWait.cancel();
       if (cancelled || exitedRef.current) return;
       setReadyToPlay(true);
     });
@@ -231,6 +250,7 @@ export function SeamlessIntro() {
     return () => {
       cancelled = true;
       window.clearTimeout(timeoutId);
+      videoWait.cancel();
     };
   }, [visible, finishIntro]);
 

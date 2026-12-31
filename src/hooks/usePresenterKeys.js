@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { scrollToTarget } from '@animations';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ScrollTrigger, scrollToTarget } from '@animations';
 import { useShowcase } from './useShowcase.js';
 import { useTheme } from './useTheme.js';
 
@@ -25,7 +25,11 @@ function isEditableTarget(el) {
  */
 export function usePresenterKeys() {
   const [legendOpen, setLegendOpen] = useState(false);
+  const pendingViewListenerRef = useRef(null);
+  const pendingRafRef = useRef(0);
   const {
+    viewMode,
+    setViewMode,
     activeSpot,
     lightbox,
     tripFinderOpen,
@@ -38,6 +42,19 @@ export function usePresenterKeys() {
   const closeLegend = useCallback(() => setLegendOpen(false), []);
 
   useEffect(() => {
+    return () => {
+      if (pendingViewListenerRef.current) {
+        window.removeEventListener('db:view-rendered', pendingViewListenerRef.current);
+        pendingViewListenerRef.current = null;
+      }
+      if (pendingRafRef.current) {
+        window.cancelAnimationFrame(pendingRafRef.current);
+        pendingRafRef.current = 0;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const hasBlockingModal = Boolean(
       activeSpot ||
         lightbox ||
@@ -48,6 +65,19 @@ export function usePresenterKeys() {
     );
 
     const onKeyDown = (e) => {
+      // Opening Command Palette dismisses the ? shortcuts legend cleanly
+      if (legendOpen && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        setLegendOpen(false);
+        return;
+      }
+
+      if (e.key === 'Escape' && legendOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        setLegendOpen(false);
+        return;
+      }
+
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       if (isEditableTarget(e.target) || isEditableTarget(document.activeElement)) return;
 
@@ -59,18 +89,32 @@ export function usePresenterKeys() {
         return;
       }
 
-      if (e.key === 'Escape' && legendOpen) {
-        e.preventDefault();
-        setLegendOpen(false);
-        return;
-      }
-
       if (hasBlockingModal || legendOpen) return;
       if (window.__dbIntroState === 'playing') return;
 
       const chapterTarget = CHAPTER_SHORTCUTS[e.key];
       if (chapterTarget && !e.shiftKey) {
         e.preventDefault();
+        if (viewMode !== 'editorial') {
+          if (pendingViewListenerRef.current) {
+            window.removeEventListener('db:view-rendered', pendingViewListenerRef.current);
+            pendingViewListenerRef.current = null;
+          }
+          const onRendered = (ev) => {
+            if (ev?.detail?.mode !== 'editorial') return;
+            window.removeEventListener('db:view-rendered', onRendered);
+            pendingViewListenerRef.current = null;
+            pendingRafRef.current = window.requestAnimationFrame(() => {
+              pendingRafRef.current = 0;
+              ScrollTrigger.refresh();
+              scrollToTarget(chapterTarget, { offset: -88 });
+            });
+          };
+          pendingViewListenerRef.current = onRendered;
+          window.addEventListener('db:view-rendered', onRendered);
+          setViewMode('editorial');
+          return;
+        }
         scrollToTarget(chapterTarget, { offset: -88 });
         return;
       }
@@ -102,9 +146,11 @@ export function usePresenterKeys() {
       }
     };
 
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [
+    viewMode,
+    setViewMode,
     legendOpen,
     activeSpot,
     lightbox,

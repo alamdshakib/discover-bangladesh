@@ -272,7 +272,9 @@ function formatDhakaTime() {
  */
 export function useLiveWeather(spotOrCoords, maybeLng) {
   const coords = getSpotLatLng(spotOrCoords, maybeLng);
-  const coordKey = coords ? `${coords.lat.toFixed(3)},${coords.lng.toFixed(3)}` : null;
+  const lat = coords?.lat ?? null;
+  const lng = coords?.lng ?? null;
+  const coordKey = lat !== null && lng !== null ? `${lat.toFixed(3)},${lng.toFixed(3)}` : null;
 
   const weather = useSyncExternalStore(
     subscribeWeather,
@@ -281,16 +283,20 @@ export function useLiveWeather(spotOrCoords, maybeLng) {
   );
 
   useEffect(() => {
-    if (!coordKey || !coords) return;
-    if (getFreshCached(coordKey)) return;
+    if (!coordKey || lat === null || lng === null) return undefined;
+    if (getFreshCached(coordKey)) return undefined;
 
+    let cancelled = false;
     // Warm all 48 spots in one batched request first; fall back to single fetch only for custom coordinates
     prefetchAllSpotsWeather().then(() => {
-      if (!getFreshCached(coordKey)) {
-        fetchSingleCoordWeather(coords.lat, coords.lng, coordKey);
+      if (!cancelled && !getFreshCached(coordKey)) {
+        fetchSingleCoordWeather(lat, lng, coordKey);
       }
     });
-  }, [coordKey, coords]);
+    return () => {
+      cancelled = true;
+    };
+  }, [coordKey, lat, lng]);
 
   const loading = Boolean(coordKey && !weather);
   return { weather, loading };

@@ -373,6 +373,7 @@ export function SixSeasonsShowcase() {
       ease: 'expo.out',
       overwrite: 'auto',
     });
+    return () => gsap.killTweensOf(indicator);
   }, [activeIndex]);
 
   // Vertical clip-path curtain wipe + subtle inner lens zoom on season switch
@@ -411,6 +412,10 @@ export function SixSeasonsShowcase() {
       { scale: 1.06 },
       { scale: 1, duration: 0.75, ease: 'expo.out', force3D: true, overwrite: 'auto' }
     );
+    return () => {
+      clipTweenRef.current?.kill();
+      gsap.killTweensOf(img);
+    };
   }, [activeIndex, prevIndex]);
 
   // Heavy-craft ScrollTrigger entrance + refresh sync

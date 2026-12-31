@@ -96,6 +96,15 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
     const ctx = gsap.context(() => {
       if (reduce) return;
       const cards = [...grid.querySelectorAll('[data-expo-card]')];
+      cards.forEach((card) => {
+        const spotId = card.getAttribute('data-flip-id');
+        if (spotId && revealedIdsRef.current.has(spotId)) {
+          gsap.set(card, { clearProps: 'transform,opacity' });
+          const shutterImg = card.querySelector('[data-card-shutter-img]');
+          if (shutterImg) gsap.set(shutterImg, { clearProps: 'transform' });
+        }
+      });
+
       const pendingCards = cards.filter((card) => {
         const spotId = card.getAttribute('data-flip-id');
         return spotId && !revealedIdsRef.current.has(spotId);
@@ -108,15 +117,16 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
           if (shutterImg) gsap.set(shutterImg, { scale: 1.08 });
         });
 
+        const queued = new Set();
         const revealExpoBatch = (batch) => {
           const remaining = batch.filter((c) => {
             const id = c.getAttribute('data-flip-id');
-            return id && !revealedIdsRef.current.has(id);
+            return id && !revealedIdsRef.current.has(id) && !queued.has(id);
           });
           if (remaining.length === 0) return;
           remaining.forEach((c) => {
             const id = c.getAttribute('data-flip-id');
-            if (id) revealedIdsRef.current.add(id);
+            if (id) queued.add(id);
           });
 
           const shutterImgs = remaining.map((c) => c.querySelector('[data-card-shutter-img]')).filter(Boolean);
@@ -129,6 +139,12 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
             ease: 'power3.out',
             overwrite: 'auto',
             clearProps: 'transform,opacity',
+            onComplete: () => {
+              remaining.forEach((c) => {
+                const id = c.getAttribute('data-flip-id');
+                if (id) revealedIdsRef.current.add(id);
+              });
+            },
           });
 
           if (shutterImgs.length > 0) {

@@ -370,6 +370,7 @@ function CommandPaletteDialog({ onClose }) {
   useEffect(() => {
     const prevFocus = document.activeElement;
     const onKey = (e) => {
+      if (document.querySelector('[data-presenter-legend]')) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();

@@ -7,6 +7,9 @@ const LIGHT_THEME_COLOR = '#FAF9F6';
 
 const listeners = new Set();
 let mediaListenerAttached = false;
+let activeTransitionId = 0;
+let activeFallbackTl = null;
+let activeFallbackOverlay = null;
 
 function getStoredTheme() {
   try {
@@ -27,10 +30,10 @@ function applyThemeToDocument(nextTheme) {
   const root = document.documentElement;
   root.classList.toggle('dark', isDark);
 
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  metas.forEach((meta) => {
     meta.setAttribute('content', isDark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR);
-  }
+  });
 }
 
 function notifyListeners() {
@@ -131,6 +134,7 @@ export function useTheme() {
       // Primary path: Native View Transitions API circular clip-path shockwave
       if (typeof document.startViewTransition === 'function') {
         const root = document.documentElement;
+        const myId = ++activeTransitionId;
         root.classList.add('theme-transitioning');
         try {
           const transition = document.startViewTransition(() => {
@@ -139,6 +143,7 @@ export function useTheme() {
 
           transition.ready
             .then(() => {
+              if (activeTransitionId !== myId) return;
               root.animate(
                 {
                   clipPath: [
@@ -155,16 +160,31 @@ export function useTheme() {
             })
             .catch(() => {});
 
-          transition.finished.finally(() => {
-            root.classList.remove('theme-transitioning');
-          });
+          transition.finished
+            .catch(() => {})
+            .finally(() => {
+              if (activeTransitionId === myId) {
+                root.classList.remove('theme-transitioning');
+              }
+            });
           return;
         } catch {
-          root.classList.remove('theme-transitioning');
+          if (activeTransitionId === myId) {
+            root.classList.remove('theme-transitioning');
+          }
         }
       }
 
-      // Fallback path: Smooth GSAP radial shockwave overlay
+      // Fallback path: Smooth GSAP radial shockwave overlay (canceling any prior ripple cleanly)
+      if (activeFallbackTl) {
+        activeFallbackTl.kill();
+        activeFallbackTl = null;
+      }
+      if (activeFallbackOverlay) {
+        activeFallbackOverlay.remove();
+        activeFallbackOverlay = null;
+      }
+
       const overlay = document.createElement('div');
       overlay.setAttribute('data-theme-ripple', 'true');
       overlay.setAttribute('aria-hidden', 'true');
@@ -177,12 +197,16 @@ export function useTheme() {
         `clip-path:circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`,
       ].join(';');
       document.body.appendChild(overlay);
+      activeFallbackOverlay = overlay;
 
       const tl = gsap.timeline({
         onComplete: () => {
           overlay.remove();
+          if (activeFallbackOverlay === overlay) activeFallbackOverlay = null;
+          if (activeFallbackTl === tl) activeFallbackTl = null;
         },
       });
+      activeFallbackTl = tl;
       tl.to(overlay, {
         clipPath: `circle(${endRadius.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`,
         duration: 0.55,

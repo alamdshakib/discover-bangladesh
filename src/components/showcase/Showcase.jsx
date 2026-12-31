@@ -166,7 +166,13 @@ export function Showcase() {
     }
 
     const refreshRaf = window.requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => window.cancelAnimationFrame(refreshRaf);
+    const countEl = countBadgeRef.current;
+    const viewEl = viewRef.current;
+    return () => {
+      window.cancelAnimationFrame(refreshRaf);
+      if (countEl) gsap.killTweensOf(countEl);
+      if (viewEl) gsap.killTweensOf(viewEl);
+    };
   }, [seasonFilter, searchQuery]);
 
   // Morph out current view cleanly, then swap (`Editorial` ⇄ `Expo Bento` ⇄ `Index`).
@@ -176,7 +182,7 @@ export function Showcase() {
     const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
 
     if (requestedMode === displayMode) {
-      gsap.to(view, {
+      const tween = gsap.to(view, {
         opacity: 1,
         y: 0,
         scale: 1,
@@ -186,7 +192,7 @@ export function Showcase() {
         overwrite: true,
         onComplete: () => ScrollTrigger.refresh(),
       });
-      return undefined;
+      return () => tween.kill();
     }
 
     const tween = gsap.to(view, {

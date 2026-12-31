@@ -81,7 +81,12 @@ export function RouteElevationVisualizer({ spots, totalKm, onSelectSpot }) {
     const pathGen = geoPath(projection);
 
     const pts = spots.map((spot, idx) => {
-      const projected = projection([spot.coordinates.lng, spot.coordinates.lat]) || [MAP_W / 2, MAP_H / 2];
+      const lng = spot?.coordinates?.lng;
+      const lat = spot?.coordinates?.lat;
+      const projected =
+        Number.isFinite(lng) && Number.isFinite(lat)
+          ? projection([lng, lat]) || [MAP_W / 2, MAP_H / 2]
+          : [MAP_W / 2, MAP_H / 2];
       return {
         spot,
         index: idx + 1,
