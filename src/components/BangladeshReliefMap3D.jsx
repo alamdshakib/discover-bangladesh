@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { geoMercator, geoPath } from 'd3-geo';
 import { Minus, Mountain, Navigation, Plus, RotateCcw } from 'lucide-react';
 import bangladeshDivisions from '@data/bangladeshDivisions.json';
-import { MEDIA } from '@animations';
+import { gsap, MEDIA } from '@animations';
 import { formatCoordinates, haversineKm } from '@utils';
 
 const PROJ_W = 10.6;
@@ -21,6 +21,14 @@ const DEFAULT_CAMERA = {
   lookX: 0,
   lookY: 0.15,
   lookZ: 0.15,
+};
+
+// [Upgrade #1] Regional camera fly-to presets for category filters
+const CATEGORY_CAMERA_PRESETS = {
+  Hills: { theta: -0.52, phi: 0.84, radius: 10.6, lookX: 2.35, lookY: 0.42, lookZ: 0.65 },
+  Sea: { theta: -0.34, phi: 0.86, radius: 10.8, lookX: 1.65, lookY: 0.18, lookZ: 2.85 },
+  Forest: { theta: 0.28, phi: 0.88, radius: 11.4, lookX: -0.75, lookY: 0.18, lookZ: 1.45 },
+  Heritage: { theta: 0.18, phi: 0.82, radius: 11.6, lookX: -0.85, lookY: 0.18, lookZ: -1.15 },
 };
 
 const HUBS = {
@@ -676,7 +684,15 @@ export function BangladeshReliefMap3D({
     reduceMotion: false,
     camCurrent: { ...DEFAULT_CAMERA },
     camTarget: { ...DEFAULT_CAMERA },
+    isFlying: false,
+    flyTween: null,
+    flyToCamera: null,
+    cancelFly: null,
   });
+
+  const hasInitializedFlyRef = useRef(false);
+  const prevCategoryRef = useRef(activeCategory);
+  const prevFocusIdRef = useRef(focusSpot?.id ?? null);
 
   const callbacksRef = useRef({ onSelectSpot, onOpenSpot });
   useEffect(() => {
@@ -1034,6 +1050,7 @@ export function BangladeshReliefMap3D({
     };
 
     const onPointerDown = (e) => {
+      st.cancelFly?.();
       pointerInside = true;
       refreshCanvasRect();
       st.dragging = true;
@@ -1163,13 +1180,15 @@ export function BangladeshReliefMap3D({
       prevTs = now;
       if (!st.reduceMotion) elapsed += dt;
 
-      const damp = 1 - Math.exp(-dt * 8.2);
-      st.camCurrent.theta += (st.camTarget.theta - st.camCurrent.theta) * damp;
-      st.camCurrent.phi += (st.camTarget.phi - st.camCurrent.phi) * damp;
-      st.camCurrent.radius += (st.camTarget.radius - st.camCurrent.radius) * damp;
-      st.camCurrent.lookX += (st.camTarget.lookX - st.camCurrent.lookX) * damp;
-      st.camCurrent.lookY += (st.camTarget.lookY - st.camCurrent.lookY) * damp;
-      st.camCurrent.lookZ += (st.camTarget.lookZ - st.camCurrent.lookZ) * damp;
+      if (!st.isFlying) {
+        const damp = 1 - Math.exp(-dt * 8.2);
+        st.camCurrent.theta += (st.camTarget.theta - st.camCurrent.theta) * damp;
+        st.camCurrent.phi += (st.camTarget.phi - st.camCurrent.phi) * damp;
+        st.camCurrent.radius += (st.camTarget.radius - st.camCurrent.radius) * damp;
+        st.camCurrent.lookX += (st.camTarget.lookX - st.camCurrent.lookX) * damp;
+        st.camCurrent.lookY += (st.camTarget.lookY - st.camCurrent.lookY) * damp;
+        st.camCurrent.lookZ += (st.camTarget.lookZ - st.camCurrent.lookZ) * damp;
+      }
 
       const { theta, phi, radius, lookX, lookY, lookZ } = st.camCurrent;
       camera.position.set(
@@ -1267,11 +1286,60 @@ export function BangladeshReliefMap3D({
         wakeLoop();
       }
     };
+    const cancelFly = () => {
+      if (st.flyTween) {
+        st.flyTween.kill();
+        st.flyTween = null;
+      }
+      st.isFlying = false;
+      Object.assign(st.camTarget, st.camCurrent);
+    };
+
+    const flyToCamera = (pose) => {
+      if (st.flyTween) {
+        st.flyTween.kill();
+        st.flyTween = null;
+      }
+      if (st.reduceMotion) {
+        st.isFlying = false;
+        Object.assign(st.camCurrent, pose);
+        Object.assign(st.camTarget, pose);
+        wakeLoop();
+        return;
+      }
+      st.isFlying = true;
+      wakeLoop();
+      st.flyTween = gsap.to(st.camCurrent, {
+        theta: pose.theta,
+        phi: pose.phi,
+        radius: pose.radius,
+        lookX: pose.lookX,
+        lookY: pose.lookY,
+        lookZ: pose.lookZ,
+        duration: 1.15,
+        ease: 'power3.inOut',
+        overwrite: 'auto',
+        onUpdate: () => {
+          Object.assign(st.camTarget, st.camCurrent);
+          wakeLoop();
+        },
+        onComplete: () => {
+          st.isFlying = false;
+          st.flyTween = null;
+          Object.assign(st.camTarget, st.camCurrent);
+          wakeLoop();
+        },
+      });
+    };
+
     document.addEventListener('visibilitychange', onVisibilityChange);
     st.wakeLoop = wakeLoop;
+    st.cancelFly = cancelFly;
+    st.flyToCamera = flyToCamera;
     wakeLoop();
 
     return () => {
+      cancelFly();
       if (rafId) window.cancelAnimationFrame(rafId);
       if (raycastRafId) window.cancelAnimationFrame(raycastRafId);
       if (resizeShadowTimer) window.clearTimeout(resizeShadowTimer);
@@ -1326,6 +1394,8 @@ export function BangladeshReliefMap3D({
       st.camera = null;
       st.renderer = null;
       st.wakeLoop = null;
+      st.cancelFly = null;
+      st.flyToCamera = null;
       st.pins = new Map();
       st.hitMeshes = [];
     };
@@ -1413,9 +1483,34 @@ export function BangladeshReliefMap3D({
     if (focusedPin && st.focusRing && st.focusRingMat) {
       st.focusRing.position.set(focusedPin.worldPos.x, focusedPin.worldPos.y + 0.015, focusedPin.worldPos.z);
       st.focusRingMat.color.setHex(focusPinHex);
-      st.camTarget.lookX = focusedPin.worldPos.x * 0.26;
-      st.camTarget.lookY = 0.14 + focusedPin.worldPos.y * 0.22;
-      st.camTarget.lookZ = focusedPin.worldPos.z * 0.26;
+    }
+
+    // [Upgrade #1] Cinematic GSAP Camera Fly-To on category filter or pin/spot selection
+    const categoryChanged = prevCategoryRef.current !== activeCategory;
+    const focusChanged = prevFocusIdRef.current !== (focusSpot?.id ?? null);
+    if (!hasInitializedFlyRef.current) {
+      hasInitializedFlyRef.current = true;
+      prevCategoryRef.current = activeCategory;
+      prevFocusIdRef.current = focusSpot?.id ?? null;
+    } else {
+      if (categoryChanged) {
+        const targetPose = activeCategory
+          ? (CATEGORY_CAMERA_PRESETS[activeCategory] ?? DEFAULT_CAMERA)
+          : DEFAULT_CAMERA;
+        st.flyToCamera?.(targetPose);
+      } else if (focusChanged && focusedPin) {
+        const { x, y, z } = focusedPin.worldPos;
+        st.flyToCamera?.({
+          theta: Math.max(-0.85, Math.min(0.65, -x * 0.14 - 0.18)),
+          phi: 0.78,
+          radius: 9.2,
+          lookX: x * 0.72,
+          lookY: y * 0.65 + 0.14,
+          lookZ: z * 0.72,
+        });
+      }
+      prevCategoryRef.current = activeCategory;
+      prevFocusIdRef.current = focusSpot?.id ?? null;
     }
 
     if (st.scene) {
@@ -1450,16 +1545,18 @@ export function BangladeshReliefMap3D({
   }, [focusSpot, activeCategory, activeHub, isDark, showJourneyRoute, journeySpots, journeyIdSet]);
 
   const adjustZoom = (delta) => {
+    stateRef.current.cancelFly?.();
     stateRef.current.camTarget.radius = Math.max(7.5, Math.min(19.5, stateRef.current.camTarget.radius + delta));
     stateRef.current.wakeLoop?.();
   };
 
   const resetOrbit = () => {
-    const t = stateRef.current.camTarget;
-    t.theta = DEFAULT_CAMERA.theta;
-    t.phi = DEFAULT_CAMERA.phi;
-    t.radius = DEFAULT_CAMERA.radius;
-    stateRef.current.wakeLoop?.();
+    if (stateRef.current.flyToCamera) {
+      stateRef.current.flyToCamera(DEFAULT_CAMERA);
+    } else {
+      Object.assign(stateRef.current.camTarget, DEFAULT_CAMERA);
+      stateRef.current.wakeLoop?.();
+    }
   };
 
   const activePinHex = (isDark ? PALETTES.dark : PALETTES.light).pinHex;
@@ -1549,12 +1646,14 @@ export function BangladeshReliefMap3D({
           </button>
           <button
             type="button"
+            data-relief-reset-view
             data-cursor="magnetic"
             onClick={resetOrbit}
             aria-label="Reset 3D relief map perspective"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#F2EFE9] transition-colors hover:bg-white/10 active:scale-95 sm:h-8 sm:w-8"
+            className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-[10px] font-medium whitespace-nowrap text-[#F2EFE9] transition-colors hover:bg-white/10 active:scale-95 sm:h-8 sm:px-2.5 sm:text-[11px]"
           >
-            <RotateCcw className="h-3 w-3" strokeWidth={1.25} />
+            <RotateCcw className="h-3 w-3 shrink-0" strokeWidth={1.25} />
+            <span className="hidden sm:inline">Reset View</span>
           </button>
         </div>
       </div>
