@@ -443,7 +443,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
 
         <div
           data-chapter-grid
-          className="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5"
+          className="mt-5 grid grid-cols-1 gap-4 sm:mt-6 sm:gap-5 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-6"
         >
           {visibleSpots.map((spot, i) => (
             <SpotCard
@@ -451,6 +451,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
               spot={spot}
               span={spans[i]}
               label={`${chapter.number}.${String(i + 1).padStart(2, '0')} · ${chapter.title}`}
+              accentColor={chapter.accentLight ?? chapter.accent}
               onOpen={onOpen}
             />
           ))}

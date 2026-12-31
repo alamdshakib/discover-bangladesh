@@ -489,7 +489,9 @@ export function SixSeasonsShowcase() {
               >
                 ষড়ঋতু
               </span>{' '}
-              <span className="text-ink-soft dark:text-zinc-400">— Six Seasons of Bengal</span>
+              <span className="font-serif text-[1.12em] font-normal italic text-ink-soft dark:text-[#9C978E]">
+                — Six Seasons of Bengal
+              </span>
             </h2>
           </div>
 
@@ -665,7 +667,7 @@ export function SixSeasonsShowcase() {
             <div className="mt-5 flex flex-col gap-4">
               <p
                 data-season-poetic
-                className="max-w-2xl text-sm leading-relaxed text-ink-soft dark:text-zinc-300 sm:text-[15px]"
+                className="max-w-2xl font-serif text-xl leading-[1.35] italic text-ink dark:text-[#F2EFE9]/90 sm:text-2xl"
               >
                 {activeSeason.poeticLine}
               </p>

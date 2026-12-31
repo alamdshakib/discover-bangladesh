@@ -24,6 +24,7 @@ export { GlobalMotion } from './GlobalMotion.jsx';
 export { ScrollCompassHUD } from './ScrollCompassHUD.jsx';
 export { KineticMarquee } from './KineticMarquee.jsx';
 export { ChapterAtmosphere } from './ChapterAtmosphere.jsx';
+export { ChapterRail } from './ChapterRail.jsx';
 export { EditorialStatement } from './EditorialStatement.jsx';
 export { IndexView } from './IndexView.jsx';
 export { ReelCinemaStage } from './ReelCinemaStage.jsx';

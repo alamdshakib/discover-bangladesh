@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import {
   ArchivalGrain,
   ChapterAtmosphere,
+  ChapterRail,
   CinemaTimelineBar,
   EditorialCursor,
   Footer,
@@ -78,8 +79,8 @@ export default function App() {
         data-page-wrapper
         className="relative min-h-screen"
         style={{
-          '--chapter-accent': '#10b981',
-          '--chapter-glow': 'rgba(16, 185, 129, 0.16)',
+          '--chapter-accent': '#2D5A3D',
+          '--chapter-glow': 'rgba(45, 90, 61, 0.12)',
         }}
       >
         <SeamlessIntro />
@@ -87,6 +88,7 @@ export default function App() {
         <ArchivalGrain />
         <EditorialCursor />
         <ChapterAtmosphere />
+        <ChapterRail />
         <Navbar />
         <main className="relative z-0">
           <HomePage />

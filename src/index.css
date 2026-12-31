@@ -4,21 +4,22 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Archival Editorial Light & True Obsidian Dark palettes */
-  --color-canvas: #faf9f6;
-  --color-ink: #111111;
-  --color-ink-soft: #57534e;
-  --color-mist: #5c5752;
-  --color-haze: #c8c4c0;
-  --color-line: #dfdcdc;
-  --color-card: #ffffff;
-  --color-midnight: #0a0a0b;
-  --color-midnight-card: #111113;
-  --color-midnight-ocean: #09090b;
-  --color-bd-green: #14532d;
-  --color-bd-red: #b91c1c;
+  /* Bengal Archival Light (Handmade Muslin & Ink) & Dark (Obsidian River-Slate & Ivory) */
+  --color-canvas: #f7f4ee;
+  --color-ink: #141413;
+  --color-ink-soft: #5c5852;
+  --color-mist: #5c5852;
+  --color-haze: rgb(20 20 19 / 0.2);
+  --color-line: rgb(20 20 19 / 0.11);
+  --color-card: #efeae0;
+  --color-midnight: #090a0c;
+  --color-midnight-card: #111317;
+  --color-midnight-ocean: #090a0c;
+  --color-bd-green: #2d5a3d;
+  --color-bd-red: #a84b31;
 
   --font-display: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-4xl: 2rem;
@@ -60,8 +61,8 @@ html.theme-transitioning *::after {
 
 @layer base {
   html {
-    --chapter-accent: #10b981;
-    --chapter-glow: rgba(16, 185, 129, 0.16);
+    --chapter-accent: #2d5a3d;
+    --chapter-glow: rgba(45, 90, 61, 0.12);
     background-color: var(--color-canvas);
     color: var(--color-ink);
     color-scheme: light;
@@ -75,12 +76,13 @@ html.theme-transitioning *::after {
 
   html.dark {
     color-scheme: dark;
-    --color-canvas: #0a0a0b;
-    --color-card: #111113;
-    --color-ink-soft: #b4b4bd;
-    --color-mist: #b4b4bd;
-    --color-line: rgb(255 255 255 / 0.11);
-    --color-haze: rgb(255 255 255 / 0.2);
+    --color-canvas: #090a0c;
+    --color-card: #111317;
+    --color-ink: #f2efe9;
+    --color-ink-soft: #9c978e;
+    --color-mist: #9c978e;
+    --color-line: rgb(242 239 233 / 0.1);
+    --color-haze: rgb(242 239 233 / 0.2);
   }
 
   body {
@@ -96,12 +98,12 @@ html.theme-transitioning *::after {
   }
 
   :focus-visible {
-    outline: 2px solid color-mix(in oklab, #111111 72%, transparent);
+    outline: 2px solid color-mix(in oklab, #141413 72%, transparent);
     outline-offset: 2px;
   }
 
   html.dark :focus-visible {
-    outline-color: color-mix(in oklab, #faf9f6 78%, transparent);
+    outline-color: color-mix(in oklab, #f2efe9 78%, transparent);
   }
 
   button {
@@ -121,19 +123,19 @@ html.theme-transitioning *::after {
 }
 
 @utility glass {
-  background-color: rgb(250 249 246 / 0.88);
+  background-color: rgb(247 244 238 / 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 .dark .glass {
-  background-color: rgb(10 10 11 / 0.88);
+  background-color: rgb(9 10 12 / 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 @utility glass-dark {
-  background-color: rgb(10 10 11 / 0.86);
+  background-color: rgb(9 10 12 / 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -178,11 +180,11 @@ html.theme-transitioning *::after {
 
 /* Editorial hairlines using modern color-mix() in oklab across Light & Dark palettes */
 :root {
-  --hairline-editorial: color-mix(in oklab, #111111 14%, transparent);
+  --hairline-editorial: rgba(20, 20, 19, 0.11);
 }
 
 html.dark {
-  --hairline-editorial: color-mix(in oklab, #faf9f6 15%, transparent);
+  --hairline-editorial: rgba(242, 239, 233, 0.1);
 }
 
 .border-hairline-editorial {

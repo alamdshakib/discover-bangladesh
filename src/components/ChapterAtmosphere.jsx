@@ -4,34 +4,34 @@ import { useShowcase } from '@hooks';
 
 const DEFAULT_PALETTE = {
   id: 'default',
-  accent: '#14532d',
-  glow: 'rgba(20, 83, 45, 0.12)',
+  accent: '#2D5A3D',
+  glow: 'rgba(45, 90, 61, 0.1)',
 };
 
 const CHAPTER_PALETTES = [
   {
     id: 'chapter-hills',
     label: 'Hills',
-    accent: '#14532d', // Deep forest green
-    glow: 'rgba(20, 83, 45, 0.12)',
+    accent: '#2D5A3D', // Deep Tea-Leaf Moss
+    glow: 'rgba(45, 90, 61, 0.12)',
   },
   {
     id: 'chapter-sea',
     label: 'Sea',
-    accent: '#0369a1', // Deep ocean slate
-    glow: 'rgba(3, 105, 161, 0.12)',
+    accent: '#1D5B6E', // Bay of Bengal Slate-Teal
+    glow: 'rgba(29, 91, 110, 0.12)',
   },
   {
     id: 'chapter-forest',
     label: 'Forest',
-    accent: '#15803d', // Deep moss
-    glow: 'rgba(21, 128, 61, 0.12)',
+    accent: '#1E4D3B', // Sundarbans Mangrove
+    glow: 'rgba(30, 77, 59, 0.12)',
   },
   {
     id: 'chapter-heritage',
     label: 'Heritage',
-    accent: '#9a3412', // Warm terracotta earth
-    glow: 'rgba(154, 52, 18, 0.12)',
+    accent: '#A84B31', // Paharpur Terracotta Clay
+    glow: 'rgba(168, 75, 49, 0.12)',
   },
 ];
 

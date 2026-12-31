@@ -115,10 +115,10 @@ export function Navbar() {
           data-past-hero={pastHero ? 'true' : 'false'}
           className={`glass mx-auto flex items-center gap-2 rounded-2xl border transition-[max-width,height,padding,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-3 ${
             pastHero
-              ? 'h-12 max-w-[1600px] border-neutral-200/85 bg-[#FAF9F6]/92 px-3 shadow-[0_12px_32px_-16px_rgba(17,17,17,0.14)] dark:border-white/[0.1] dark:bg-[#0A0A0B]/92 dark:shadow-[0_16px_38px_-16px_rgba(0,0,0,0.75)] sm:h-[52px] sm:px-4 md:max-w-[1240px] lg:max-w-[1360px]'
+              ? 'h-12 max-w-[1600px] border-hairline-editorial bg-[#F7F4EE]/92 px-3 shadow-[0_12px_32px_-16px_rgba(20,20,19,0.14)] dark:bg-[#090A0C]/92 dark:shadow-[0_16px_38px_-16px_rgba(0,0,0,0.78)] sm:h-[52px] sm:px-4 md:max-w-[1240px] lg:max-w-[1360px]'
               : scrolled
-                ? 'h-13 max-w-[1600px] border-neutral-200/80 bg-[#FAF9F6]/88 px-3 shadow-[0_10px_28px_-18px_rgba(17,17,17,0.12)] dark:border-white/[0.09] dark:bg-[#0A0A0B]/84 sm:px-4'
-                : 'h-13 max-w-[1600px] border-neutral-200/75 bg-[#FAF9F6]/85 px-3 shadow-none dark:border-white/[0.09] dark:bg-[#0A0A0B]/78 sm:px-4'
+                ? 'h-13 max-w-[1600px] border-hairline-editorial bg-[#F7F4EE]/88 px-3 shadow-[0_10px_28px_-18px_rgba(20,20,19,0.12)] dark:bg-[#090A0C]/86 sm:px-4'
+                : 'h-13 max-w-[1600px] border-hairline-editorial bg-[#F7F4EE]/84 px-3 shadow-none dark:bg-[#090A0C]/80 sm:px-4'
           }`}
         >
           {/* Timeless editorial brand mark — zero pill badges, zero pulsing dots */}

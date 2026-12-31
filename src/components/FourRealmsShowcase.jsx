@@ -351,7 +351,10 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
               data-realms-header-reveal
               className="mt-2 font-display text-3xl leading-[1.14] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-stone-100 sm:text-4xl lg:text-[2.75rem]"
             >
-              Four landscapes. <span className="text-ink-soft dark:text-zinc-400">One homeland.</span>
+              Four landscapes.{' '}
+              <span className="font-serif text-[1.12em] font-normal italic text-ink-soft dark:text-[#9C978E]">
+                One homeland.
+              </span>
             </h2>
           </div>
 

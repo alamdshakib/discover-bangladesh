@@ -5,11 +5,11 @@ import { SmartImage } from '../ui/SmartImage.jsx';
 
 const CONTOUR_SETS = {
   Hills: {
-    stroke: 'rgba(110, 231, 183, 0.42)',
-    glow: 'radial-gradient(ellipse 65% 80% at 24% 52%, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 78%)',
-    accentHex: '#34d399',
-    borderGlow: 'rgba(52, 211, 153, 0.55)',
-    titleAura: 'radial-gradient(ellipse 72% 68% at 28% 55%, rgba(16, 185, 129, 0.28) 0%, transparent 72%)',
+    stroke: 'rgba(76, 140, 100, 0.45)',
+    glow: 'radial-gradient(ellipse 65% 80% at 24% 52%, rgba(45, 90, 61, 0.24) 0%, rgba(45, 90, 61, 0.06) 45%, transparent 78%)',
+    accentHex: '#4C8C64',
+    borderGlow: 'rgba(76, 140, 100, 0.5)',
+    titleAura: 'radial-gradient(ellipse 72% 68% at 28% 55%, rgba(45, 90, 61, 0.26) 0%, transparent 72%)',
     quote: 'Cloud sea rises over the eastern ridges at dawn',
     telemetry: '23.38° N · 92.29° E · 548m',
     paths: [
@@ -20,11 +20,11 @@ const CONTOUR_SETS = {
     ],
   },
   Sea: {
-    stroke: 'rgba(125, 211, 252, 0.42)',
-    glow: 'radial-gradient(ellipse 65% 80% at 24% 52%, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0.06) 45%, transparent 78%)',
-    accentHex: '#38bdf8',
-    borderGlow: 'rgba(56, 189, 248, 0.55)',
-    titleAura: 'radial-gradient(ellipse 72% 68% at 28% 55%, rgba(56, 189, 248, 0.28) 0%, transparent 72%)',
+    stroke: 'rgba(74, 152, 176, 0.45)',
+    glow: 'radial-gradient(ellipse 65% 80% at 24% 52%, rgba(29, 91, 110, 0.24) 0%, rgba(29, 91, 110, 0.06) 45%, transparent 78%)',
+    accentHex: '#4A98B0',
+    borderGlow: 'rgba(74, 152, 176, 0.5)',
+    titleAura: 'radial-gradient(ellipse 72% 68% at 28% 55%, rgba(29, 91, 110, 0.26) 0%, transparent 72%)',
     quote: 'Unbroken golden tide facing the Bay of Bengal',
     telemetry: '21.42° N · 91.97° E · 120km Coast',
     paths: [
@@ -35,11 +35,11 @@ const CONTOUR_SETS = {
     ],
   },
   Forest: {
-    stroke: 'rgba(134, 239, 172, 0.4)',
-    glow: 'radial-gradient(ellipse 65% 80% at 24% 52%, rgba(34, 197, 94, 0.22) 0%, rgba(34, 197, 94, 0.06) 45%, transparent 78%)',
-    accentHex: '#4ade80',
-    borderGlow: 'rgba(74, 222, 128, 0.55)',
-    titleAura: 'radial-gradient(ellipse 72% 68% at 28% 55%, rgba(34, 197, 94, 0.28) 0%, transparent 72%)',
+    stroke: 'rgba(63, 135, 107, 0.44)',
+    glow: 'radial-gradient(ellipse 65% 80% at 24% 52%, rgba(30, 77, 59, 0.24) 0%, rgba(30, 77, 59, 0.06) 45%, transparent 78%)',
+    accentHex: '#3F876B',
+    borderGlow: 'rgba(63, 135, 107, 0.5)',
+    titleAura: 'radial-gradient(ellipse 72% 68% at 28% 55%, rgba(30, 77, 59, 0.26) 0%, transparent 72%)',
     quote: 'Tidal emerald canopy breathing with the monsoon',
     telemetry: '21.95° N · 89.18° E · Biosphere',
     paths: [
@@ -50,11 +50,11 @@ const CONTOUR_SETS = {
     ],
   },
   Heritage: {
-    stroke: 'rgba(252, 211, 77, 0.42)',
-    glow: 'radial-gradient(ellipse 65% 80% at 24% 52%, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.06) 45%, transparent 78%)',
-    accentHex: '#fbbf24',
-    borderGlow: 'rgba(251, 191, 36, 0.55)',
-    titleAura: 'radial-gradient(ellipse 72% 68% at 28% 55%, rgba(245, 158, 11, 0.28) 0%, transparent 72%)',
+    stroke: 'rgba(212, 114, 86, 0.45)',
+    glow: 'radial-gradient(ellipse 65% 80% at 24% 52%, rgba(168, 75, 49, 0.24) 0%, rgba(168, 75, 49, 0.06) 45%, transparent 78%)',
+    accentHex: '#D47256',
+    borderGlow: 'rgba(212, 114, 86, 0.5)',
+    titleAura: 'radial-gradient(ellipse 72% 68% at 28% 55%, rgba(168, 75, 49, 0.26) 0%, transparent 72%)',
     quote: 'Terracotta brick holding twenty-three centuries',
     telemetry: '25.03° N · 88.97° E · 8th C. CE',
     paths: [
@@ -171,10 +171,11 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
   }, [contour.borderGlow]);
 
   return (
+    <>
     <header
       ref={bannerRef}
       data-chapter-banner
-      className="relative isolate overflow-hidden rounded-2xl border border-transparent bg-ink px-5 pt-6 pb-7 text-white transition-colors duration-300 will-change-[clip-path,transform] dark:border-white/[0.08] dark:bg-[#090c12] sm:px-10 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-12 lg:pb-14"
+      className="relative isolate overflow-hidden rounded-[2px] border border-transparent bg-[#141413] px-5 pt-6 pb-7 text-[#F2EFE9] ring-1 ring-inset ring-white/10 transition-colors duration-300 will-change-[clip-path,transform] dark:bg-[#0B0D10] sm:px-10 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-12 lg:pb-14"
     >
       <div
         ref={bgWrapRef}
@@ -327,7 +328,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
           {/* Compact frosted-glass studio micro-quote & telemetry HUD pill */}
           <div
             data-chapter-hud-pill
-            className="mt-4 inline-flex max-w-full flex-col items-start gap-1 rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2 backdrop-blur-md will-change-transform dark:border-white/[0.1] dark:bg-[#050507]/65"
+            className="mt-4 inline-flex max-w-full flex-col items-start gap-1 rounded-[2px] border border-white/15 bg-black/35 px-3.5 py-2 backdrop-blur-md will-change-transform dark:border-white/[0.1] dark:bg-[#050507]/65"
           >
             <div className="flex items-center gap-2">
               <span
@@ -335,7 +336,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
                 style={{ backgroundColor: contour.accentHex }}
                 aria-hidden="true"
               />
-              <span className="text-[11px] font-medium text-white/90">{contour.quote}</span>
+              <span className="font-serif text-[15px] leading-snug italic text-white/95">{contour.quote}</span>
             </div>
             <span className="pl-3.5 font-mono text-[10px] tracking-[0.12em] text-white/60 uppercase tabular-nums">
               {contour.telemetry}
@@ -344,5 +345,40 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
         </div>
       </div>
     </header>
+
+    {/* Quiet Architectural Chapter Epigraph Strip */}
+    {chapter.epigraphEn && (
+      <div
+        data-chapter-epigraph={chapter.id}
+        className="mt-3 flex flex-col justify-between gap-2 border-y border-hairline-editorial py-3 sm:flex-row sm:items-baseline sm:px-1"
+      >
+        <div className="flex min-w-0 items-baseline gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2 w-2 shrink-0 self-center rounded-full"
+            style={{ backgroundColor: chapter.accent }}
+          />
+          <span
+            className="shrink-0 py-[0.04em] text-base leading-[1.4] font-medium tracking-normal text-ink dark:text-[#F2EFE9]"
+            style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
+          >
+            {chapter.epigraphBn}
+          </span>
+          <span className="text-ink-soft/45" aria-hidden="true">
+            ·
+          </span>
+          <p className="font-serif text-lg leading-[1.2] italic text-ink-soft dark:text-[#9C978E] sm:text-xl">
+            {chapter.epigraphEn}
+          </p>
+        </div>
+
+        <span
+          className="shrink-0 font-mono text-[10px] font-medium tracking-[0.2em] uppercase tabular-nums text-ink-soft dark:text-[#9C978E]"
+        >
+          CH. {chapter.number} — {String(count).padStart(2, '0')} PLACES
+        </span>
+      </div>
+    )}
+    </>
   );
 }

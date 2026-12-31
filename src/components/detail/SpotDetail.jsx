@@ -309,7 +309,10 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
           <ArchivalStamp spot={spot} />
         </div>
       </div>
-      <p data-detail-stagger className="mt-3 text-base leading-snug text-ink-soft dark:text-slate-300 sm:text-lg">
+      <p
+        data-detail-stagger
+        className="mt-3 font-serif text-xl leading-[1.28] italic text-ink-soft dark:text-[#C8C3B9] sm:text-2xl"
+      >
         {spot.tagline}
       </p>
       <p data-detail-stagger className="mt-5 text-sm leading-relaxed text-ink-soft dark:text-slate-400 sm:text-[15px]">

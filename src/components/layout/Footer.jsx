@@ -10,27 +10,27 @@ const FooterDhakaTelemetry = memo(function FooterDhakaTelemetry({ spotCount }) {
   const dhakaTelemetry = useDhakaTelemetry();
 
   return (
-    <span
+    <dl
       data-footer-dhaka-telemetry
-      className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-[#16171B] px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wide text-stone-200 tabular-nums"
+      className="space-y-3 font-mono text-[11px] tabular-nums"
     >
-      <Crosshair className="h-3.5 w-3.5 shrink-0 text-stone-300" strokeWidth={1.85} aria-hidden="true" />
-      <span>23.6850° N, 90.3563° E</span>
-      <span className="text-white/35" aria-hidden="true">
-        ·
-      </span>
-      <span>{spotCount} Curated Destinations</span>
-      <span className="text-white/35" aria-hidden="true">
-        ·
-      </span>
-      <span className="text-[#FAF9F6]">
-        {dhakaTelemetry.clock} {dhakaTelemetry.utcLabel}
-      </span>
-      <span className="text-white/35" aria-hidden="true">
-        ·
-      </span>
-      <span className="text-stone-200">{dhakaTelemetry.daylightPhase}</span>
-    </span>
+      <div>
+        <dt className="text-[10px] tracking-[0.18em] text-[#9C978E] uppercase">Dhaka Local Time</dt>
+        <dd className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-[#F2EFE9]">
+          {dhakaTelemetry.clock}
+        </dd>
+        <dd className="mt-0.5 text-[10px] tracking-[0.14em] text-[#9C978E] uppercase">
+          {dhakaTelemetry.utcLabel} · {dhakaTelemetry.daylightPhase}
+        </dd>
+      </div>
+      <div className="border-t border-white/[0.07] pt-3">
+        <dt className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] text-[#9C978E] uppercase">
+          <Crosshair className="h-3 w-3 shrink-0 text-[#9C978E]" strokeWidth={1.85} aria-hidden="true" />
+          Coordinates
+        </dt>
+        <dd className="mt-1 text-[#C8C3B9]">{spotCount} Curated Destinations</dd>
+      </div>
+    </dl>
   );
 });
 
@@ -200,8 +200,13 @@ export function Footer() {
 
   const handleChapterJump = (chapter) => {
     if (viewMode !== 'editorial') {
+      const onRendered = (ev) => {
+        if (ev?.detail?.mode !== 'editorial') return;
+        window.removeEventListener('db:view-rendered', onRendered);
+        window.requestAnimationFrame(() => scrollToTarget(`#${chapter.id}`, { offset: -148 }));
+      };
+      window.addEventListener('db:view-rendered', onRendered);
       setViewMode('editorial');
-      window.setTimeout(() => scrollToTarget(`#${chapter.id}`, { offset: -148 }), 420);
       return;
     }
     scrollToTarget(`#${chapter.id}`, { offset: -148 });
@@ -219,71 +224,169 @@ export function Footer() {
       <div
         ref={cardRef}
         data-footer-card
-        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0A0A0B] px-5 pt-10 pb-6 text-white transition-colors duration-300 will-change-transform sm:px-10 sm:pt-14 lg:px-14"
+        className="relative isolate mx-auto max-w-[1600px] overflow-hidden rounded-[2px] border border-white/[0.1] bg-[#090A0C] px-5 pt-10 pb-6 text-[#F2EFE9] transition-colors duration-300 will-change-transform sm:px-10 sm:pt-14 lg:px-14"
       >
+        {/* 3-Column Museum Exhibition Colophon Grid */}
         <div
-          data-footer-rule
-          aria-hidden="true"
-          className="mb-8 h-px w-full origin-left bg-white/10 will-change-transform"
-        />
+          data-footer-colophon
+          className="relative z-20 grid grid-cols-1 divide-y divide-white/10 border-y border-white/10 lg:grid-cols-12 lg:divide-x lg:divide-y-0"
+        >
+          {/* Col 1: Archive Note + Actions */}
+          <div data-footer-reveal className="flex flex-col justify-between gap-6 py-7 lg:col-span-5 lg:pr-10">
+            <div>
+              <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase">
+                {SITE_META.edition} · COLOPHON
+              </p>
+              <p className="mt-3 font-display text-2xl leading-[1.2] pb-[0.08em] font-semibold tracking-[-0.02em] text-[#F2EFE9] sm:text-[1.75rem]">
+                Discover Bangladesh —{' '}
+                <span className="font-serif text-[1.08em] font-normal italic text-[#C8C3B9]">
+                  A curated visual archive.
+                </span>
+              </p>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#9C978E]">
+                48 landscapes across 8 divisions and 6 seasons of Bengal. Photography courtesy of Wikimedia Commons
+                contributors; open any frame for full source attribution.
+              </p>
+            </div>
 
-        {/* Upper Editorial Row + Poster Studio & Back to Top */}
-        <div className="relative z-20 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-xl">
-            <p data-footer-reveal className="font-mono text-[11px] font-semibold tracking-[0.22em] text-stone-400 uppercase">
-              {SITE_META.edition}
-            </p>
-            <p
-              data-footer-reveal
-              className="mt-3 font-display text-2xl leading-[1.18] pb-[0.08em] font-bold tracking-[-0.02em] text-stone-100 sm:text-3xl"
-            >
-              {SITE_META.tagline}.
-            </p>
-            <p data-footer-reveal className="mt-3 text-sm leading-relaxed text-zinc-400">
-              A purely visual showcase and travel guide — no bookings, no pricing. Photography courtesy of Wikimedia
-              Commons contributors; tap the credit on any photo for its source and license.
-            </p>
-            <div data-footer-reveal className="mt-5">
-              <FooterDhakaTelemetry spotCount={spots.length} />
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                data-footer-poster-studio
+                data-cursor="magnetic"
+                onClick={() => openPosterStudio()}
+                className="inline-flex h-10 w-fit items-center gap-2 rounded-[2px] border border-white/15 bg-[#111317] px-4 text-xs font-medium text-[#F2EFE9] transition-colors hover:border-white/35 hover:bg-white/[0.08] active:scale-95"
+              >
+                <span>Bengal Poster Studio</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#9C978E]" strokeWidth={1.85} aria-hidden="true" />
+              </button>
+              <button
+                ref={backBtnRef}
+                type="button"
+                data-footer-back-top
+                data-cursor="magnetic"
+                onPointerEnter={handleBackBtnEnter}
+                onClick={() => scrollToTarget(0, { offset: 0 })}
+                className="group inline-flex h-10 w-fit items-center gap-2 rounded-[2px] bg-[#F2EFE9] px-4 text-xs font-semibold text-[#090A0C] transition-colors hover:bg-white active:scale-95"
+              >
+                <span className="relative inline-flex h-3.5 w-3.5 items-center justify-center overflow-hidden">
+                  <ArrowUp
+                    ref={arrowPrimaryRef}
+                    data-back-arrow
+                    className="h-3.5 w-3.5 will-change-transform"
+                    strokeWidth={2.2}
+                  />
+                  <ArrowUp
+                    ref={arrowSecondaryRef}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-3.5 w-3.5 translate-y-[140%] opacity-0 will-change-transform"
+                    strokeWidth={2.2}
+                  />
+                </span>
+                Back to top
+              </button>
             </div>
           </div>
 
-          <div data-footer-reveal className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              data-footer-poster-studio
-              data-cursor="magnetic"
-              onClick={() => openPosterStudio()}
-              className="inline-flex h-11 w-fit items-center gap-2 rounded-xl border border-white/15 bg-[#111113] px-5 text-sm font-medium text-stone-100 transition-colors hover:border-white/35 hover:bg-white/[0.08] active:scale-95"
-            >
-              <span>Bengal Poster Studio</span>
-              <ArrowUpRight className="h-4 w-4 text-stone-300" strokeWidth={1.85} aria-hidden="true" />
-            </button>
-            <button
-              ref={backBtnRef}
-              type="button"
-              data-footer-back-top
-              data-cursor="magnetic"
-              onPointerEnter={handleBackBtnEnter}
-              onClick={() => scrollToTarget(0, { offset: 0 })}
-              className="group inline-flex h-11 w-fit items-center gap-2.5 rounded-xl bg-[#FAF9F6] px-5 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
-            >
-              <span className="relative inline-flex h-4 w-4 items-center justify-center overflow-hidden">
-                <ArrowUp
-                  ref={arrowPrimaryRef}
-                  data-back-arrow
-                  className="h-4 w-4 will-change-transform"
-                  strokeWidth={2.2}
-                />
-                <ArrowUp
-                  ref={arrowSecondaryRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-4 w-4 translate-y-[140%] opacity-0 will-change-transform"
-                  strokeWidth={2.2}
-                />
-              </span>
-              Back to top
-            </button>
+          {/* Col 2: Direct Archive Index */}
+          <nav
+            aria-label="Archive index"
+            data-footer-reveal
+            className="flex flex-col py-7 lg:col-span-4 lg:px-10"
+          >
+            <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase">
+              DIRECT INDEX
+            </p>
+            <ul className="mt-4 divide-y divide-white/[0.07]">
+              {CHAPTERS.map((chapter) => (
+                <li key={chapter.id}>
+                  <button
+                    type="button"
+                    data-footer-chapter-link={chapter.id}
+                    data-cursor="magnetic"
+                    onClick={() => handleChapterJump(chapter)}
+                    className="group flex w-full items-center justify-between py-2.5 text-left text-sm text-[#C8C3B9] transition-colors hover:text-[#F2EFE9]"
+                  >
+                    <span className="flex items-baseline gap-3">
+                      <span
+                        className="font-mono text-[11px] tabular-nums"
+                        style={{ color: chapter.accentLight }}
+                      >
+                        {chapter.number}
+                      </span>
+                      <span>{chapter.title}</span>
+                    </span>
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 text-[#9C978E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F2EFE9]"
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button
+                  type="button"
+                  data-cursor="magnetic"
+                  onClick={() => scrollToTarget('#seasons', { offset: -88 })}
+                  className="group flex w-full items-center justify-between py-2.5 text-left text-sm text-[#C8C3B9] transition-colors hover:text-[#F2EFE9]"
+                >
+                  <span className="flex items-baseline gap-3">
+                    <span className="font-mono text-[11px] text-[#9C978E] tabular-nums">05</span>
+                    <span>
+                      Six Seasons{' '}
+                      <span
+                        className="tracking-normal text-[#9C978E]"
+                        style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
+                      >
+                        (ষড়ঋতু)
+                      </span>
+                    </span>
+                  </span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-[#9C978E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F2EFE9]"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  data-cursor="magnetic"
+                  onClick={() => scrollToTarget('#atlas', { offset: -88 })}
+                  className="group flex w-full items-center justify-between py-2.5 text-left text-sm text-[#C8C3B9] transition-colors hover:text-[#F2EFE9]"
+                >
+                  <span className="flex items-baseline gap-3">
+                    <span className="font-mono text-[11px] text-[#9C978E] tabular-nums">06</span>
+                    <span>3D Relief Atlas</span>
+                  </span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-[#9C978E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F2EFE9]"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+            </ul>
+          </nav>
+
+          {/* Col 3: Live Dhaka Telemetry */}
+          <div
+            data-footer-reveal
+            className="flex flex-col justify-between gap-6 py-7 lg:col-span-3 lg:pl-10"
+          >
+            <div>
+              <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase">
+                LIVE TELEMETRY
+              </p>
+              <div className="mt-4">
+                <FooterDhakaTelemetry spotCount={spots.length} />
+              </div>
+            </div>
+            <p className="font-mono text-[10px] tracking-[0.16em] text-[#9C978E] uppercase tabular-nums">
+              GEO CENTER · 23.6850° N · 90.3563° E
+            </p>
           </div>
         </div>
 
@@ -352,8 +455,8 @@ export function Footer() {
             className="pointer-events-none absolute -inset-x-6 -bottom-2 z-[12] h-7 w-[calc(100%+3rem)] will-change-transform sm:h-9"
           >
             <path
-              fill="#0A0A0B"
-              stroke="rgba(255, 255, 255, 0.1)"
+              fill="#090A0C"
+              stroke="rgba(242, 239, 233, 0.1)"
               strokeWidth="1"
               d="M0,46 C128,28 242,58 384,48 C518,38 636,16 768,22 C902,28 1024,56 1164,46 C1272,38 1368,20 1440,30 L1440,80 L0,80 Z"
             />
