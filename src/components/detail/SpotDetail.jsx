@@ -481,8 +481,8 @@ function DetailDialog() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         backdropRef.current,
-        { opacity: 0, backdropFilter: 'blur(0px)' },
-        { opacity: 1, backdropFilter: 'blur(14px)', duration: 0.45 * d, ease: 'power2.out' }
+        { opacity: 0 },
+        { opacity: 1, duration: 0.32 * d, ease: 'power2.out' }
       );
       if (isDesktop) {
         gsap.fromTo(
@@ -551,7 +551,7 @@ function DetailDialog() {
       return;
     }
     const tl = gsap.timeline({ onComplete: closeSpot });
-    tl.to(backdropRef.current, { opacity: 0, backdropFilter: 'blur(0px)', duration: 0.28 }, 0);
+    tl.to(backdropRef.current, { opacity: 0, duration: 0.24 }, 0);
     tl.to(
       panelRef.current,
       isDesktop
@@ -628,7 +628,7 @@ function DetailDialog() {
         ref={backdropRef}
         onClick={requestClose}
         aria-hidden="true"
-        className="absolute inset-0 bg-ink/45 backdrop-blur-md dark:bg-black/70"
+        className="absolute inset-0 bg-ink/55 backdrop-blur-[6px] dark:bg-black/75"
       />
 
       <div className="pointer-events-none absolute inset-0 flex items-end justify-center lg:items-center lg:p-8">

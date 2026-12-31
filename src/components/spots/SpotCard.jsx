@@ -7,8 +7,6 @@ import {
   getImageSrc,
   getSeasonShort,
   getSpotImages,
-  handleCardPointerLeave,
-  handleCardPointerMove,
   handleImageFallback,
 } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
@@ -75,16 +73,13 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
       <article
         data-spot-card
         data-cursor-circle="See place"
-        onPointerMove={handleCardPointerMove}
-        onPointerLeave={handleCardPointerLeave}
-        className="group relative flex h-full flex-col rounded-xl border border-hairline-editorial bg-card transition-[background-color,border-color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink/30 hover:shadow-[0_18px_42px_-24px_rgba(20,20,19,0.16)] dark:bg-[#111317] dark:hover:border-white/25 dark:hover:shadow-[0_22px_50px_-24px_rgba(0,0,0,0.85)]"
+        className="group relative flex h-full flex-col rounded-xl border border-black/10 bg-card dark:border-white/10 dark:bg-[#111317]"
       >
-        <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
         {/* Mounted gallery-print media region with architectural aspect ratio */}
         <div className={`relative w-full ${MEDIA_ASPECT_CLASS[span] ?? MEDIA_ASPECT_CLASS[6]}`}>
           <div
             data-card-shutter
-            className="absolute inset-0 overflow-hidden rounded-t-xl bg-line ring-1 ring-inset ring-black/10 dark:ring-white/10"
+            className="absolute inset-0 overflow-hidden rounded-t-xl bg-line"
           >
             <button
               type="button"
@@ -101,7 +96,7 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, accentCo
                       fallbackSrc={images[active]}
                       alt={`${spot.name} — photo ${active + 1} of ${images.length}`}
                       className="h-full w-full"
-                      imgClassName="h-full w-full object-cover transition-transform duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
+                      imgClassName="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
                     />
                   </div>
                 </div>

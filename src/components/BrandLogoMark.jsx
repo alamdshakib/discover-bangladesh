@@ -1,8 +1,8 @@
 /**
- * Minimal monochrome Swiss/Editorial archival seal for Discover Bangladesh:
- * - Architectural hairline square frame (`rx="6"`, `1.1px` `currentColor` stroke)
- * - Optically centered Bengali letter `ব` representing Bangladesh
- * Zero circles, zero red discs, zero waves, zero gradients.
+ * Bespoke boxless monochrome architectural "Delta / DB" monogram for Discover Bangladesh:
+ * - Pure vector geometry (3 balanced strokes, `strokeWidth="1.75"`, `currentColor`)
+ * - Vertical stem flowing into asymmetric upper/lower river-delta confluence arcs
+ * - Zero outer boxes, zero circles, zero waves, zero red discs, zero gradients
  */
 export function BrandLogoMark({ size = 28, className = '', decorative = true }) {
   return (
@@ -13,58 +13,56 @@ export function BrandLogoMark({ size = 28, className = '', decorative = true }) 
       fill="none"
       aria-hidden={decorative ? 'true' : undefined}
       role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : 'Discover Bangladesh archival seal'}
+      aria-label={decorative ? undefined : 'Discover Bangladesh monogram'}
       shapeRendering="geometricPrecision"
       className={className}
     >
-      <rect
-        x="0.75"
-        y="0.75"
-        width="26.5"
-        height="26.5"
-        rx="6"
+      <path
+        d="M5.5 4.5V23.5"
         stroke="currentColor"
-        strokeWidth="1.1"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <text
-        x="14"
-        y="15"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fill="currentColor"
-        fontSize="16.5"
-        fontWeight="500"
-        style={{
-          fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', 'Nirmala UI', Georgia, serif",
-        }}
-      >
-        ব
-      </text>
+      <path
+        d="M5.5 4.5H12.2C18 4.5 21.4 7.2 21.4 10.9C21.4 14.1 18.6 16.2 13.8 16.4"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.2 14H14.4C20.2 14 23.5 16.6 23.5 19.9C23.5 22.3 21.2 23.5 16.8 23.5H5.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 /**
- * Paired monochrome editorial lockup: square `ব` archival seal + `DISCOVER | Bangladesh`.
+ * Refined pipe-free monochrome editorial wordmark lockup:
+ * boxless Delta/DB monogram + `DISCOVER` (uppercase sans) + italic `Instrument Serif` `Bangladesh`.
  */
 export function BrandWordmark({ markSize = 28, className = '', compactMobile = false }) {
   return (
-    <span className={`inline-flex shrink-0 items-center gap-3 ${className}`}>
+    <span className={`inline-flex shrink-0 items-center gap-2.5 ${className}`}>
       <BrandLogoMark size={markSize} className="shrink-0" />
-      <span className="inline-flex items-center gap-2.5">
-        <span className="font-sans text-[11px] leading-none font-semibold tracking-[0.22em] uppercase">
+      <span className="inline-flex items-baseline">
+        <span className="font-sans text-[11px] leading-none font-semibold tracking-[0.20em] uppercase opacity-80">
           DISCOVER
         </span>
-        <span aria-hidden="true" className="h-3 w-px bg-current opacity-25" />
         <span
-          className={`font-serif text-[19px] leading-none font-normal tracking-[-0.01em] italic py-[0.08em] ${
+          className={`ml-1.5 font-serif text-[21px] leading-none font-normal tracking-[-0.01em] italic py-[0.06em] ${
             compactMobile ? 'hidden sm:inline' : 'inline'
           }`}
         >
           Bangladesh
         </span>
         {compactMobile && (
-          <span className="font-serif text-[18px] leading-none font-normal italic py-[0.08em] sm:hidden">
+          <span className="ml-1.5 font-serif text-[19px] leading-none font-normal italic py-[0.06em] sm:hidden">
             BD
           </span>
         )}

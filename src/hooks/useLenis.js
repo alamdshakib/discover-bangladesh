@@ -12,7 +12,7 @@ export function useLenis() {
     if (prefersReducedMotion) return undefined;
 
     const lenis = new Lenis({
-      lerp: 0.1,
+      lerp: 0.11,
       smoothWheel: true,
       wheelMultiplier: 1.0,
       // Touch devices keep native momentum scrolling for natural feel.

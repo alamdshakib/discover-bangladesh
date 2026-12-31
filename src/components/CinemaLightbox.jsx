@@ -48,8 +48,8 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         backdropRef.current,
-        { opacity: 0, backdropFilter: 'blur(0px)' },
-        { opacity: 1, backdropFilter: 'blur(20px)', duration: 0.42, ease: 'power2.out' }
+        { opacity: 0 },
+        { opacity: 1, duration: 0.3, ease: 'power2.out' }
       );
       gsap.fromTo(
         stageShellRef.current,
@@ -168,7 +168,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
 
     const tl = gsap.timeline({ onComplete: onClose });
     tl.to([hudTopRef.current, hudBottomRef.current], { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0);
-    tl.to(backdropRef.current, { opacity: 0, backdropFilter: 'blur(0px)', duration: 0.32, ease: 'power2.in' }, 0);
+    tl.to(backdropRef.current, { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0);
     tl.to(
       stageShellRef.current,
       {
@@ -324,7 +324,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
         ref={backdropRef}
         onClick={requestClose}
         aria-hidden="true"
-        className="absolute inset-0 bg-[#05080f]/94 backdrop-blur-md"
+        className="absolute inset-0 bg-[#05080f]/94 backdrop-blur-[6px]"
       />
 
       {/* Top Minimal Obsidian HUD Bar */}

@@ -1228,7 +1228,7 @@ export function ReelCinemaStage() {
               <div
                 role="tablist"
                 aria-label="Select Hero landscape scene"
-                className="flex shrink-0 items-center gap-1.5 rounded-2xl border border-white/15 bg-[#090A0C]/72 p-1.5 backdrop-blur-md"
+                className="flex shrink-0 items-center gap-1.5 rounded-2xl border border-white/15 bg-[#090A0C]/86 p-1.5"
               >
                 {!reduceMotion && (
                   <>
@@ -1518,7 +1518,7 @@ export function ReelCinemaStage() {
             <div
               role="tablist"
               aria-label="Select Hero landscape scene"
-              className={`grid ${!reduceMotion ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 rounded-xl border border-white/15 bg-[#0A0A0B]/75 p-1.5 backdrop-blur-md`}
+              className={`grid ${!reduceMotion ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 rounded-xl border border-white/15 bg-[#090A0C]/88 p-1.5`}
             >
               {!reduceMotion && (
                 <button

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { CHAPTERS } from '@data';
 import { useShowcase } from '@hooks';
 import { ScrollTrigger, scrollToTarget } from '@animations';
@@ -8,7 +8,7 @@ import { ScrollTrigger, scrollToTarget } from '@animations';
  * Shows 4 hairline ticks (`01`–`04`), tracks the active chapter via IntersectionObserver
  * (zero per-scroll setState), hides during Intro or open overlays, and Lenis-scrolls on click.
  */
-export function ChapterRail() {
+export const ChapterRail = memo(function ChapterRail() {
   const {
     viewMode,
     setViewMode,
@@ -185,4 +185,4 @@ export function ChapterRail() {
       })}
     </nav>
   );
-}
+});

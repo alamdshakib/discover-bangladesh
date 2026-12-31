@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { CHAPTERS } from '@data';
 import { useMagnetic, useShowcase } from '@hooks';
-import { getImageSrc, handleCardPointerLeave, handleCardPointerMove } from '@utils';
+import { getImageSrc } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
 import { LiveWeatherPill } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
@@ -26,11 +26,8 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
       data-expo-card
       data-flip-id={spot.id}
       data-cursor="VIEW ↗"
-      onPointerMove={handleCardPointerMove}
-      onPointerLeave={handleCardPointerLeave}
-      className={`cv-card-item group relative isolate overflow-hidden rounded-xl border border-hairline-editorial bg-ink text-white shadow-sm ring-1 ring-inset ring-black/10 transition-[background-color,border-color,box-shadow] duration-300 ease-out hover:border-ink/30 hover:shadow-[0_22px_48px_-22px_rgba(20,20,19,0.34)] active:scale-[0.985] dark:ring-white/10 dark:hover:border-white/25 dark:hover:shadow-[0_24px_54px_-20px_rgba(0,0,0,0.85)] ${tileClass}`}
+      className={`cv-card-item group relative isolate overflow-hidden rounded-xl border border-black/10 bg-ink text-white dark:border-white/10 ${tileClass}`}
     >
-      <span aria-hidden="true" data-card-luminous-border className="luminous-card-border" />
       <button
         type="button"
         data-cursor="VIEW ↗"
@@ -50,7 +47,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
                 fallbackSrc={spot.images.cover}
                 alt=""
                 className="h-full w-full"
-                imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                imgClassName="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
               />
             </span>
           </span>

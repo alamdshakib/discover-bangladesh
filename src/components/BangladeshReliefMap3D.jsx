@@ -731,7 +731,7 @@ export function BangladeshReliefMap3D({
     const width0 = Math.max(1, rect0.width || 640);
     const height0 = Math.max(1, rect0.height || 580);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
     renderer.setSize(width0, height0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
