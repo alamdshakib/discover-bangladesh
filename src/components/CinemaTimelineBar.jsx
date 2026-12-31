@@ -183,11 +183,10 @@ export function CinemaTimelineBar() {
         <div
           ref={fillRef}
           data-cinema-timeline-fill
-          className="h-full w-full origin-left transition-[background-color,box-shadow] duration-500 will-change-transform"
+          className="h-full w-full origin-left transition-colors duration-500 will-change-transform"
           style={{
             transform: 'scaleX(0)',
-            backgroundColor: 'var(--chapter-accent, #10b981)',
-            boxShadow: '0 0 10px var(--chapter-accent, #10b981)',
+            backgroundColor: 'var(--chapter-accent, #4C8C64)',
           }}
         />
         {CHAPTERS.map((chapter, idx) => (
@@ -213,8 +212,7 @@ export function CinemaTimelineBar() {
         <span
           className="h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-500"
           style={{
-            backgroundColor: 'var(--chapter-accent, #10b981)',
-            boxShadow: '0 0 8px var(--chapter-accent, #10b981)',
+            backgroundColor: 'var(--chapter-accent, #4C8C64)',
           }}
           aria-hidden="true"
         />

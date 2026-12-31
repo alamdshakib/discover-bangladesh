@@ -114,7 +114,7 @@ export const SpotCard = memo(function SpotCard({
       <article
         data-spot-card
         data-cursor-circle="See place"
-        className="editorial-focus-item group relative flex h-full flex-col rounded-xl border border-black/10 bg-card dark:border-white/10 dark:bg-[#111317]"
+        className="dark-top-rim editorial-focus-item group relative flex h-full flex-col rounded-xl border border-black/10 bg-card dark:border-white/10 dark:bg-[#111317]"
       >
         {/* [Micro-Craft #1] 100% unobstructed gallery-print photograph with chapter-tailored aspect ratio */}
         <div className={`relative w-full ${mediaAspectClass}`}>
@@ -132,7 +132,12 @@ export const SpotCard = memo(function SpotCard({
               aria-label={`Open ${spot.name} details`}
               className="absolute inset-0 block h-full w-full cursor-zoom-in"
             >
-              <div data-card-media className="absolute inset-x-0 -top-[10%] -bottom-[10%]">
+              {/* [Graphic #12] Optical window parallax hook on featured lead plates (`scale-[1.10]`) */}
+              <div
+                data-card-media
+                data-card-media-lead={isLead ? 'true' : undefined}
+                className={`absolute inset-x-0 -top-[10%] -bottom-[10%] ${isLead ? 'scale-[1.10]' : ''}`}
+              >
                 <div data-card-shutter-img className="h-full w-full">
                   <div ref={photoStageRef} className="h-full w-full">
                     <SmartImage
@@ -140,14 +145,14 @@ export const SpotCard = memo(function SpotCard({
                       fallbackSrc={images[active]}
                       alt={`${spot.name} — photo ${active + 1} of ${images.length}`}
                       className="h-full w-full"
-                      imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.035]"
+                      imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.038]"
                     />
                   </div>
                 </div>
               </div>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/65 via-black/15 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                className="editorial-bottom-scrim pointer-events-none absolute inset-x-0 bottom-0 h-2/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
               />
             </button>
           </div>
@@ -233,7 +238,7 @@ export const SpotCard = memo(function SpotCard({
                   data-cursor="magnetic"
                   onClick={() => setNotesOpen((v) => !v)}
                   aria-expanded={notesOpen}
-                  className="inline-flex items-center gap-2 rounded-lg border border-hairline-editorial bg-canvas py-1.5 pr-2.5 pl-3 text-xs font-medium text-ink transition-colors duration-200 hover:bg-[var(--color-surface-step)] active:scale-95 dark:bg-[#171A20] dark:text-[#F2EFE9] dark:hover:bg-white/[0.08]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-hairline-editorial bg-canvas py-1.5 pr-2.5 pl-3 text-xs font-medium text-ink transition-colors duration-200 hover:bg-[var(--color-surface-step)] active:scale-95 dark:bg-[#181B21] dark:text-[#F2EFE9] dark:hover:bg-white/[0.08]"
                 >
                   Travel Notes
                   <span className="text-mist" aria-hidden="true">
@@ -242,7 +247,7 @@ export const SpotCard = memo(function SpotCard({
                   <span className="font-mono text-mist tabular-nums">2</span>
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform duration-300 ${notesOpen ? 'rotate-180' : ''}`}
-                    strokeWidth={2}
+                    strokeWidth={1.25}
                   />
                 </button>
 
@@ -300,8 +305,8 @@ export const SpotCard = memo(function SpotCard({
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-[#F7F4EE] transition-colors duration-200 hover:opacity-85 active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
                 >
                   <ArrowUpRight
-                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    strokeWidth={2}
+                    className="h-4 w-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    strokeWidth={1.25}
                   />
                 </button>
               </div>

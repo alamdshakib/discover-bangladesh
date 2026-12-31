@@ -431,15 +431,11 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
                   className="pointer-events-none absolute inset-0 bg-[#0A0A0B]"
                 />
 
-                {/* Bottom Architectural Scrim for Expanded Typography */}
+                {/* [Graphic #13] Multi-stop exponential bottom scrim */}
                 <div
                   data-realm-scrim
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%]"
-                  style={{
-                    background:
-                      'linear-gradient(to top, rgba(9, 10, 12, 0.72) 0%, rgba(9, 10, 12, 0.2) 52%, rgba(9, 10, 12, 0) 100%)',
-                  }}
+                  className="editorial-bottom-scrim pointer-events-none absolute inset-x-0 bottom-0 h-[62%]"
                 />
 
                 {/* Inactive Spine Vertical Readout */}
@@ -502,7 +498,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
                           <span>Explore {realm.count} Places</span>
                           <ArrowRight
                             className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-1"
-                            strokeWidth={2}
+                            strokeWidth={1.25}
                           />
                         </button>
                       </MagneticWrap>
@@ -580,7 +576,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
 
                     <span className="flex items-center gap-2.5 font-mono text-[10px] font-medium tracking-[0.18em] text-stone-300 uppercase tabular-nums">
                       <span>{realm.count} PLACES</span>
-                      <Plus className="h-3.5 w-3.5 text-stone-300" strokeWidth={1.85} />
+                      <Plus className="h-3.5 w-3.5 text-stone-300" strokeWidth={1.25} />
                     </span>
                   </button>
                 )}
@@ -612,7 +608,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
                         className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FAF9F6] px-4.5 text-xs font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-[0.98]"
                       >
                         <span>Explore {realm.count} Places</span>
-                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+                        <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.25} />
                       </button>
                     </div>
                   </div>

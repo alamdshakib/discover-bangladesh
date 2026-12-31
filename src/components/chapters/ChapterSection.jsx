@@ -5,6 +5,7 @@ import { getBentoSpans } from '@utils';
 import { ChapterHeader } from './ChapterHeader.jsx';
 import { SpotCard } from '../spots/SpotCard.jsx';
 import { MagneticWrap } from '../MagneticWrap.jsx';
+import { ChapterEndMark } from '../ui/ChapterEndMark.jsx';
 
 const DEFAULT_VISIBLE = 6;
 
@@ -287,11 +288,14 @@ export function ChapterSection({ chapter, spots, isFiltered = false, spotNumberB
       baseWraps.forEach((wrap) => {
         const media = wrap.querySelector('[data-card-media]');
         if (media) {
+          // [Graphic #12] Ultra-subtle GPU window parallax on lead plates (`yPercent: -4 -> 4`)
+          const isLeadMedia = media.getAttribute('data-card-media-lead') === 'true';
+          const range = isLeadMedia ? 4 : 6;
           gsap.fromTo(
             media,
-            { yPercent: -6 },
+            { yPercent: -range },
             {
-              yPercent: 6,
+              yPercent: range,
               ease: 'none',
               immediateRender: false,
               scrollTrigger: {
@@ -469,20 +473,23 @@ export function ChapterSection({ chapter, spots, isFiltered = false, spotNumberB
               {isExpanded ? (
                 <>
                   <span>Show less</span>
-                  <ChevronUp className="h-4 w-4 text-bd-green dark:text-emerald-400" strokeWidth={2.2} />
+                  <ChevronUp className="h-4 w-4 text-bd-green dark:text-emerald-400" strokeWidth={1.25} />
                 </>
               ) : (
                 <>
                   <span>
                     Show all {spots.length} in {chapter.title} (+{hiddenCount})
                   </span>
-                  <ChevronDown className="h-4 w-4 text-bd-green dark:text-emerald-400" strokeWidth={2.2} />
+                  <ChevronDown className="h-4 w-4 text-bd-green dark:text-emerald-400" strokeWidth={1.25} />
                 </>
               )}
             </button>
           </MagneticWrap>
         </div>
       )}
+
+      {/* [Graphic #4] Branded Delta/DB Chapter End-Mark Ornament */}
+      <ChapterEndMark className="mt-14 sm:mt-16" />
     </section>
   );
 }

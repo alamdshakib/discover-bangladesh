@@ -26,7 +26,7 @@ const FooterDhakaTelemetry = memo(function FooterDhakaTelemetry({ spotCount }) {
       </div>
       <div className="border-t border-white/[0.07] pt-3">
         <dt className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] text-[#9C978E] uppercase">
-          <Crosshair className="h-3 w-3 shrink-0 text-[#9C978E]" strokeWidth={1.85} aria-hidden="true" />
+          <Crosshair className="h-3 w-3 shrink-0 text-[#9C978E]" strokeWidth={1.25} aria-hidden="true" />
           Coordinates
         </dt>
         <dd className="mt-1 text-[#C8C3B9]">{spotCount} Curated Destinations</dd>
@@ -261,7 +261,7 @@ export function Footer() {
                 className="inline-flex h-10 w-fit items-center gap-2 rounded-lg border border-white/15 bg-[#111317] px-4 text-xs font-medium text-[#F2EFE9] transition-colors hover:border-white/35 hover:bg-white/[0.08] active:scale-95"
               >
                 <span>Bengal Poster Studio</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-[#9C978E]" strokeWidth={1.85} aria-hidden="true" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#9C978E]" strokeWidth={1.25} aria-hidden="true" />
               </button>
               <button
                 ref={backBtnRef}
@@ -277,13 +277,13 @@ export function Footer() {
                     ref={arrowPrimaryRef}
                     data-back-arrow
                     className="h-3.5 w-3.5 will-change-transform"
-                    strokeWidth={2.2}
+                    strokeWidth={1.25}
                   />
                   <ArrowUp
                     ref={arrowSecondaryRef}
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 h-3.5 w-3.5 translate-y-[140%] opacity-0 will-change-transform"
-                    strokeWidth={2.2}
+                    strokeWidth={1.25}
                   />
                 </span>
                 Back to top
@@ -317,11 +317,11 @@ export function Footer() {
                       >
                         {chapter.number}
                       </span>
-                      <span>{chapter.title}</span>
+                      <span className="swiss-underline-group">{chapter.title}</span>
                     </span>
                     <ArrowUpRight
                       className="h-3.5 w-3.5 text-[#9C978E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F2EFE9]"
-                      strokeWidth={1.8}
+                      strokeWidth={1.25}
                       aria-hidden="true"
                     />
                   </button>
@@ -336,7 +336,7 @@ export function Footer() {
                 >
                   <span className="flex items-baseline gap-3">
                     <span className="font-mono text-[11px] text-[#9C978E] tabular-nums">05</span>
-                    <span>
+                    <span className="swiss-underline-group">
                       Six Seasons{' '}
                       <span
                         className="tracking-normal text-[#9C978E]"
@@ -348,7 +348,7 @@ export function Footer() {
                   </span>
                   <ArrowUpRight
                     className="h-3.5 w-3.5 text-[#9C978E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F2EFE9]"
-                    strokeWidth={1.8}
+                    strokeWidth={1.25}
                     aria-hidden="true"
                   />
                 </button>
@@ -362,11 +362,11 @@ export function Footer() {
                 >
                   <span className="flex items-baseline gap-3">
                     <span className="font-mono text-[11px] text-[#9C978E] tabular-nums">06</span>
-                    <span>3D Relief Atlas</span>
+                    <span className="swiss-underline-group">3D Relief Atlas</span>
                   </span>
                   <ArrowUpRight
                     className="h-3.5 w-3.5 text-[#9C978E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F2EFE9]"
-                    strokeWidth={1.8}
+                    strokeWidth={1.25}
                     aria-hidden="true"
                   />
                 </button>
@@ -424,14 +424,13 @@ export function Footer() {
             >
               {WORDMARK_LETTERS.map((char, index) => {
                 const dist = hoveredIdx === null ? null : Math.abs(hoveredIdx - index);
+                // [Graphic #19] Whisper-subtle vertical metallic-ivory tonal sheen gradient
                 const activeTone =
                   dist === 0
-                    ? 'text-white'
+                    ? 'text-[#F2EFE9]'
                     : dist === 1
-                      ? 'text-stone-200'
-                      : dist === 2
-                        ? 'text-stone-300'
-                        : 'text-white/30';
+                      ? 'text-[#F2EFE9]/90'
+                      : 'bg-gradient-to-b from-[#F2EFE9] via-[#F2EFE9]/90 to-[#F2EFE9]/45 bg-clip-text text-transparent';
 
                 return (
                   <span key={index} data-footer-letter className="inline-block will-change-transform">
@@ -441,7 +440,7 @@ export function Footer() {
                       }}
                       data-footer-hover-letter={index}
                       onPointerEnter={() => setHoveredIdx(index)}
-                      className={`inline-block cursor-default origin-bottom pb-2 transition-colors duration-300 will-change-transform ${activeTone}`}
+                      className={`inline-block cursor-default origin-bottom py-1 pb-2 transition-colors duration-300 will-change-transform ${activeTone}`}
                     >
                       {char}
                     </span>
@@ -485,7 +484,7 @@ export function Footer() {
                   data-footer-chapter-link={chapter.id}
                   data-cursor="magnetic"
                   onClick={() => handleChapterJump(chapter)}
-                  className="relative py-0.5 text-stone-300 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition-transform after:duration-300 hover:text-white hover:after:scale-x-100 active:scale-95"
+                  className="swiss-underline py-0.5 text-stone-300 transition-colors hover:text-white active:scale-95"
                 >
                   {chapter.title}
                 </button>

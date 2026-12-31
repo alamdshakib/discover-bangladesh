@@ -26,7 +26,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
       data-expo-card
       data-flip-id={spot.id}
       data-cursor="VIEW ↗"
-      className={`cv-card-item editorial-focus-item group relative isolate overflow-hidden rounded-xl border border-black/10 bg-ink text-white dark:border-white/10 ${tileClass}`}
+      className={`dark-top-rim cv-card-item editorial-focus-item group relative isolate overflow-hidden rounded-xl border border-black/10 bg-ink text-white dark:border-white/10 ${tileClass}`}
     >
       <button
         type="button"
@@ -47,11 +47,11 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
                 fallbackSrc={spot.images.cover}
                 alt=""
                 className="h-full w-full"
-                imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.035]"
+                imgClassName="editorial-film-photo h-full w-full object-cover group-hover:scale-[1.038]"
               />
             </span>
           </span>
-          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+          <span aria-hidden="true" className="editorial-bottom-scrim absolute inset-0" />
         </span>
 
         {/* [Micro-Craft #1] Zero floating top badges on photography; chapter meta folded into lower caption */}
@@ -61,8 +61,8 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
           className="absolute top-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-lg bg-[#F7F4EE] text-[#141413] opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:top-3 sm:right-3"
         >
           <ArrowUpRight
-            className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            strokeWidth={2}
+            className="h-4 w-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            strokeWidth={1.25}
           />
         </span>
 

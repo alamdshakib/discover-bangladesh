@@ -31,39 +31,40 @@ const HUBS = {
 const PALETTES = {
   dark: {
     backdrop: 0x09090b,
+    // [Graphic #2] Sculpted delta-to-highland topographic ramp & crisp coastal rim-lighting
     hemiSky: 0xd4dde8,
-    hemiGround: 0x09090b,
-    hemiIntensity: 0.85,
-    keyColor: 0xf8fafc,
-    keyIntensity: 1.68,
-    rimColor: 0x94a3b8,
-    rimIntensity: 0.56,
-    lowCol: 0x14161a,
-    midCol: 0x1b2027,
-    hillCol: 0x262f3a,
-    peakCol: 0x313c4a,
-    sideColor: 0x0e1014,
-    roughness: 0.86,
-    metalness: 0.06,
-    borderHex: 0xffffff,
+    hemiGround: 0x090a0c,
+    hemiIntensity: 0.9,
+    keyColor: 0xf8f6f0,
+    keyIntensity: 1.72,
+    rimColor: 0x94b8c8,
+    rimIntensity: 0.78,
+    lowCol: 0x101c22,
+    midCol: 0x152728,
+    hillCol: 0x223b32,
+    peakCol: 0x4a5343,
+    sideColor: 0x0b1014,
+    roughness: 0.84,
+    metalness: 0.08,
+    borderHex: 0xf2efe9,
     borderOpacity: 0.24,
-    arcColor: 0xe7e5e4,
+    arcColor: 0xf2efe9,
     arcOpacity: 0.72,
-    journeyArcColor: 0x34d399,
-    hubColor: 0xfafaf9,
+    journeyArcColor: 0x4c8c64,
+    hubColor: 0xf2efe9,
     shadowRgba: 'rgba(0, 0, 0, 0.56)',
-    pinStroke: 0x0a0a0b,
+    pinStroke: 0x090a0c,
     pins: {
-      Hills: 0x10b981,
-      Sea: 0x38bdf8,
-      Forest: 0x4ade80,
-      Heritage: 0xf59e0b,
+      Hills: 0x4c8c64,
+      Sea: 0x4a98b0,
+      Forest: 0x3f876b,
+      Heritage: 0xd47256,
     },
     pinHex: {
-      Hills: '#10b981',
-      Sea: '#38bdf8',
-      Forest: '#4ade80',
-      Heritage: '#f59e0b',
+      Hills: '#4c8c64',
+      Sea: '#4a98b0',
+      Forest: '#3f876b',
+      Heritage: '#d47256',
     },
   },
   light: {
@@ -847,11 +848,12 @@ export function BangladeshReliefMap3D({
     const pinsMap = new Map();
     const hitMeshes = [];
 
-    const stemGeo = new THREE.CylinderGeometry(0.011, 0.011, 1, 8);
+    // [Graphic #2] Sleek ultra-thin vertical architectural stems topped with sharp geometric dots
+    const stemGeo = new THREE.CylinderGeometry(0.0065, 0.0065, 1, 8);
     stemGeo.translate(0, 0.5, 0);
-    const headGeo = new THREE.SphereGeometry(0.068, 14, 14);
-    const headStrokeGeo = new THREE.SphereGeometry(0.082, 12, 12);
-    const discGeo = new THREE.CircleGeometry(0.052, 16);
+    const headGeo = new THREE.SphereGeometry(0.044, 16, 16);
+    const headStrokeGeo = new THREE.SphereGeometry(0.054, 12, 12);
+    const discGeo = new THREE.CircleGeometry(0.046, 16);
     discGeo.rotateX(-Math.PI / 2);
     const hitGeo = new THREE.SphereGeometry(0.24, 8, 8);
     const hitMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -859,7 +861,7 @@ export function BangladeshReliefMap3D({
     spots.forEach((spot) => {
       const { x, z } = projectLngLat(spot.coordinates.lng, spot.coordinates.lat);
       const y = getElevation(x, z);
-      const colorHex = initPalette.pins[spot.category] ?? 0x10b981;
+      const colorHex = initPalette.pins[spot.category] ?? 0x4c8c64;
 
       const anchor = new THREE.Group();
       anchor.position.set(x, y, z);
@@ -878,17 +880,17 @@ export function BangladeshReliefMap3D({
         opacity: 0.72,
       });
       const stem = new THREE.Mesh(stemGeo, stemMat);
-      stem.scale.y = 0.18;
+      stem.scale.y = 0.24;
 
       const headMat = new THREE.MeshStandardMaterial({
         color: colorHex,
-        roughness: 0.38,
-        metalness: 0.08,
+        roughness: 0.28,
+        metalness: 0.12,
         transparent: true,
-        opacity: 0.94,
+        opacity: 0.96,
       });
       const head = new THREE.Mesh(headGeo, headMat);
-      head.position.y = 0.2;
+      head.position.y = 0.255;
       head.castShadow = true;
 
       const strokeMat = new THREE.MeshBasicMaterial({
@@ -1396,10 +1398,10 @@ export function BangladeshReliefMap3D({
       const inJourney = showJourneyRoute && journeyIdSet.has(id);
       const dimmed = Boolean(activeCategory) && !showJourneyRoute && p.spot.category !== activeCategory;
 
-      const stemH = isFocus ? 0.34 : inJourney ? 0.25 : dimmed ? 0.08 : 0.18;
+      const stemH = isFocus ? 0.36 : inJourney ? 0.28 : dimmed ? 0.1 : 0.24;
       p.stem.scale.y = stemH;
-      p.head.position.y = stemH + 0.03;
-      p.head.scale.setScalar(isFocus ? 1.48 : inJourney ? 1.24 : dimmed ? 0.55 : 1);
+      p.head.position.y = stemH + 0.015;
+      p.head.scale.setScalar(isFocus ? 1.4 : inJourney ? 1.18 : dimmed ? 0.6 : 1);
 
       p.discMat.opacity = isFocus ? 0.6 : dimmed ? 0.06 : 0.3;
       p.stemMat.opacity = isFocus ? 0.95 : dimmed ? 0.08 : 0.65;
@@ -1479,7 +1481,7 @@ export function BangladeshReliefMap3D({
           ))}
         </svg>
         <p className="mt-2 flex items-center gap-1.5 text-xs text-[#9C978E]">
-          <Mountain className="h-3.5 w-3.5" strokeWidth={1.85} />
+          <Mountain className="h-3.5 w-3.5" strokeWidth={1.25} />
           Hardware WebGL disabled — showing GeoJSON silhouette
         </p>
       </div>
@@ -1515,7 +1517,7 @@ export function BangladeshReliefMap3D({
                     : 'text-[#9C978E] hover:text-[#F2EFE9]'
                 }`}
               >
-                <Navigation className="h-3 w-3" strokeWidth={1.9} />
+                <Navigation className="h-3 w-3" strokeWidth={1.25} />
                 <span>{hub.label}</span>
               </button>
             );
@@ -1534,7 +1536,7 @@ export function BangladeshReliefMap3D({
             aria-label="Zoom 3D relief map in"
             className="flex h-7 w-7 items-center justify-center rounded-lg text-[#F2EFE9] transition-colors hover:bg-white/10 active:scale-95 sm:h-8 sm:w-8"
           >
-            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            <Plus className="h-3.5 w-3.5" strokeWidth={1.25} />
           </button>
           <button
             type="button"
@@ -1543,7 +1545,7 @@ export function BangladeshReliefMap3D({
             aria-label="Zoom 3D relief map out"
             className="flex h-7 w-7 items-center justify-center rounded-lg text-[#F2EFE9] transition-colors hover:bg-white/10 active:scale-95 sm:h-8 sm:w-8"
           >
-            <Minus className="h-3.5 w-3.5" strokeWidth={2} />
+            <Minus className="h-3.5 w-3.5" strokeWidth={1.25} />
           </button>
           <button
             type="button"
@@ -1552,7 +1554,7 @@ export function BangladeshReliefMap3D({
             aria-label="Reset 3D relief map perspective"
             className="flex h-7 w-7 items-center justify-center rounded-lg text-[#F2EFE9] transition-colors hover:bg-white/10 active:scale-95 sm:h-8 sm:w-8"
           >
-            <RotateCcw className="h-3 w-3" strokeWidth={2} />
+            <RotateCcw className="h-3 w-3" strokeWidth={1.25} />
           </button>
         </div>
       </div>

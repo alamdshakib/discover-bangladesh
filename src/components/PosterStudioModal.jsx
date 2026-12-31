@@ -356,18 +356,18 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
       aria-labelledby={titleId}
       className="fixed inset-0 z-[85] flex items-center justify-center p-2.5 sm:p-5 lg:p-8"
     >
-      {/* Backdrop */}
+      {/* [Graphic #18] Deep obsidian optical dimmer (no heavy blur) */}
       <div
         ref={backdropRef}
         aria-hidden="true"
         onClick={handleAnimatedClose}
-        className="absolute inset-0 bg-[#04060a]/78 backdrop-blur-md"
+        className="absolute inset-0 bg-black/72"
       />
 
       {/* Split Workspace Panel */}
       <div
         ref={panelRef}
-        className="relative flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] dark:border-white/[0.1] dark:bg-[#0A0A0B]"
+        className="dark-top-rim relative flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-line bg-canvas dark:border-white/[0.1] dark:bg-[#090A0C] dark:ring-1 dark:ring-inset dark:ring-white/10"
       >
         {/* Top Studio Bar */}
         <div
@@ -376,7 +376,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
         >
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100">
-              <Layers className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+              <Layers className="h-4 w-4" strokeWidth={1.25} aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <h2
@@ -402,7 +402,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
               aria-label="Close Bengal Poster Studio"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:border-haze hover:bg-canvas active:scale-95 dark:border-white/12 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:bg-white/12"
             >
-              <X className="h-4 w-4" strokeWidth={2.2} />
+              <X className="h-4 w-4" strokeWidth={1.25} />
             </button>
           </div>
         </div>

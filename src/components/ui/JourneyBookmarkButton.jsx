@@ -53,7 +53,7 @@ export function JourneyBookmarkButton({
       } ${baseTone} ${className}`}
     >
       <span ref={iconWrapRef} className="inline-flex items-center justify-center">
-        {saved ? <Check className="h-4 w-4" strokeWidth={2.5} /> : <Plus className="h-4 w-4" strokeWidth={2.2} />}
+        {saved ? <Check className="h-4 w-4" strokeWidth={1.25} /> : <Plus className="h-4 w-4" strokeWidth={1.25} />}
       </span>
       {showLabel && <span>{saved ? 'In My Journey' : 'Add to Journey'}</span>}
     </button>

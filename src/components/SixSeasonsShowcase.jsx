@@ -392,11 +392,12 @@ export function SixSeasonsShowcase() {
       return;
     }
 
+    // [Graphic #15] Crisp vertical curtain reveal (0.55s) + inner scale settle (1.04 -> 1.0)
     const proxy = { top: 100 };
     stage.style.clipPath = 'inset(100% 0% 0% 0%)';
     clipTweenRef.current = gsap.to(proxy, {
       top: 0,
-      duration: 0.65,
+      duration: 0.55,
       ease: 'power3.inOut',
       onUpdate: () => {
         if (!activeStageRef.current) return;
@@ -410,8 +411,8 @@ export function SixSeasonsShowcase() {
 
     gsap.fromTo(
       img,
-      { scale: 1.06 },
-      { scale: 1, duration: 0.75, ease: 'expo.out', force3D: true, overwrite: 'auto' }
+      { scale: 1.04 },
+      { scale: 1, duration: 0.55, ease: 'expo.out', force3D: true, overwrite: 'auto' }
     );
     return () => {
       clipTweenRef.current?.kill();
@@ -652,10 +653,10 @@ export function SixSeasonsShowcase() {
               {/* Restrained Season Micro-Atmosphere Canvas (Rain / Mist / Light) */}
               <SeasonAtmosphereCanvas atmosphere={activeSeason.atmosphere} />
 
-              {/* Subtle Bottom Editorial Scrim & Season Badge */}
+              {/* [Graphic #13] Calibrated multi-stop bottom scrim & caption */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 bg-gradient-to-t from-black/65 via-black/15 to-transparent px-4 pt-12 pb-3.5 sm:px-6 sm:pb-5"
+                className="editorial-bottom-scrim pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-3 px-4 pt-12 pb-3.5 sm:px-6 sm:pr-44 sm:pb-5"
               >
                 <div>
                   <p className="font-mono text-[10px] font-medium tracking-[0.2em] text-stone-300 uppercase tabular-nums">
@@ -672,6 +673,34 @@ export function SixSeasonsShowcase() {
                   {activeSeason.bengali}
                 </span>
               </div>
+
+              {/* [Graphic #11] Editorial Diptych Detail Inset with solid surface matte frame */}
+              {(activeSeason.recommendedSpots[1]?.images?.cover || activeSeason.heroSpot?.images?.gallery?.[0]) && (
+                <div
+                  data-season-diptych
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-4 bottom-4 z-30 hidden aspect-[4/3] w-28 overflow-hidden rounded-xl border-4 border-[#EFEAE0] bg-[#090A0C] dark:border-[#111317] sm:block md:w-36"
+                >
+                  <img
+                    src={getImageSrc(
+                      activeSeason.recommendedSpots[1]?.images?.cover ??
+                        activeSeason.heroSpot?.images?.gallery?.[0],
+                      'thumb'
+                    )}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) =>
+                      handleImageFallback(
+                        e,
+                        activeSeason.recommendedSpots[1]?.images?.cover ??
+                          activeSeason.heroSpot?.images?.gallery?.[0]
+                      )
+                    }
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Poetic Line + 3 Clickable Destination Chips */}
@@ -697,7 +726,7 @@ export function SixSeasonsShowcase() {
                     className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-neutral-50 active:scale-[0.98] dark:border-white/[0.12] dark:bg-[#111113] dark:text-stone-100 dark:hover:border-white/35 dark:hover:bg-white/[0.06]"
                   >
                     <span>{spot.name}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-mist dark:text-zinc-400" strokeWidth={1.85} />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-mist dark:text-zinc-400" strokeWidth={1.25} />
                   </button>
                 ))}
               </div>

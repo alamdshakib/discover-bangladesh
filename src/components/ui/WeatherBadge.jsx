@@ -12,20 +12,20 @@ import { useLiveWeather } from '@hooks';
 export function WeatherConditionIcon({ icon, className = 'h-3.5 w-3.5' }) {
   switch (icon) {
     case 'sun':
-      return <Sun className={className} strokeWidth={2.2} aria-hidden="true" />;
+      return <Sun className={className} strokeWidth={1.25} aria-hidden="true" />;
     case 'moon':
-      return <Moon className={className} strokeWidth={2.2} aria-hidden="true" />;
+      return <Moon className={className} strokeWidth={1.25} aria-hidden="true" />;
     case 'cloud':
-      return <Cloud className={className} strokeWidth={2.2} aria-hidden="true" />;
+      return <Cloud className={className} strokeWidth={1.25} aria-hidden="true" />;
     case 'fog':
-      return <CloudFog className={className} strokeWidth={2.2} aria-hidden="true" />;
+      return <CloudFog className={className} strokeWidth={1.25} aria-hidden="true" />;
     case 'rain':
-      return <CloudRain className={className} strokeWidth={2.2} aria-hidden="true" />;
+      return <CloudRain className={className} strokeWidth={1.25} aria-hidden="true" />;
     case 'storm':
-      return <CloudLightning className={className} strokeWidth={2.2} aria-hidden="true" />;
+      return <CloudLightning className={className} strokeWidth={1.25} aria-hidden="true" />;
     case 'cloud-sun':
     default:
-      return <CloudSun className={className} strokeWidth={2.2} aria-hidden="true" />;
+      return <CloudSun className={className} strokeWidth={1.25} aria-hidden="true" />;
   }
 }
 

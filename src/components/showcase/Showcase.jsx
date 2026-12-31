@@ -196,16 +196,29 @@ export function Showcase() {
     const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
 
     if (requestedMode === displayMode) {
-      const tween = gsap.to(view, {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: reduce ? 0 : 0.38,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        overwrite: true,
-        onComplete: () => ScrollTrigger.refresh(),
-      });
+      // [Graphic #15] Crisp vertical curtain reveal on view switch
+      const tween = reduce
+        ? gsap.to(view, {
+            opacity: 1,
+            duration: 0,
+            clearProps: 'clipPath,transform,opacity',
+            overwrite: true,
+            onComplete: () => ScrollTrigger.refresh(),
+          })
+        : gsap.fromTo(
+            view,
+            { clipPath: 'inset(5% 0% 0% 0%)', opacity: 0.35, scale: 1.015 },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              opacity: 1,
+              scale: 1,
+              duration: 0.55,
+              ease: 'power3.out',
+              clearProps: 'clipPath,transform,opacity',
+              overwrite: true,
+              onComplete: () => ScrollTrigger.refresh(),
+            }
+          );
       return () => tween.kill();
     }
 
@@ -308,7 +321,7 @@ export function Showcase() {
                   data-cursor="magnetic"
                   className="flex-1 gap-1.5 px-3 py-2 text-xs sm:flex-none sm:px-4 sm:text-sm"
                 >
-                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.25} aria-hidden="true" />
                   <span>{label}</span>
                 </TabsTrigger>
               ))}

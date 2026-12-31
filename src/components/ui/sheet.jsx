@@ -22,7 +22,7 @@ export function SheetOverlay({ className, ...props }) {
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        'fixed inset-0 z-[70] bg-black/45 backdrop-blur-[2px] animate-[fade-in_200ms_ease-out]',
+        'fixed inset-0 z-[70] bg-black/72 animate-[fade-in_200ms_ease-out]',
         className
       )}
       {...props}
@@ -51,7 +51,7 @@ export function SheetContent({
       <SheetOverlay />
       <DialogPrimitive.Content
         className={cn(
-          'sheet-starting-enter fixed z-[75] flex h-full w-full max-w-md flex-col border-hairline-editorial bg-canvas shadow-[-20px_0_60px_-24px_rgba(20,20,19,0.35)] outline-none dark:bg-[#090A0C] dark:shadow-[-20px_0_60px_-24px_rgba(0,0,0,0.9)] sm:rounded-l-2xl',
+          'dark-top-rim sheet-starting-enter fixed z-[75] flex h-full w-full max-w-md flex-col border-hairline-editorial bg-canvas outline-none dark:bg-[#090A0C] dark:ring-1 dark:ring-inset dark:ring-white/10 sm:rounded-l-2xl',
           sideClasses,
           className
         )}
@@ -63,7 +63,7 @@ export function SheetContent({
             aria-label="Close sheet"
             className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-canvas dark:border-white/10 dark:bg-[#111113] dark:text-stone-100"
           >
-            <X className="h-4 w-4" strokeWidth={1.85} />
+            <X className="h-4 w-4" strokeWidth={1.25} />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

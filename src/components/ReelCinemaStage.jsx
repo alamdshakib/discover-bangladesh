@@ -1011,6 +1011,17 @@ export function ReelCinemaStage() {
             }}
           />
 
+          {/* [Graphic #7] Noise-free studio radial light-pool behind Hero typography */}
+          <div
+            data-hero-studio-light
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[16]"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 35%, rgba(242, 239, 233, 0.055), transparent 68%)',
+            }}
+          />
+
           {/* ACT B: PANORAMIC 3-PANEL VERTICAL TRIPTYCH */}
           <div
             data-hero-triptych-wrap
@@ -1173,7 +1184,7 @@ export function ReelCinemaStage() {
                     className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#FAF9F6] px-5 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
                   >
                     <span>Enter Atlas</span>
-                    <ArrowDown className="h-4 w-4" strokeWidth={2} />
+                    <ArrowDown className="h-4 w-4" strokeWidth={1.25} />
                   </button>
 
                   <button
@@ -1187,7 +1198,7 @@ export function ReelCinemaStage() {
                     <span>Find My Trip</span>
                     <ArrowUpRight
                       className="h-4 w-4 text-stone-300 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      strokeWidth={1.85}
+                      strokeWidth={1.25}
                     />
                   </button>
                 </div>
@@ -1257,7 +1268,7 @@ export function ReelCinemaStage() {
                           : 'text-stone-300 hover:bg-white/[0.06] hover:text-white'
                       }`}
                     >
-                      <Film className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                      <Film className="h-3.5 w-3.5 shrink-0" strokeWidth={1.25} aria-hidden="true" />
                       <span>Reel</span>
                       <span
                         aria-hidden="true"

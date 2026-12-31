@@ -40,6 +40,34 @@ import { MagneticWrap } from '../MagneticWrap.jsx';
 const chapterByCategory = Object.fromEntries(CHAPTERS.map((c) => [c.category, c]));
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// [Graphic #8] Regional 4-tone art-book pigment swatches per chapter
+const CHAPTER_SWATCHES = {
+  Hills: [
+    { name: 'Mist Ivory', hex: '#EDE9DF' },
+    { name: 'Ridge Moss', hex: '#2D5A3D' },
+    { name: 'Tea Leaf', hex: '#4C8C64' },
+    { name: 'Slate Stone', hex: '#3A4540' },
+  ],
+  Sea: [
+    { name: 'Surf Foam', hex: '#E6ECEF' },
+    { name: 'Bay Teal', hex: '#1D5B6E' },
+    { name: 'Estuary', hex: '#4A98B0' },
+    { name: 'Drift Sand', hex: '#C7B89C' },
+  ],
+  Forest: [
+    { name: 'Canopy Mist', hex: '#DFE6DF' },
+    { name: 'Mangrove', hex: '#1E4D3B' },
+    { name: 'River Fern', hex: '#3F876B' },
+    { name: 'Tidal Silt', hex: '#635C4F' },
+  ],
+  Heritage: [
+    { name: 'Lime Plaster', hex: '#EFE5D6' },
+    { name: 'Terracotta', hex: '#A84B31' },
+    { name: 'Kiln Clay', hex: '#D47256' },
+    { name: 'Aged Brass', hex: '#8F7A52' },
+  ],
+};
+
 /**
  * Swipeable & button-driven photo gallery with directional slide + circular iris mask reveal.
  */
@@ -246,7 +274,7 @@ function InfoCard({ icon: Icon, title, children, className = '' }) {
       className={`rounded-2xl border border-line bg-white p-4 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111113] sm:p-5 ${className}`}
     >
       <p className="flex items-center gap-2 text-xs font-medium text-ink-soft dark:text-zinc-400">
-        <Icon className="h-3.5 w-3.5 text-ink dark:text-stone-200" strokeWidth={1.85} aria-hidden="true" />
+        <Icon className="h-3.5 w-3.5 text-ink dark:text-stone-200" strokeWidth={1.25} aria-hidden="true" />
         {title}
       </p>
       <div className="mt-2.5">{children}</div>
@@ -315,6 +343,28 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
       >
         {spot.tagline}
       </p>
+
+      {/* [Graphic #8] Regional 4-tone landscape pigment swatch strip */}
+      <div data-detail-stagger data-regional-swatches className="mt-4">
+        <div className="flex h-1.5 w-full overflow-hidden rounded-full border border-hairline-editorial">
+          {(CHAPTER_SWATCHES[spot.category] ?? CHAPTER_SWATCHES.Hills).map((sw) => (
+            <span
+              key={sw.name}
+              className="h-full flex-1"
+              style={{ backgroundColor: sw.hex }}
+              title={`${sw.name} (${sw.hex})`}
+            />
+          ))}
+        </div>
+        <div className="mt-1.5 grid grid-cols-4 gap-1 font-mono text-[9.5px] tracking-[0.08em] text-ink-soft/80 uppercase dark:text-[#9C978E]">
+          {(CHAPTER_SWATCHES[spot.category] ?? CHAPTER_SWATCHES.Hills).map((sw) => (
+            <span key={sw.name} className="truncate">
+              {sw.name}
+            </span>
+          ))}
+        </div>
+      </div>
+
       {/* [Micro-Craft #5] Editorial Magazine Drop Cap on English description */}
       <p
         data-detail-stagger
@@ -322,6 +372,51 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
       >
         {spot.description}
       </p>
+
+      {/* [Graphic #17] Swiss 1px-hairline architectural telemetry & coordinate spec grid */}
+      <div
+        data-detail-stagger
+        data-detail-spec-grid
+        className="mt-6 overflow-hidden rounded-xl border border-hairline-editorial bg-card/55 dark:bg-[#111317]"
+      >
+        <div className="grid grid-cols-2 divide-x divide-hairline-editorial border-b border-hairline-editorial">
+          <div className="p-3.5 sm:p-4">
+            <p className="font-mono text-[10px] font-medium tracking-[0.16em] text-ink-soft uppercase dark:text-[#9C978E]">
+              Coordinates
+            </p>
+            <p className="mt-1 font-mono text-[11px] font-semibold whitespace-nowrap text-ink tabular-nums dark:text-[#F2EFE9] sm:text-xs">
+              {formatCoordinates(spot.coordinates)}
+            </p>
+          </div>
+          <div className="p-3.5 sm:p-4">
+            <p className="font-mono text-[10px] font-medium tracking-[0.16em] text-ink-soft uppercase dark:text-[#9C978E]">
+              Region
+            </p>
+            <p className="mt-1 truncate text-xs font-semibold text-ink dark:text-[#F2EFE9] sm:text-sm">
+              {spot.district} · {spot.division}
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 divide-x divide-hairline-editorial">
+          <div className="p-3.5 sm:p-4">
+            <p className="font-mono text-[10px] font-medium tracking-[0.16em] text-ink-soft uppercase dark:text-[#9C978E]">
+              Best Window
+            </p>
+            <p className="mt-1 text-xs font-semibold text-ink dark:text-[#F2EFE9] sm:text-sm">
+              {getSeasonWindow(spot)}
+            </p>
+          </div>
+          <div className="p-3.5 sm:p-4">
+            <p className="font-mono text-[10px] font-medium tracking-[0.16em] text-ink-soft uppercase dark:text-[#9C978E]">
+              Live Condition
+            </p>
+            <p className="mt-1 font-mono text-xs font-semibold text-ink tabular-nums dark:text-[#F2EFE9] sm:text-sm">
+              {Number.isFinite(weather?.temperature) ? `${weather.temperature}°C` : '--°C'} ·{' '}
+              {Number.isFinite(weather?.windspeed) ? `${weather.windspeed} km/h` : '--'}
+            </p>
+          </div>
+        </div>
+      </div>
 
       <h3 data-detail-stagger className="mt-8 text-xs font-medium text-ink-soft dark:text-zinc-400">
         Highlights
@@ -628,11 +723,12 @@ function DetailDialog() {
 
   return (
     <div data-spot-detail className="fixed inset-0 z-[100]">
+      {/* [Graphic #18] Deep obsidian optical dimmer (no heavy laggy blur) */}
       <div
         ref={backdropRef}
         onClick={requestClose}
         aria-hidden="true"
-        className="absolute inset-0 bg-ink/55 backdrop-blur-[6px] dark:bg-black/75"
+        className="absolute inset-0 bg-black/72"
       />
 
       <div className="pointer-events-none absolute inset-0 flex items-end justify-center lg:items-center lg:p-8">
@@ -641,7 +737,7 @@ function DetailDialog() {
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="modal-starting-enter pointer-events-auto relative flex h-[92svh] w-full flex-col overflow-hidden rounded-t-2xl bg-[#FAF9F6] shadow-[0_-20px_60px_-20px_rgba(17,17,17,0.35)] will-change-transform dark:border-t dark:border-white/[0.1] dark:bg-[#0A0A0B] dark:shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.85)] lg:h-[min(86vh,860px)] lg:max-w-6xl lg:flex-row lg:rounded-2xl lg:border lg:border-hairline-editorial lg:bg-[#FAF9F6] lg:shadow-[0_40px_100px_-32px_rgba(17,17,17,0.45)] dark:lg:bg-[#0A0A0B] dark:lg:shadow-[0_44px_110px_-32px_rgba(0,0,0,0.9)]"
+          className="dark-top-rim modal-starting-enter pointer-events-auto relative flex h-[92svh] w-full flex-col overflow-hidden rounded-t-2xl bg-[#FAF9F6] will-change-transform dark:border-t dark:border-white/[0.1] dark:bg-[#090A0C] dark:ring-1 dark:ring-inset dark:ring-white/10 lg:h-[min(86vh,860px)] lg:max-w-6xl lg:flex-row lg:rounded-2xl lg:border lg:border-hairline-editorial lg:bg-[#FAF9F6] dark:lg:bg-[#090A0C]"
         >
           <div
             onPointerDown={onDragStart}
@@ -660,9 +756,9 @@ function DetailDialog() {
             data-cursor="magnetic"
             onClick={requestClose}
             aria-label="Close details"
-            className="absolute top-10 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-md transition-colors hover:bg-canvas active:scale-95 dark:border dark:border-white/15 dark:bg-[#111113] dark:text-slate-100 lg:top-5 lg:right-5 lg:h-11 lg:w-11 lg:bg-ink lg:text-white lg:hover:bg-ink-soft dark:lg:border-transparent dark:lg:bg-white dark:lg:text-[#0A0A0B] dark:lg:hover:bg-slate-200"
+            className="absolute top-10 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink transition-colors hover:bg-canvas active:scale-95 dark:border dark:border-white/15 dark:bg-[#111317] dark:text-[#F2EFE9] lg:top-5 lg:right-5 lg:h-11 lg:w-11 lg:bg-ink lg:text-white lg:hover:bg-ink-soft dark:lg:border-transparent dark:lg:bg-[#F2EFE9] dark:lg:text-[#090A0C] dark:lg:hover:bg-stone-200"
           >
-            <X className="h-5 w-5" strokeWidth={2} />
+            <X className="h-5 w-5" strokeWidth={1.25} />
           </button>
 
           <div

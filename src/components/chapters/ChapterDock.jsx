@@ -132,9 +132,6 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
               data-chapter-liquid-pill
               aria-hidden="true"
               className="pointer-events-none absolute top-0 left-0 z-0 rounded-full border border-white/20 bg-ink/95 opacity-0 transition-colors duration-300 will-change-transform dark:border-white/40 dark:bg-white/95"
-              style={{
-                boxShadow: '0 8px 24px -6px var(--chapter-glow, rgba(16, 185, 129, 0.35))',
-              }}
             />
 
             {effectiveMode === 'expo' && (
@@ -181,8 +178,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
                       aria-hidden="true"
                       className="h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-500"
                       style={{
-                        backgroundColor: 'var(--chapter-accent, #10b981)',
-                        boxShadow: '0 0 8px var(--chapter-accent, #10b981)',
+                        backgroundColor: 'var(--chapter-accent, #4C8C64)',
                       }}
                     />
                   )}
@@ -215,7 +211,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
               onClick={onTop}
               className="relative z-10 flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-canvas active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15"
             >
-              <ArrowUp className="h-3.5 w-3.5" strokeWidth={2.4} />
+              <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.25} />
               Top
             </button>
           </div>

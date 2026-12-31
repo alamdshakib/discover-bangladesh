@@ -181,9 +181,18 @@ export function SpotAtlas() {
       data-obsidian-gallery="atlas"
       className="relative z-0 w-full scroll-mt-24 overflow-x-clip border-y border-white/10 bg-[#090A0C] py-24 text-[#F2EFE9] lg:py-32"
     >
-      <div className="mx-auto grid max-w-[1600px] gap-4 px-4 sm:px-8 lg:grid-cols-[1fr_1.18fr] lg:gap-5 lg:px-12">
+      <div
+        data-atlas-spotlight
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse at 65% 38%, rgba(242, 239, 233, 0.055), transparent 68%)',
+        }}
+      />
+      <div className="relative z-10 mx-auto grid max-w-[1600px] gap-4 px-4 sm:px-8 lg:grid-cols-[1fr_1.18fr] lg:gap-5 lg:px-12">
         {/* Left Obsidian info & live preview column */}
-        <div className="flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#111317] p-5 sm:p-8 lg:p-10">
+        <div className="obsidian-top-rim flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#111317] p-5 sm:p-8 lg:p-10">
           <div className="flex flex-col">
             <div data-atlas-reveal className="flex flex-wrap items-center justify-between gap-2.5 will-change-transform">
               <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase md:text-[11px]">
@@ -200,10 +209,10 @@ export function SpotAtlas() {
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
                     showJourneyRoute
                       ? 'border-[#4C8C64] bg-[#4C8C64] text-[#090A0C]'
-                      : 'border-white/12 bg-[#171A20] text-[#F2EFE9] hover:border-white/30'
+                      : 'border-white/12 bg-[#181B21] text-[#F2EFE9] hover:border-white/30'
                   }`}
                 >
-                  <Route className="h-3 w-3" strokeWidth={1.9} />
+                  <Route className="h-3 w-3" strokeWidth={1.25} />
                   <span>
                     Show my route · {journeySpots.length} · {journeyMetrics.totalKm} km
                   </span>
@@ -245,7 +254,7 @@ export function SpotAtlas() {
                 className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
                   category === null
                     ? 'border-[#F2EFE9] bg-[#F2EFE9] text-[#090A0C]'
-                    : 'border-white/10 bg-[#171A20] text-[#F2EFE9] hover:border-white/25'
+                    : 'border-white/10 bg-[#181B21] text-[#F2EFE9] hover:border-white/25'
                 }`}
               >
                 <span>All</span>
@@ -268,7 +277,7 @@ export function SpotAtlas() {
                     className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
                       on
                         ? 'border-[#F2EFE9] bg-[#F2EFE9] text-[#090A0C]'
-                        : 'border-white/10 bg-[#171A20] text-[#F2EFE9] hover:border-white/25'
+                        : 'border-white/10 bg-[#181B21] text-[#F2EFE9] hover:border-white/25'
                     }`}
                   >
                     <span
@@ -292,16 +301,18 @@ export function SpotAtlas() {
               <div
                 ref={previewCardRef}
                 data-atlas-preview
-                className="overflow-hidden rounded-xl border border-white/10 bg-[#171A20] will-change-transform"
+                className="overflow-hidden rounded-xl border border-white/10 bg-[#181B21] will-change-transform"
               >
                 <div className="relative">
                   <SmartImage
                     src={getImageSrc(focus.images.cover, 'card')}
                     fallbackSrc={focus.images.cover}
                     alt={focus.name}
-                    className="h-44 w-full sm:h-56"
+                    className="h-44 w-full sm:h-52"
                     imgClassName="editorial-film-photo h-full w-full object-cover"
                   />
+                  {/* [Graphic #13] Calibrated multi-stop bottom scrim */}
+                  <span aria-hidden="true" className="editorial-bottom-scrim pointer-events-none absolute inset-x-0 bottom-0 h-16" />
                   <div className="pointer-events-none absolute top-3 right-3 z-10">
                     <LiveWeatherPill
                       spot={focus}
@@ -315,16 +326,10 @@ export function SpotAtlas() {
                 <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:p-5">
                   <div className="min-w-0">
                     <p className="font-mono text-[10px] font-medium tracking-[0.2em] text-[#9C978E] uppercase">
-                      {chapterByCategory[focus.category]?.number} · {focus.category} · {focus.division}
+                      {chapterByCategory[focus.category]?.number} · {focus.category}
                     </p>
                     <p className="mt-1 truncate font-display text-xl font-bold text-[#F2EFE9] sm:text-2xl">
                       {focus.name}
-                    </p>
-                    <p className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-[#9C978E] tabular-nums">
-                      <Crosshair className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-                      <span ref={coordTextRef} className="truncate">
-                        {formatCoordinates(focus.coordinates)}
-                      </span>
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
@@ -333,11 +338,34 @@ export function SpotAtlas() {
                       type="button"
                       data-cursor="magnetic"
                       onClick={() => openSpot(focus.id)}
-                      className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-[#F2EFE9] px-4 text-sm font-semibold text-[#090A0C] transition-colors duration-200 hover:bg-white active:scale-95"
+                      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#F2EFE9] px-4 text-xs font-semibold text-[#090A0C] transition-colors duration-200 hover:bg-white active:scale-95"
                     >
                       <span>Open</span>
-                      <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+                      <ArrowUpRight className="h-4 w-4" strokeWidth={1.25} />
                     </button>
+                  </div>
+                </div>
+                {/* [Graphic #17] Swiss 3-column hairline telemetry strip */}
+                <div
+                  data-atlas-spec-strip
+                  className="grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 bg-[#111317]/70 px-4 py-2.5 font-mono tabular-nums"
+                >
+                  <div className="min-w-0 pr-2.5">
+                    <p className="text-[9.5px] tracking-[0.16em] text-[#9C978E] uppercase">Division</p>
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-[#F2EFE9]">{focus.division}</p>
+                  </div>
+                  <div className="min-w-0 px-2.5">
+                    <p className="flex items-center gap-1 text-[9.5px] tracking-[0.16em] text-[#9C978E] uppercase">
+                      <Crosshair className="h-2.5 w-2.5 shrink-0" strokeWidth={1.25} />
+                      <span>Coords</span>
+                    </p>
+                    <p ref={coordTextRef} className="mt-0.5 truncate text-[11px] font-medium text-[#F2EFE9]">
+                      {formatCoordinates(focus.coordinates)}
+                    </p>
+                  </div>
+                  <div className="min-w-0 pl-2.5">
+                    <p className="text-[9.5px] tracking-[0.16em] text-[#9C978E] uppercase">District</p>
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-[#F2EFE9]">{focus.district}</p>
                   </div>
                 </div>
               </div>
@@ -351,7 +379,7 @@ export function SpotAtlas() {
           <CropMarks className="text-[#F2EFE9]" />
           <div
             data-atlas-map-stage
-            className="relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#090A0C] p-2 will-change-transform sm:h-[580px] sm:p-3 lg:h-full lg:min-h-[680px]"
+            className="obsidian-top-rim relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#090A0C] p-2 will-change-transform sm:h-[580px] sm:p-3 lg:h-full lg:min-h-[680px]"
           >
             <SectionErrorBoundary
               title="3D Relief Map unavailable"

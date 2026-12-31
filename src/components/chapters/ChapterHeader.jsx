@@ -69,6 +69,56 @@ const CONTOUR_SETS = {
 
 const ZERO_MASK = 'radial-gradient(circle 0px at 0px 0px, transparent 0%, transparent 100%)';
 
+// [Graphic #1] Crisp static SVG background line-art per chapter (zero noise, zero turbulence)
+const CHAPTER_LINE_ART = {
+  Hills: (
+    <g fill="none" stroke="currentColor" strokeWidth="0.9" vectorEffect="non-scaling-stroke">
+      <ellipse cx="960" cy="170" rx="310" ry="155" />
+      <ellipse cx="960" cy="170" rx="255" ry="126" />
+      <ellipse cx="960" cy="170" rx="200" ry="96" />
+      <ellipse cx="960" cy="170" rx="145" ry="68" />
+      <ellipse cx="960" cy="170" rx="90" ry="42" />
+      <ellipse cx="960" cy="170" rx="44" ry="20" />
+    </g>
+  ),
+  Sea: (
+    <g fill="none" stroke="currentColor" strokeWidth="0.9" vectorEffect="non-scaling-stroke">
+      <path d="M 600 90 C 760 40, 960 150, 1240 85" />
+      <path d="M 560 132 C 740 78, 960 192, 1240 128" />
+      <path d="M 520 174 C 720 116, 960 234, 1240 172" />
+      <path d="M 480 216 C 700 156, 960 276, 1240 216" />
+      <path d="M 440 258 C 680 198, 960 318, 1240 260" />
+    </g>
+  ),
+  Forest: (
+    <g fill="none" stroke="currentColor" strokeWidth="0.9" vectorEffect="non-scaling-stroke">
+      <path d="M 960 340 L 960 170 L 820 90 L 760 20" />
+      <path d="M 960 170 L 1090 95 L 1140 20" />
+      <path d="M 960 245 L 840 185 L 740 195" />
+      <path d="M 960 225 L 1080 165 L 1185 170" />
+      <path d="M 820 90 L 850 18" />
+      <path d="M 1090 95 L 1035 18" />
+      <path d="M 840 185 L 810 125" />
+      <path d="M 1080 165 L 1125 110" />
+    </g>
+  ),
+  Heritage: (
+    <g fill="none" stroke="currentColor" strokeWidth="0.85" vectorEffect="non-scaling-stroke">
+      <path d="M 780 60 H 1160 M 780 110 H 1160 M 780 160 H 1160 M 780 210 H 1160 M 780 260 H 1160" />
+      <path d="M 830 60 V 260 M 885 60 V 260 M 940 60 V 260 M 995 60 V 260 M 1050 60 V 260 M 1105 60 V 260" />
+      <polygon points="940,60 1050,160 940,260 830,160" />
+      <polygon points="940,102 1005,160 940,218 875,160" />
+      <polygon points="940,132 972,160 940,188 908,160" />
+    </g>
+  ),
+};
+
+// [Graphic #16] Static cartographic ruler tick coordinates along chapter hairline
+const RULER_TICKS = Array.from({ length: 51 }, (_, i) => ({
+  x: i * 24,
+  major: i % 5 === 0,
+}));
+
 /** Bold typographic banner with cursor spotlight lens, chapter-specific glow, self-drawing contours, and HUD telemetry pill. */
 export function ChapterHeader({ chapter, count, coverUrl }) {
   const kickerWords = chapter.kicker.split(' ');
@@ -256,6 +306,16 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
         ))}
       </svg>
 
+      {/* [Graphic #1] Crisp static chapter-specific vector line-art (zero noise) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1200 320"
+        preserveAspectRatio="xMaxYMid slice"
+        className="pointer-events-none absolute inset-0 -z-10 h-full w-full text-[#F2EFE9] opacity-[0.06]"
+      >
+        {CHAPTER_LINE_ART[chapter.category] ?? CHAPTER_LINE_ART.Hills}
+      </svg>
+
       {/* Monumental Whisper-Quiet Bengali Numeral Graphic Anchor (`০১`–`০৪`) */}
       {chapter.numberBn && (
         <span
@@ -282,12 +342,34 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
         </span>
       </div>
 
-      {/* Draw-in architectural hairline divider (scaleX: 0 → 1) */}
-      <div
-        data-chapter-rule
-        aria-hidden="true"
-        className="mt-5 h-px w-full origin-left bg-gradient-to-r from-white/35 via-white/15 to-transparent"
-      />
+      {/* Draw-in architectural hairline divider (scaleX: 0 → 1) + [Graphic #16] Cartographic Ruler-Tick Scale */}
+      <div className="relative mt-5">
+        <div
+          data-chapter-rule
+          aria-hidden="true"
+          className="h-px w-full origin-left bg-gradient-to-r from-white/35 via-white/15 to-transparent"
+        />
+        <svg
+          aria-hidden="true"
+          data-chapter-ruler-ticks
+          viewBox="0 0 1200 10"
+          preserveAspectRatio="none"
+          className="pointer-events-none block h-2.5 w-full text-[#F2EFE9] opacity-20"
+        >
+          {RULER_TICKS.map((tick) => (
+            <line
+              key={tick.x}
+              x1={tick.x}
+              y1={0}
+              x2={tick.x}
+              y2={tick.major ? 10 : 5}
+              stroke="currentColor"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+      </div>
 
       <div className="relative mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end lg:gap-10">
         <div className="relative lg:col-span-7">

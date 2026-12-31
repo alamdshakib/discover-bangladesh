@@ -157,7 +157,7 @@ export function Navbar() {
                 title="Route & Elevation Visualizer"
                 className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-ink transition-colors duration-200 hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:bg-white/[0.12]"
               >
-                <Route className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                <Route className="h-4 w-4" strokeWidth={1.25} aria-hidden="true" />
                 {journeySpots.length > 0 && (
                   <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-ink px-1 font-mono text-[9px] font-bold text-[#FAF9F6] tabular-nums dark:bg-stone-100 dark:text-[#0A0A0B]">
                     {journeySpots.length}
@@ -173,8 +173,8 @@ export function Navbar() {
                 onClick={() => scrollToTarget(`#${SECTION_IDS.atlas}`, { offset: -88 })}
                 className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3.5 text-xs font-medium whitespace-nowrap text-[#FAF9F6] transition-colors duration-200 hover:bg-neutral-800 active:scale-[0.98] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
               >
-                <Map className="h-3.5 w-3.5" strokeWidth={1.85} />
-                <span>Atlas</span>
+                <Map className="h-3.5 w-3.5" strokeWidth={1.25} />
+                <span className="swiss-underline-group">Atlas</span>
               </button>
             </MagneticWrap>
             <button
@@ -185,7 +185,7 @@ export function Navbar() {
               aria-controls="mobile-menu"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-ink transition-colors hover:bg-neutral-100 active:scale-95 dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100 md:hidden"
             >
-              <Menu className="h-4 w-4" strokeWidth={1.9} />
+              <Menu className="h-4 w-4" strokeWidth={1.25} />
             </button>
           </div>
         </div>

@@ -423,7 +423,7 @@ export function IndexView({
 
                       {/* 2. Destination Name + District / Tagline */}
                       <div className="min-w-0 flex-1 transition-transform duration-300 ease-out lg:group-hover:translate-x-1.5">
-                        <p className="truncate font-display text-base leading-[1.2] font-bold tracking-[-0.02em] text-ink transition-colors duration-200 dark:text-stone-100 sm:text-lg">
+                        <p className="swiss-underline-group inline-block max-w-full truncate font-display text-base leading-[1.2] font-bold tracking-[-0.02em] text-ink transition-colors duration-200 dark:text-stone-100 sm:text-lg">
                           {spot.name}
                         </p>
                         <p className="truncate text-xs text-mist lg:hidden">
@@ -443,7 +443,7 @@ export function IndexView({
                           aria-hidden="true"
                           className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors group-hover:bg-ink group-hover:text-white dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:group-hover:bg-white dark:group-hover:text-[#0A0A0B]"
                         >
-                          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+                          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.25} />
                         </span>
                       </div>
                     </div>
@@ -505,7 +505,7 @@ export function IndexView({
                       >
                         <ArrowUpRight
                           className="h-4 w-4 transition-transform duration-200 group-hover:rotate-45"
-                          strokeWidth={2.2}
+                          strokeWidth={1.25}
                         />
                       </span>
                     </div>

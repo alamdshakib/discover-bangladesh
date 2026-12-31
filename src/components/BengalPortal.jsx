@@ -5,6 +5,7 @@ import { useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
 import { getImageSrc } from '@utils';
 import { SmartImage } from './ui/SmartImage.jsx';
+import { ChapterEndMark } from './ui/ChapterEndMark.jsx';
 
 /**
  * Scroll-Scrubbed Expanding "Portal to Bengal" Pre-Footer Finale:
@@ -188,7 +189,7 @@ export function BengalPortal() {
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FAF9F6] px-6 text-sm font-semibold text-[#0A0A0B] transition-colors hover:bg-stone-200 active:scale-95"
             >
               <span>Plan Your Escape</span>
-              <ArrowUpRight className="h-4 w-4 text-neutral-700" strokeWidth={1.9} />
+              <ArrowUpRight className="h-4 w-4 text-neutral-700" strokeWidth={1.25} />
             </button>
 
             <button
@@ -199,12 +200,14 @@ export function BengalPortal() {
               onClick={() => scrollToTarget(`#${SECTION_IDS.atlas}`, { offset: -88 })}
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-black/50 px-5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:border-white/45 hover:bg-black/70 active:scale-95"
             >
-              <Map className="h-4 w-4 text-stone-300" strokeWidth={1.85} />
+              <Map className="h-4 w-4 text-stone-300" strokeWidth={1.25} />
               <span>Open Map ↑</span>
             </button>
           </div>
         </div>
       </div>
+      {/* [Graphic #4] Colophon Delta/DB End-Mark directly above Obsidian Footer */}
+      <ChapterEndMark tone="obsidian" className="py-12" />
     </section>
   );
 }
