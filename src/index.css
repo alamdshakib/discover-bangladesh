@@ -190,15 +190,26 @@ html.theme-transitioning *::after {
 
 /* Editorial hairlines using modern color-mix() in oklab across Light & Dark palettes */
 :root {
-  --hairline-editorial: color-mix(in oklab, #111111 12%, transparent);
+  --hairline-editorial: color-mix(in oklab, #111111 14%, transparent);
 }
 
 html.dark {
-  --hairline-editorial: color-mix(in oklab, #faf9f6 13%, transparent);
+  --hairline-editorial: color-mix(in oklab, #faf9f6 15%, transparent);
 }
 
 .border-hairline-editorial {
   border-color: var(--hairline-editorial);
+}
+
+/* Crisp projector-safe keyboard focus rings without disturbing mouse interactions */
+:is(a, button, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid color-mix(in oklab, #111111 72%, transparent);
+  outline-offset: 2px;
+}
+
+html.dark :is(a, button, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid color-mix(in oklab, #faf9f6 78%, transparent);
+  outline-offset: 2px;
 }
 
 /* Native CSS @starting-style modal & slide-over entry transitions */

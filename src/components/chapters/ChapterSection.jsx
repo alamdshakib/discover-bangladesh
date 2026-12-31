@@ -428,7 +428,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
         >
           <span
             data-chapter-watermark={chapter.category.toLowerCase()}
-            className="font-display leading-none font-black tracking-[-0.04em] whitespace-nowrap text-transparent uppercase opacity-[0.04] will-change-transform [-webkit-text-stroke:1.75px_#0f172a] dark:opacity-[0.05] dark:[-webkit-text-stroke:1.75px_#ffffff]"
+            className="font-display leading-[1.12] font-black tracking-[-0.04em] whitespace-nowrap text-transparent uppercase opacity-[0.04] will-change-transform [-webkit-text-stroke:1.75px_#0f172a] dark:opacity-[0.05] dark:[-webkit-text-stroke:1.75px_#ffffff]"
             style={{ fontSize: 'clamp(6.5rem, 22vw, 22rem)' }}
           >
             {chapter.title}

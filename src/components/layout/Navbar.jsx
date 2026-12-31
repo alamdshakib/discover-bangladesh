@@ -149,7 +149,7 @@ export function Navbar() {
             </button>
           </MagneticWrap>
 
-          <SearchBar className="mx-auto hidden w-full max-w-xs md:block lg:max-w-sm xl:max-w-md" />
+          <SearchBar className="mx-auto hidden w-full max-w-[260px] md:block lg:max-w-[320px] xl:max-w-md" />
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
             <ExpoSwitch
