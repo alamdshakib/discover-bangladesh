@@ -1124,6 +1124,11 @@ export function BangladeshReliefMap3D({
       renderer.setSize(sizeW, sizeH);
       refreshCanvasRect();
       syncDivisionLabels(sizeW, sizeH);
+      if (!st.contextLost) {
+        renderer.shadowMap.needsUpdate = true;
+        renderer.render(scene, camera);
+        wakeLoop();
+      }
       if (resizeShadowTimer) window.clearTimeout(resizeShadowTimer);
       resizeShadowTimer = window.setTimeout(() => {
         if (!st.contextLost && st.renderer) {
@@ -1137,6 +1142,11 @@ export function BangladeshReliefMap3D({
     const onViewportResize = () => {
       refreshCanvasRect();
       syncDivisionLabels(sizeW, sizeH);
+      if (!st.contextLost && st.renderer) {
+        st.renderer.shadowMap.needsUpdate = true;
+        st.renderer.render(scene, camera);
+        wakeLoop();
+      }
     };
     window.addEventListener('db:viewport-resize', onViewportResize);
 
