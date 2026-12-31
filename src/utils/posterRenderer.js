@@ -57,7 +57,7 @@ const DIVISION_BN = {
 
 const BN_FONT = '"Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif';
 
-const DISPLAY_FONT = '"Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif';
+const DISPLAY_FONT = '"Inter Tight", "Inter", system-ui, -apple-system, sans-serif';
 const MONO_FONT = 'ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace';
 
 // Cached procedural grain tile so repeated live renders stay 60fps
