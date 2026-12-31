@@ -6,7 +6,7 @@ import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
 import { SearchBar } from '../search/SearchBar.jsx';
 import { ExpoSwitch } from '../ui/ExpoSwitch.jsx';
 import { ThemeToggle } from '../ui/ThemeToggle.jsx';
-import { BrandLogoMark } from '../BrandLogoMark.jsx';
+import { BrandWordmark } from '../BrandLogoMark.jsx';
 import { MagneticWrap } from '../MagneticWrap.jsx';
 import { MobileMenu } from './MobileMenu.jsx';
 
@@ -127,25 +127,10 @@ export function Navbar() {
               type="button"
               data-cursor="magnetic"
               onClick={() => scrollToTarget(0, { offset: 0 })}
-              className="group flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80 active:scale-[0.98]"
+              className="group flex shrink-0 items-center text-ink transition-opacity duration-200 hover:opacity-75 dark:text-[#F2EFE9]"
               aria-label={`${SITE_META.name} — back to top`}
             >
-              <BrandLogoMark
-                size={20}
-                className="h-5 w-5 shrink-0 text-ink dark:text-stone-100"
-              />
-              <span className="flex items-center gap-2">
-                <span className="font-display text-[0.82rem] font-bold tracking-[0.16em] text-ink uppercase dark:text-stone-100 sm:text-[0.88rem]">
-                  DISCOVER
-                </span>
-                <span aria-hidden="true" className="h-3.5 w-px bg-neutral-300 dark:bg-white/15" />
-                <span className="hidden font-sans text-[0.72rem] font-medium tracking-[0.18em] text-ink-soft uppercase dark:text-zinc-400 sm:inline">
-                  BANGLADESH
-                </span>
-                <span className="font-mono text-[0.68rem] font-medium tracking-[0.14em] text-ink-soft uppercase dark:text-zinc-400 sm:hidden">
-                  BD
-                </span>
-              </span>
+              <BrandWordmark markSize={28} compactMobile />
             </button>
           </MagneticWrap>
 

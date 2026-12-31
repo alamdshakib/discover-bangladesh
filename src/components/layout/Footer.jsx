@@ -3,6 +3,7 @@ import { ArrowUp, ArrowUpRight, Crosshair } from 'lucide-react';
 import { CHAPTERS, SITE_META } from '@data';
 import { useDhakaTelemetry, useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
+import { BrandWordmark } from '../BrandLogoMark.jsx';
 
 const WORDMARK_LETTERS = 'BANGLADESH'.split('');
 
@@ -234,6 +235,7 @@ export function Footer() {
           {/* Col 1: Archive Note + Actions */}
           <div data-footer-reveal className="flex flex-col justify-between gap-6 py-7 lg:col-span-5 lg:pr-10">
             <div>
+              <BrandWordmark markSize={24} className="mb-5 text-[#F2EFE9]" />
               <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase">
                 {SITE_META.edition} · COLOPHON
               </p>
