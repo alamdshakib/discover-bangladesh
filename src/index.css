@@ -3,6 +3,12 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@property --season-backlight-color {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #d98a36;
+}
+
 @theme {
   /* Bengal Archival Light (Handmade Muslin & Ink) & Dark (Obsidian River-Slate & Ivory) */
   --color-canvas: #f7f4ee;

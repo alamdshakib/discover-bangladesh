@@ -23,6 +23,15 @@ const DEFAULT_CAMERA = {
   lookZ: 0.15,
 };
 
+const ENTRANCE_START_CAMERA = {
+  theta: -0.34,
+  phi: 0.46,
+  radius: 15.6,
+  lookX: 0,
+  lookY: 0.15,
+  lookZ: 0.15,
+};
+
 // [Upgrade #1] Regional camera fly-to presets for category filters
 const CATEGORY_CAMERA_PRESETS = {
   Hills: { theta: -0.52, phi: 0.84, radius: 10.6, lookX: 2.35, lookY: 0.42, lookZ: 0.65 },
@@ -647,6 +656,7 @@ export function BangladeshReliefMap3D({
   const [webglFailed, setWebglFailed] = useState(false);
   const [contextLost, setContextLost] = useState(false);
 
+  const wrapRef = useRef(null);
   const containerRef = useRef(null);
   const labelRefs = useRef([]);
   const bayLabelRef = useRef(null);
@@ -684,10 +694,15 @@ export function BangladeshReliefMap3D({
     reduceMotion: false,
     camCurrent: { ...DEFAULT_CAMERA },
     camTarget: { ...DEFAULT_CAMERA },
+    hasPlayedEntrance: false,
+    autoRotate: true,
+    autoRotateSpeed: 0.35,
+    userInteracted: false,
     isFlying: false,
     flyTween: null,
     flyToCamera: null,
     cancelFly: null,
+    stopAutoRotate: null,
   });
 
   const hasInitializedFlyRef = useRef(false);
@@ -730,6 +745,22 @@ export function BangladeshReliefMap3D({
 
     const st = stateRef.current;
     st.reduceMotion = window.matchMedia(MEDIA.reduceMotion).matches;
+    if (st.reduceMotion) {
+      st.camCurrent = { ...DEFAULT_CAMERA };
+      st.camTarget = { ...DEFAULT_CAMERA };
+      st.hasPlayedEntrance = true;
+      st.autoRotate = false;
+    } else {
+      st.camCurrent = { ...ENTRANCE_START_CAMERA };
+      st.camTarget = { ...ENTRANCE_START_CAMERA };
+      st.hasPlayedEntrance = false;
+      st.autoRotate = true;
+    }
+    st.userInteracted = false;
+    if (wrapRef.current) {
+      wrapRef.current.dataset.reliefEntered = st.hasPlayedEntrance ? 'true' : 'false';
+      wrapRef.current.dataset.reliefAutorotate = st.autoRotate ? 'true' : 'false';
+    }
     const initPalette = st.isDark ? PALETTES.dark : PALETTES.light;
 
     let renderer;
@@ -1050,6 +1081,7 @@ export function BangladeshReliefMap3D({
     };
 
     const onPointerDown = (e) => {
+      st.stopAutoRotate?.();
       st.cancelFly?.();
       pointerInside = true;
       refreshCanvasRect();
@@ -1181,6 +1213,9 @@ export function BangladeshReliefMap3D({
       if (!st.reduceMotion) elapsed += dt;
 
       if (!st.isFlying) {
+        if (st.autoRotate && st.hasPlayedEntrance && !st.dragging && !st.reduceMotion) {
+          st.camTarget.theta += dt * ((Math.PI * 2) / 60) * st.autoRotateSpeed;
+        }
         const damp = 1 - Math.exp(-dt * 8.2);
         st.camCurrent.theta += (st.camTarget.theta - st.camCurrent.theta) * damp;
         st.camCurrent.phi += (st.camTarget.phi - st.camCurrent.phi) * damp;
@@ -1286,6 +1321,14 @@ export function BangladeshReliefMap3D({
         wakeLoop();
       }
     };
+    const stopAutoRotate = () => {
+      st.autoRotate = false;
+      st.userInteracted = true;
+      if (wrapRef.current) {
+        wrapRef.current.dataset.reliefAutorotate = 'false';
+      }
+    };
+
     const cancelFly = () => {
       if (st.flyTween) {
         st.flyTween.kill();
@@ -1295,7 +1338,9 @@ export function BangladeshReliefMap3D({
       Object.assign(st.camTarget, st.camCurrent);
     };
 
-    const flyToCamera = (pose) => {
+    const flyToCamera = (pose, opts = {}) => {
+      const duration = opts.duration ?? 1.15;
+      const ease = opts.ease ?? 'power3.inOut';
       if (st.flyTween) {
         st.flyTween.kill();
         st.flyTween = null;
@@ -1316,8 +1361,8 @@ export function BangladeshReliefMap3D({
         lookX: pose.lookX,
         lookY: pose.lookY,
         lookZ: pose.lookZ,
-        duration: 1.15,
-        ease: 'power3.inOut',
+        duration,
+        ease,
         overwrite: 'auto',
         onUpdate: () => {
           Object.assign(st.camTarget, st.camCurrent);
@@ -1332,10 +1377,29 @@ export function BangladeshReliefMap3D({
       });
     };
 
+    const entranceIo = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || st.hasPlayedEntrance) return;
+        st.hasPlayedEntrance = true;
+        if (wrapRef.current) {
+          wrapRef.current.dataset.reliefEntered = 'true';
+        }
+        entranceIo.disconnect();
+        if (!st.userInteracted && !st.reduceMotion) {
+          flyToCamera(DEFAULT_CAMERA, { duration: 1.25, ease: 'power3.out' });
+        }
+      },
+      { threshold: 0.2 }
+    );
+    if (!st.hasPlayedEntrance) {
+      entranceIo.observe(container);
+    }
+
     document.addEventListener('visibilitychange', onVisibilityChange);
     st.wakeLoop = wakeLoop;
     st.cancelFly = cancelFly;
     st.flyToCamera = flyToCamera;
+    st.stopAutoRotate = stopAutoRotate;
     wakeLoop();
 
     return () => {
@@ -1344,6 +1408,7 @@ export function BangladeshReliefMap3D({
       if (raycastRafId) window.cancelAnimationFrame(raycastRafId);
       if (resizeShadowTimer) window.clearTimeout(resizeShadowTimer);
       io.disconnect();
+      entranceIo.disconnect();
       ro.disconnect();
       window.removeEventListener('db:viewport-resize', onViewportResize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -1396,6 +1461,7 @@ export function BangladeshReliefMap3D({
       st.wakeLoop = null;
       st.cancelFly = null;
       st.flyToCamera = null;
+      st.stopAutoRotate = null;
       st.pins = new Map();
       st.hitMeshes = [];
     };
@@ -1494,11 +1560,13 @@ export function BangladeshReliefMap3D({
       prevFocusIdRef.current = focusSpot?.id ?? null;
     } else {
       if (categoryChanged) {
+        st.stopAutoRotate?.();
         const targetPose = activeCategory
           ? (CATEGORY_CAMERA_PRESETS[activeCategory] ?? DEFAULT_CAMERA)
           : DEFAULT_CAMERA;
         st.flyToCamera?.(targetPose);
       } else if (focusChanged && focusedPin) {
+        st.stopAutoRotate?.();
         const { x, y, z } = focusedPin.worldPos;
         st.flyToCamera?.({
           theta: Math.max(-0.85, Math.min(0.65, -x * 0.14 - 0.18)),
@@ -1545,12 +1613,14 @@ export function BangladeshReliefMap3D({
   }, [focusSpot, activeCategory, activeHub, isDark, showJourneyRoute, journeySpots, journeyIdSet]);
 
   const adjustZoom = (delta) => {
+    stateRef.current.stopAutoRotate?.();
     stateRef.current.cancelFly?.();
     stateRef.current.camTarget.radius = Math.max(7.5, Math.min(19.5, stateRef.current.camTarget.radius + delta));
     stateRef.current.wakeLoop?.();
   };
 
   const resetOrbit = () => {
+    stateRef.current.stopAutoRotate?.();
     if (stateRef.current.flyToCamera) {
       stateRef.current.flyToCamera(DEFAULT_CAMERA);
     } else {
@@ -1587,7 +1657,10 @@ export function BangladeshReliefMap3D({
 
   return (
     <div
+      ref={wrapRef}
       data-relief-map-wrap
+      data-relief-entered="false"
+      data-relief-autorotate="true"
       className="relative h-full w-full overflow-hidden rounded-xl bg-[#090A0C] text-[#F2EFE9]"
     >
       {/* Top HUD Bar: Dhaka / Chattogram Hub Switcher & Zoom Controls */}

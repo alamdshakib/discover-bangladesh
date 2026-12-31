@@ -16,6 +16,7 @@ const SEASONS_SPEC = [
     heroSpotId: 'nilgiri-hills',
     spotIds: ['nilgiri-hills', 'sreemangal-tea-gardens', 'kaptai-lake-hanging-bridge'],
     atmosphere: 'summer',
+    backlight: '#D98A36',
     poeticLine:
       'Sun-drenched highlands, ripening orchards, and cool misty breezes drifting across eastern ridges and tea valleys.',
   },
@@ -29,6 +30,7 @@ const SEASONS_SPEC = [
     heroSpotId: 'nafakhum-waterfall',
     spotIds: ['nafakhum-waterfall', 'tanguar-haor', 'ratargul-swamp-forest'],
     atmosphere: 'rain',
+    backlight: '#1D6B7E',
     poeticLine:
       'Emerald waterfalls surge down stone canyons while monsoon haors and submerged swamp forests expand into inland seas.',
   },
@@ -42,6 +44,7 @@ const SEASONS_SPEC = [
     heroSpotId: 'bichanakandi',
     spotIds: ['bichanakandi', 'bholaganj-sada-pathor', 'birishiri-ceramic-hills'],
     atmosphere: 'autumn',
+    backlight: '#B8D0E4',
     poeticLine:
       'Crisp cobalt skies open above white kashful riverbanks, clear boulder beds, and calm braided estuaries.',
   },
@@ -55,6 +58,7 @@ const SEASONS_SPEC = [
     heroSpotId: 'paharpur-buddhist-vihara',
     spotIds: ['paharpur-buddhist-vihara', 'mahasthangarh', 'shilaidaha-kuthibari'],
     atmosphere: 'harvest',
+    backlight: '#C89B42',
     poeticLine:
       'Golden harvest plains meet silver morning dew and centuries-old terracotta sanctuaries glowing in quiet amber light.',
   },
@@ -68,6 +72,7 @@ const SEASONS_SPEC = [
     heroSpotId: 'sajek-valley',
     spotIds: ['sajek-valley', 'saint-martins-island', 'baikka-beel-wetland-sanctuary'],
     atmosphere: 'mist',
+    backlight: '#8AA7BD',
     poeticLine:
       'Silent cloud-seas veil high hill crests while sunlit coral shores and wetlands welcome migratory winter flocks.',
   },
@@ -81,6 +86,7 @@ const SEASONS_SPEC = [
     heroSpotId: 'sundarbans',
     spotIds: ['sundarbans', 'lawachara-national-park', 'coxs-bazar'],
     atmosphere: 'spring',
+    backlight: '#C7583C',
     poeticLine:
       'Warm southern winds rustle new canopy leaves along tranquil tidal mangroves and unbroken southern horizons.',
   },
@@ -536,7 +542,7 @@ export function SixSeasonsShowcase() {
       ref={sectionRef}
       data-six-seasons
       aria-labelledby="six-seasons-heading"
-      className="relative w-full border-y border-hairline-editorial bg-[#EFEAE0] py-24 text-ink transition-colors duration-300 dark:bg-[#111317] dark:text-[#F2EFE9] lg:py-32"
+      className="relative w-full overflow-x-clip border-y border-hairline-editorial bg-[#EFEAE0] py-24 text-ink transition-colors duration-300 dark:bg-[#111317] dark:text-[#F2EFE9] lg:py-32"
     >
       <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
         {/* Swiss Asymmetric Editorial Header */}
@@ -691,10 +697,24 @@ export function SixSeasonsShowcase() {
 
           {/* Right Column: Living Photographic Print Frame + Poetic Line + Spot Chips */}
           <div data-seasons-reveal className="lg:col-span-7">
-            <div
-              data-seasons-stage-frame
-              className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-[#0A0A0B] dark:border-white/[0.1] lg:aspect-[16/11]"
-            >
+            <div className="relative isolate">
+              {/* Zero-lag photo-matched ambient backlight (Dark Mode primary, ultra-subtle in Light Mode) */}
+              <div
+                data-season-backlight={activeSeason.id}
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl opacity-[0.14] dark:opacity-[0.34] sm:-inset-10"
+                style={{
+                  '--season-backlight-color': activeSeason.backlight,
+                  background:
+                    'radial-gradient(ellipse 72% 68% at 50% 48%, var(--season-backlight-color) 0%, transparent 72%)',
+                  transition: '--season-backlight-color 700ms ease, opacity 700ms ease',
+                }}
+              />
+
+              <div
+                data-seasons-stage-frame
+                className="relative z-10 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-[#0A0A0B] dark:border-white/[0.1] lg:aspect-[16/11]"
+              >
               {/* Previous photograph held underneath during vertical curtain wipe */}
               <img
                 src={prevSeason.photoDesktopUrl}
@@ -777,6 +797,7 @@ export function SixSeasonsShowcase() {
                   />
                 </div>
               )}
+              </div>
             </div>
 
             {/* Poetic Line + 3 Clickable Destination Chips */}
