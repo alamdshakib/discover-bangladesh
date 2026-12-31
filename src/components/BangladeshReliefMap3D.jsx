@@ -636,6 +636,7 @@ export function BangladeshReliefMap3D({
   const [hubId, setHubId] = useState('dhaka');
   const [hoveredSpot, setHoveredSpot] = useState(null);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
 
   const containerRef = useRef(null);
   const labelRefs = useRef([]);
@@ -661,6 +662,7 @@ export function BangladeshReliefMap3D({
     hitMeshes: [],
     arcHandle: null,
     inView: true,
+    contextLost: false,
     isDark,
     activeCategory,
     focusId: focusSpot?.id ?? null,
@@ -1129,7 +1131,7 @@ export function BangladeshReliefMap3D({
 
     const renderFrame = (now) => {
       rafId = 0;
-      if (!st.inView || document.hidden) return;
+      if (!st.inView || st.contextLost || document.hidden) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - prevTs) / 1000));
       prevTs = now;
       if (!st.reduceMotion) elapsed += dt;
@@ -1170,17 +1172,43 @@ export function BangladeshReliefMap3D({
 
       renderer.render(scene, camera);
 
-      if (st.inView && !document.hidden) {
+      if (st.inView && !st.contextLost && !document.hidden) {
         rafId = window.requestAnimationFrame(renderFrame);
       }
     };
 
     const wakeLoop = () => {
-      if (!rafId && st.inView && !document.hidden) {
+      if (!rafId && st.inView && !st.contextLost && !document.hidden) {
         prevTs = performance.now();
         rafId = window.requestAnimationFrame(renderFrame);
       }
     };
+
+    const onContextLost = (event) => {
+      event.preventDefault();
+      st.contextLost = true;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (raycastRafId) {
+        window.cancelAnimationFrame(raycastRafId);
+        raycastRafId = 0;
+      }
+      setContextLost(true);
+    };
+
+    const onContextRestored = () => {
+      st.contextLost = false;
+      setContextLost(false);
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+      syncDivisionLabels(sizeW, sizeH);
+      wakeLoop();
+    };
+
+    domCanvas.addEventListener('webglcontextlost', onContextLost, false);
+    domCanvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
     // Perform an immediate initial paint & position labels synchronously
     renderer.shadowMap.needsUpdate = true;
@@ -1228,6 +1256,8 @@ export function BangladeshReliefMap3D({
       domCanvas.removeEventListener('pointermove', onPointerMove);
       domCanvas.removeEventListener('pointerup', onPointerUp);
       domCanvas.removeEventListener('pointerleave', onPointerLeave);
+      domCanvas.removeEventListener('webglcontextlost', onContextLost, false);
+      domCanvas.removeEventListener('webglcontextrestored', onContextRestored, false);
 
       if (st.arcHandle) {
         scene.remove(st.arcHandle.group);
@@ -1578,6 +1608,22 @@ export function BangladeshReliefMap3D({
           Drag to Orbit · Click Pin
         </span>
       </div>
+
+      {contextLost && (
+        <div
+          role="status"
+          data-relief-context-lost
+          className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-xl bg-[#F4F2EC]/95 px-6 text-center dark:bg-[#09090B]/95"
+        >
+          <Mountain className="h-5 w-5 text-ink-soft dark:text-zinc-400" strokeWidth={1.7} aria-hidden="true" />
+          <p className="mt-2 font-display text-sm font-semibold text-ink dark:text-stone-100">
+            Restoring 3D graphics context…
+          </p>
+          <p className="mt-1 text-xs text-ink-soft dark:text-zinc-400">
+            Paused cleanly during GPU reset. Will resume automatically.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

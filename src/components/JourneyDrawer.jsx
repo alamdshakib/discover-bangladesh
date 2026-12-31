@@ -25,6 +25,7 @@ import {
 } from './ui/sheet.jsx';
 import { MagneticWrap } from './MagneticWrap.jsx';
 import { RouteElevationVisualizer } from './RouteElevationVisualizer.jsx';
+import { SectionErrorBoundary } from './SectionErrorBoundary.jsx';
 
 function JourneySheet({ open, onOpenChange }) {
   const {
@@ -205,11 +206,17 @@ function JourneySheet({ open, onOpenChange }) {
             </div>
           ) : (
             <>
-              <RouteElevationVisualizer
-                spots={journeySpots}
-                totalKm={journeyMetrics.totalKm}
-                onSelectSpot={openSpot}
-              />
+              <SectionErrorBoundary
+                compact
+                title="Route visualizer unavailable"
+                description="Your saved stops are safe below. Retry to redraw the route and elevation chart."
+              >
+                <RouteElevationVisualizer
+                  spots={journeySpots}
+                  totalKm={journeyMetrics.totalKm}
+                  onSelectSpot={openSpot}
+                />
+              </SectionErrorBoundary>
               <ol className="flex flex-col">
               {journeySpots.map((spot, idx) => {
                 const legKm = journeyMetrics.legDistances[idx];

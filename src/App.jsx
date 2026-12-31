@@ -14,6 +14,7 @@ import {
 import { ShowcaseProvider } from '@context/ShowcaseProvider.jsx';
 import { useLenis, useShowcase } from '@hooks';
 import { HomePage } from '@pages';
+import { SectionErrorBoundary } from './components/SectionErrorBoundary.jsx';
 
 const JourneyDrawer = lazy(() =>
   import('./components/JourneyDrawer.jsx').then((m) => ({ default: m.JourneyDrawer }))
@@ -47,11 +48,22 @@ function AppOverlays() {
 
   return (
     <Suspense fallback={null}>
-      {(journeyDrawerOpen || journeySpots.length > 0) && <JourneyDrawer />}
+      {(journeyDrawerOpen || journeySpots.length > 0) && (
+        <SectionErrorBoundary compact title="Journey drawer unavailable">
+          <JourneyDrawer />
+        </SectionErrorBoundary>
+      )}
       {tripFinderOpen && <TripFinderModal />}
       {commandPaletteOpen && <CommandPalette />}
       {Boolean(activeSpot) && <SpotDetail />}
-      {posterStudioOpen && <PosterStudioModal />}
+      {posterStudioOpen && (
+        <SectionErrorBoundary
+          title="Poster Studio unavailable"
+          description="Canvas export hit a temporary issue. Retry to reopen Poster Studio."
+        >
+          <PosterStudioModal />
+        </SectionErrorBoundary>
+      )}
       {Boolean(lightbox) && <CinemaLightbox />}
     </Suspense>
   );

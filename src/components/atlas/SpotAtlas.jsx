@@ -7,6 +7,7 @@ import { countByCategory, formatCoordinates, getImageSrc } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
 import { LiveWeatherPill } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
+import { SectionErrorBoundary } from '../SectionErrorBoundary.jsx';
 
 const BangladeshReliefMap3D = lazy(() =>
   import('../BangladeshReliefMap3D.jsx').then((m) => ({ default: m.BangladeshReliefMap3D }))
@@ -341,25 +342,30 @@ export function SpotAtlas() {
           data-atlas-map-stage
           className="relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-line bg-[#F4F2EC] p-2 transition-colors duration-300 will-change-transform dark:border-white/[0.09] dark:bg-[#09090B] sm:h-[580px] sm:p-3 lg:h-[660px]"
         >
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#F4F2EC] font-mono text-xs text-ink-soft dark:bg-[#09090B] dark:text-zinc-400">
-                Sculpting 3D relief map…
-              </div>
-            }
+          <SectionErrorBoundary
+            title="3D Relief Map unavailable"
+            description="Hardware graphics hit a temporary issue. Retry to rebuild the terrain scene."
           >
-            <BangladeshReliefMap3D
-              spots={spots}
-              focusSpot={focus}
-              activeCategory={category}
-              isDark={isDark}
-              journeySpots={journeySpots}
-              showJourneyRoute={showJourneyRoute}
-              journeyMetrics={journeyMetrics}
-              onSelectSpot={selectSpot}
-              onOpenSpot={openSpot}
-            />
-          </Suspense>
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#F4F2EC] font-mono text-xs text-ink-soft dark:bg-[#09090B] dark:text-zinc-400">
+                  Sculpting 3D relief map…
+                </div>
+              }
+            >
+              <BangladeshReliefMap3D
+                spots={spots}
+                focusSpot={focus}
+                activeCategory={category}
+                isDark={isDark}
+                journeySpots={journeySpots}
+                showJourneyRoute={showJourneyRoute}
+                journeyMetrics={journeyMetrics}
+                onSelectSpot={selectSpot}
+                onOpenSpot={openSpot}
+              />
+            </Suspense>
+          </SectionErrorBoundary>
         </div>
       </div>
     </section>
