@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { scrollToTarget } from '@animations';
-import { playTactileClick } from '@utils';
 import { useShowcase } from './useShowcase.js';
 import { useTheme } from './useTheme.js';
 
@@ -56,14 +55,12 @@ export function usePresenterKeys() {
       if (isQuestionKey) {
         if (hasBlockingModal) return;
         e.preventDefault();
-        playTactileClick();
         setLegendOpen((prev) => !prev);
         return;
       }
 
       if (e.key === 'Escape' && legendOpen) {
         e.preventDefault();
-        playTactileClick();
         setLegendOpen(false);
         return;
       }
@@ -74,7 +71,6 @@ export function usePresenterKeys() {
       const chapterTarget = CHAPTER_SHORTCUTS[e.key];
       if (chapterTarget && !e.shiftKey) {
         e.preventDefault();
-        playTactileClick();
         scrollToTarget(chapterTarget, { offset: -88 });
         return;
       }
@@ -83,28 +79,24 @@ export function usePresenterKeys() {
 
       if (lower === 's' && !e.shiftKey) {
         e.preventDefault();
-        playTactileClick();
         scrollToTarget('#seasons', { offset: -88 });
         return;
       }
 
       if (lower === 'm' && !e.shiftKey) {
         e.preventDefault();
-        playTactileClick();
         scrollToTarget('#atlas', { offset: -88 });
         return;
       }
 
       if (lower === 't' && !e.shiftKey) {
         e.preventDefault();
-        playTactileClick();
         toggleTheme({ fromToggle: true });
         return;
       }
 
       if (lower === 'i' && e.shiftKey) {
         e.preventDefault();
-        playTactileClick();
         setLegendOpen(false);
         window.dispatchEvent(new CustomEvent('db:intro-replay'));
       }

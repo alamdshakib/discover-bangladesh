@@ -3,9 +3,7 @@ import { Map, Menu, Route } from 'lucide-react';
 import { SITE_META, SECTION_IDS } from '@data';
 import { useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
-import { playTactileClick } from '@utils';
 import { SearchBar } from '../search/SearchBar.jsx';
-import { AmbientAudioToggle } from '../ui/AmbientAudioToggle.jsx';
 import { ExpoSwitch } from '../ui/ExpoSwitch.jsx';
 import { ThemeToggle } from '../ui/ThemeToggle.jsx';
 import { BrandLogoMark } from '../BrandLogoMark.jsx';
@@ -169,10 +167,7 @@ export function Navbar() {
                 type="button"
                 data-nav-journey
                 data-cursor="magnetic"
-                onClick={() => {
-                  playTactileClick();
-                  setJourneyDrawerOpen(true);
-                }}
+                onClick={() => setJourneyDrawerOpen(true)}
                 aria-label="Open My Journey & Route Visualizer"
                 title="Route & Elevation Visualizer"
                 className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-ink transition-colors duration-200 hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:bg-white/[0.12]"
@@ -185,7 +180,6 @@ export function Navbar() {
                 )}
               </button>
             </MagneticWrap>
-            <AmbientAudioToggle />
             <ThemeToggle />
             <MagneticWrap maxOffset={6} className="hidden md:inline-flex">
               <button

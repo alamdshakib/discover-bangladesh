@@ -188,21 +188,6 @@ html.theme-transitioning *::after {
   );
 }
 
-@keyframes ambient-eq {
-  0%,
-  100% {
-    transform: scaleY(0.32);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-  .ambient-eq-bar {
-  transform-origin: bottom center;
-  animation: ambient-eq 1.15s ease-in-out infinite;
-}
-
 /* Editorial hairlines using modern color-mix() in oklab across Light & Dark palettes */
 :root {
   --hairline-editorial: color-mix(in oklab, #111111 12%, transparent);

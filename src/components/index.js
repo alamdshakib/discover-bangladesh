@@ -19,7 +19,6 @@ export { ExpoSwitch } from './ui/ExpoSwitch.jsx';
 export { MetaPill } from './ui/MetaPill.jsx';
 export { LiveWeatherPill, WeatherConditionIcon } from './ui/WeatherBadge.jsx';
 export { ThemeToggle } from './ui/ThemeToggle.jsx';
-export { AmbientAudioToggle } from './ui/AmbientAudioToggle.jsx';
 export { JourneyBookmarkButton } from './ui/JourneyBookmarkButton.jsx';
 export { JourneyDrawer } from './JourneyDrawer.jsx';
 export { SeamlessIntro } from './SeamlessIntro.jsx';
