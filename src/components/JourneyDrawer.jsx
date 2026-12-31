@@ -119,6 +119,13 @@ function JourneySheet({ open, onOpenChange }) {
 
   const stopCount = journeySpots.length;
 
+  const hasHigherOverlay = () =>
+    Boolean(
+      document.querySelector(
+        '[data-command-palette], [data-spot-detail], [data-poster-studio], [data-trip-finder], [data-cinema-lightbox]'
+      )
+    );
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -126,6 +133,18 @@ function JourneySheet({ open, onOpenChange }) {
         data-journey-drawer
         side="right"
         showCloseButton={false}
+        onEscapeKeyDown={(e) => {
+          if (hasHigherOverlay()) e.preventDefault();
+        }}
+        onPointerDownOutside={(e) => {
+          if (hasHigherOverlay()) e.preventDefault();
+        }}
+        onInteractOutside={(e) => {
+          if (hasHigherOverlay()) e.preventDefault();
+        }}
+        onFocusOutside={(e) => {
+          if (hasHigherOverlay()) e.preventDefault();
+        }}
         className="w-full max-w-md border-l border-line bg-[#FAF9F6] p-0 dark:border-white/[0.09] dark:bg-[#0A0A0B] sm:max-w-[500px]"
       >
         {/* Sheet Header */}

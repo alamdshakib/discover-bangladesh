@@ -135,7 +135,12 @@ export function ShowcaseProvider({ children }) {
     });
   }, []);
 
-  const openTripFinder = useCallback(() => setTripFinderOpen(true), []);
+  const openTripFinder = useCallback(() => {
+    setCommandPaletteOpen(false);
+    setActiveSpotId(null);
+    setPosterStudioState((prev) => ({ ...prev, open: false }));
+    setTripFinderOpen(true);
+  }, []);
   const closeTripFinder = useCallback(() => setTripFinderOpen(false), []);
   const openCommandPalette = useCallback(() => setCommandPaletteOpen(true), []);
   const closeCommandPalette = useCallback(() => setCommandPaletteOpen(false), []);
@@ -153,7 +158,9 @@ export function ShowcaseProvider({ children }) {
   }, []);
   const openPosterStudio = useCallback((spotId = null) => {
     const validId = spotId && spotsById.has(spotId) ? spotId : null;
+    setCommandPaletteOpen(false);
     setActiveSpotId(null);
+    setTripFinderOpen(false);
     setPosterStudioState({ open: true, spotId: validId });
   }, []);
   const closePosterStudio = useCallback(() => {

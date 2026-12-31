@@ -263,6 +263,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
 
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (document.querySelector('[data-command-palette]')) return;
       if (e.key === 'Escape') {
         e.stopPropagation();
         handleAnimatedClose();

@@ -43,14 +43,22 @@ export function useLenis() {
     });
 
     let lastWidth = window.innerWidth;
+    let lastHeight = window.innerHeight;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
     let resizeTimer = null;
     const onResize = () => {
-      if (Math.abs(window.innerWidth - lastWidth) < 2) return;
-      lastWidth = window.innerWidth;
+      const nextWidth = window.innerWidth;
+      const nextHeight = window.innerHeight;
+      const dw = Math.abs(nextWidth - lastWidth);
+      const dh = Math.abs(nextHeight - lastHeight);
+      if (dw < 2 && (isCoarsePointer ? dh < 90 : dh < 2)) return;
+      lastWidth = nextWidth;
+      lastHeight = nextHeight;
       if (resizeTimer) window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         lenis.resize?.();
         ScrollTrigger.refresh();
+        window.dispatchEvent(new Event('db:viewport-resize'));
       }, 150);
     };
     window.addEventListener('resize', onResize, { passive: true });

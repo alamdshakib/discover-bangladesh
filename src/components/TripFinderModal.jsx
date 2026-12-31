@@ -393,7 +393,13 @@ function TripFinderDialog({ onClose }) {
     closeBtnRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (e) => {
-      if (document.querySelector('[data-command-palette], [data-spot-detail], [data-cinema-lightbox]')) return;
+      if (
+        document.querySelector(
+          '[data-command-palette], [data-spot-detail], [data-poster-studio], [data-cinema-lightbox]'
+        )
+      ) {
+        return;
+      }
       if (e.key === 'Escape') {
         e.preventDefault();
         requestClose();

@@ -1113,6 +1113,7 @@ export function BangladeshReliefMap3D({
 
     let sizeW = width0;
     let sizeH = height0;
+    let resizeShadowTimer = 0;
     const ro = new ResizeObserver((entries) => {
       const r = entries[0]?.contentRect;
       if (!r || r.width < 1 || r.height < 1) return;
@@ -1122,8 +1123,22 @@ export function BangladeshReliefMap3D({
       camera.updateProjectionMatrix();
       renderer.setSize(sizeW, sizeH);
       refreshCanvasRect();
+      syncDivisionLabels(sizeW, sizeH);
+      if (resizeShadowTimer) window.clearTimeout(resizeShadowTimer);
+      resizeShadowTimer = window.setTimeout(() => {
+        if (!st.contextLost && st.renderer) {
+          st.renderer.shadowMap.needsUpdate = true;
+          st.renderer.render(scene, camera);
+        }
+      }, 150);
     });
     ro.observe(container);
+
+    const onViewportResize = () => {
+      refreshCanvasRect();
+      syncDivisionLabels(sizeW, sizeH);
+    };
+    window.addEventListener('db:viewport-resize', onViewportResize);
 
     let rafId = 0;
     let prevTs = performance.now();
@@ -1247,8 +1262,10 @@ export function BangladeshReliefMap3D({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       if (raycastRafId) window.cancelAnimationFrame(raycastRafId);
+      if (resizeShadowTimer) window.clearTimeout(resizeShadowTimer);
       io.disconnect();
       ro.disconnect();
+      window.removeEventListener('db:viewport-resize', onViewportResize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
 
       domCanvas.removeEventListener('pointerenter', onPointerEnter);

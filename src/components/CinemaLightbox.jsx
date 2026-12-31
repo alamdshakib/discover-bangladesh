@@ -188,6 +188,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
     closeBtnRef.current?.focus({ preventScroll: true });
 
     const onKey = (e) => {
+      if (document.querySelector('[data-command-palette]')) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();

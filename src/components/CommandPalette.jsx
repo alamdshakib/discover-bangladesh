@@ -376,9 +376,9 @@ function CommandPaletteDialog({ onClose }) {
         requestClose();
       }
     };
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
     return () => {
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
       if (prevFocus instanceof HTMLElement && prevFocus.isConnected) {
         prevFocus.focus({ preventScroll: true });
       }
@@ -388,7 +388,7 @@ function CommandPaletteDialog({ onClose }) {
   return (
     <div
       data-command-palette
-      className="fixed inset-0 z-[90] flex items-start justify-center px-3 pt-14 sm:px-5 sm:pt-[11vh]"
+      className="fixed inset-0 z-[108] flex items-start justify-center px-3 pt-14 sm:px-5 sm:pt-[11vh]"
     >
       <div
         ref={backdropRef}

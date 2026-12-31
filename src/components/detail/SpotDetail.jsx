@@ -565,6 +565,7 @@ function DetailDialog() {
 
     const onKey = (e) => {
       if (lightboxOpenRef.current) return;
+      if (document.querySelector('[data-command-palette], [data-poster-studio]')) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
