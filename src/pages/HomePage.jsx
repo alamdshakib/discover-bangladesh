@@ -1,4 +1,5 @@
 import {
+  AtmosphereCurtain,
   BengalPortal,
   EditorialStatement,
   FourRealmsShowcase,
@@ -36,6 +37,7 @@ export function HomePage() {
       <ReelCinemaStage />
       <SectionDivider index="SEC. 01" label="FOUR REALMS" meta="04 LANDSCAPES · BENGAL" />
       <FourRealmsShowcase />
+      <AtmosphereCurtain />
       <StatsStrip />
       <KineticMarquee />
       <EditorialStatement />
