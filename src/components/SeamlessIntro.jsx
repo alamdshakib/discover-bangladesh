@@ -50,7 +50,7 @@ function waitForActiveHeroVideoReady() {
  *   smoothly off-screen (`yPercent: -100` / `+100`, `expo.inOut`), handing momentum (`-=0.45`)
  *   directly into Navbar + Hero over the exact same uninterrupted live video.
  */
-export function SeamlessIntro() {
+export function SeamlessIntro({ onIntroStart, onIntroComplete }) {
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined') return false;
     const shouldPlay = !window.matchMedia(MEDIA.reduceMotion).matches;
@@ -118,11 +118,13 @@ export function SeamlessIntro() {
     window.__dbIntroState = 'done';
     window.__dbIntroDone = true;
     setScrollLocked(false);
+    document.documentElement.removeAttribute('data-intro-active');
+    onIntroComplete?.();
     queueMicrotask(() => {
       window.dispatchEvent(new CustomEvent('db:intro-done'));
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
     });
-  }, [fireReveal]);
+  }, [fireReveal, onIntroComplete]);
 
   const finishIntro = useCallback(() => {
     if (exitedRef.current) return;
@@ -152,6 +154,7 @@ export function SeamlessIntro() {
       window.__dbIntroRevealed = false;
       window.__dbIntroDone = false;
       document.documentElement.setAttribute('data-intro-active', 'true');
+      onIntroStart?.();
 
       setScrollLocked(true);
       setReadyToPlay(true);
@@ -161,7 +164,7 @@ export function SeamlessIntro() {
 
     window.addEventListener('db:intro-replay', onReplay);
     return () => window.removeEventListener('db:intro-replay', onReplay);
-  }, []);
+  }, [onIntroStart]);
 
   useEffect(() => {
     if (!visible) fireHandoff();
@@ -196,7 +199,6 @@ export function SeamlessIntro() {
     const skipBtn = root.querySelector('[data-intro-skip]');
 
     firePart();
-    fireReveal();
 
     const skipTl = gsap.timeline({
       onComplete: () => {
@@ -210,7 +212,7 @@ export function SeamlessIntro() {
       .to([shutterTop, shutterBottom], { scaleY: 0, duration: 0.22, ease: 'power3.out' }, 0)
       .to(barTop, { yPercent: -100, duration: 0.32, ease: 'power3.inOut' }, 0)
       .to(barBottom, { yPercent: 100, duration: 0.32, ease: 'power3.inOut' }, 0);
-  }, [firePart, fireReveal, finishIntro]);
+  }, [firePart, finishIntro]);
 
   useEffect(() => {
     if (!visible) return undefined;
@@ -426,9 +428,6 @@ export function SeamlessIntro() {
         },
         retractAt
       );
-
-      // Momentum handoff ("-=0.45") directly into live Navbar & Hero over continuing video
-      tl.call(fireReveal, null, retractAt + retractDuration - 0.45);
     }, rootRef);
 
     return () => {
@@ -436,7 +435,7 @@ export function SeamlessIntro() {
       tlRef.current = null;
       ctx.revert();
     };
-  }, [visible, readyToPlay, replayNonce, fireAperture, firePart, fireReveal, finishIntro]);
+  }, [visible, readyToPlay, replayNonce, fireAperture, firePart, finishIntro]);
 
   if (!visible) return null;
 
@@ -446,7 +445,7 @@ export function SeamlessIntro() {
       data-seamless-intro
       data-intro-mode="anamorphic-cinema"
       role="presentation"
-      className="pointer-events-auto fixed inset-0 z-[95] overflow-hidden select-none"
+      className="pointer-events-auto fixed inset-0 z-[95] isolate overflow-hidden select-none"
     >
       {/* Subtle radial center scrim over the live Hero video for crisp film title legibility */}
       <div

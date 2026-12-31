@@ -333,6 +333,13 @@ html[data-intro-active="true"] [data-hero-canvas-melt] {
   opacity: 0 !important;
 }
 
+/* Synchronous pre-paint guard: keep all Hero foreground UI strictly hidden while intro plays */
+html[data-intro-active="true"] [data-hero-foreground-ui] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* [Micro-Craft #4] Focus Isolation via Neighbor Dimming */
 @media (hover: hover) and (pointer: fine) {
   .editorial-focus-grid .editorial-focus-item {

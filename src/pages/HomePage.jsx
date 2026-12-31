@@ -29,10 +29,10 @@ function SectionDivider({ index, label, meta }) {
   );
 }
 
-export function HomePage() {
+export function HomePage({ introComplete = true }) {
   return (
     <>
-      <ReelCinemaStage />
+      <ReelCinemaStage introComplete={introComplete} />
       <SectionDivider index="SEC. 01" label="FOUR REALMS" meta="04 LANDSCAPES · BENGAL" />
       <FourRealmsShowcase />
       <StatsStrip />

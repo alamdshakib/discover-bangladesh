@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import {
   BookSpineHead,
   ChapterAtmosphere,
@@ -15,6 +15,7 @@ import {
 import { ShowcaseProvider } from '@context/ShowcaseProvider.jsx';
 import { useLenis, useShowcase } from '@hooks';
 import { HomePage } from '@pages';
+import { MEDIA } from '@animations';
 import { SectionErrorBoundary } from './components/SectionErrorBoundary.jsx';
 
 const JourneyDrawer = lazy(() =>
@@ -72,6 +73,11 @@ function AppOverlays() {
 
 export default function App() {
   useLenis();
+  const [introComplete, setIntroComplete] = useState(() =>
+    typeof window === 'undefined' ? true : window.matchMedia(MEDIA.reduceMotion).matches
+  );
+  const handleIntroStart = useCallback(() => setIntroComplete(false), []);
+  const handleIntroComplete = useCallback(() => setIntroComplete(true), []);
 
   return (
     <ShowcaseProvider>
@@ -83,7 +89,10 @@ export default function App() {
           '--chapter-glow': 'rgba(45, 90, 61, 0.12)',
         }}
       >
-        <SeamlessIntro />
+        <SeamlessIntro
+          onIntroStart={handleIntroStart}
+          onIntroComplete={handleIntroComplete}
+        />
         <GlobalMotion />
         <EditorialCursor />
         <ChapterAtmosphere />
@@ -91,7 +100,7 @@ export default function App() {
         <BookSpineHead />
         <Navbar />
         <main className="relative z-10 bg-canvas transition-colors duration-[900ms] ease-out">
-          <HomePage />
+          <HomePage introComplete={introComplete} />
         </main>
         <Footer />
         <ScrollCompassHUD />

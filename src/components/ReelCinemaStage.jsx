@@ -139,8 +139,9 @@ const HeroMobileClockTelemetry = memo(function HeroMobileClockTelemetry({ active
  *   numeric-proxy horizontal `clip-path` wipe across iconic Bangladesh photography on hover/focus,
  *   pair with the floating circular cursor badge (`↗ Explore Hills`), and Lenis-scroll on click.
  */
-export function ReelCinemaStage() {
+export function ReelCinemaStage({ introComplete = true }) {
   const { spots, viewMode, setViewMode, openSpot, openTripFinder, journeySpots } = useShowcase();
+  const fgHiddenClass = introComplete ? '' : 'opacity-0 invisible pointer-events-none';
 
   const rootRef = useRef(null);
   const pinStageRef = useRef(null);
@@ -593,14 +594,12 @@ export function ReelCinemaStage() {
         const failsafeId = window.setTimeout(runArrival, 5400);
         window.addEventListener('db:intro-aperture', runApertureScale, { once: true });
         window.addEventListener('db:intro-part', runPartScale, { once: true });
-        window.addEventListener('db:intro-reveal', runArrival, { once: true });
         window.addEventListener('db:intro-done', runArrival, { once: true });
 
         introCleanup = () => {
           window.clearTimeout(failsafeId);
           window.removeEventListener('db:intro-aperture', runApertureScale);
           window.removeEventListener('db:intro-part', runPartScale);
-          window.removeEventListener('db:intro-reveal', runArrival);
           window.removeEventListener('db:intro-done', runArrival);
         };
       }
@@ -1119,8 +1118,9 @@ export function ReelCinemaStage() {
           {/* TOP TELEMETRY METADATA PLANE */}
           <div
             ref={metaParallaxRef}
+            data-hero-foreground-ui
             data-hero-arrival-fade
-            className="pointer-events-none absolute inset-x-8 top-[82px] z-30 flex items-baseline justify-between gap-4 font-mono text-[10px] font-medium tracking-[0.18em] text-white/75 uppercase tabular-nums will-change-transform sm:inset-x-14 sm:text-[11px]"
+            className={`pointer-events-none absolute inset-x-8 top-[82px] z-30 flex items-baseline justify-between gap-4 font-mono text-[10px] font-medium tracking-[0.18em] text-white/75 uppercase tabular-nums will-change-transform sm:inset-x-14 sm:text-[11px] ${fgHiddenClass}`}
           >
             <div data-hero-top-coords className="flex items-baseline gap-2.5 tabular-nums">
               <span className="text-white/95">Visual Archive · 2026</span>
@@ -1136,7 +1136,8 @@ export function ReelCinemaStage() {
           {/* RESTING STAGE: MONUMENTAL EDITORIAL MANIFESTO & ARCHITECTURAL ACTIONS */}
           <div
             ref={typeParallaxRef}
-            className="relative z-20 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-center px-8 pt-16 pb-40 will-change-transform sm:px-14"
+            data-hero-foreground-ui
+            className={`relative z-20 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-center px-8 pt-16 pb-40 will-change-transform sm:px-14 ${fgHiddenClass}`}
           >
             <div className="max-w-[1260px]">
               {/* Interactive Multi-Line Architectural Manifesto */}
@@ -1178,6 +1179,7 @@ export function ReelCinemaStage() {
                 className="mt-8 will-change-transform sm:mt-10"
               >
                 <div
+                  data-hero-arrival-fade
                   className="flex flex-wrap items-end justify-between gap-6 border-t border-white/15 pt-5 will-change-transform sm:pt-6"
                 >
                 <div data-hero-line-mask className="overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.15em] -my-[0.15em]">
@@ -1225,8 +1227,9 @@ export function ReelCinemaStage() {
           {/* HERO ARCHITECTURAL TELEMETRY STRIP & MINIMAL 1px×36px SCROLL HAIRLINE */}
           <div
             data-hero-telemetry-strip
+            data-hero-foreground-ui
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-[114px] z-[24] will-change-transform sm:bottom-[122px]"
+            className={`pointer-events-none absolute inset-x-0 bottom-[114px] z-[24] will-change-transform sm:bottom-[122px] ${fgHiddenClass}`}
           >
             <div
               data-hero-arrival-fade
@@ -1243,9 +1246,10 @@ export function ReelCinemaStage() {
           {/* INTERACTIVE 4-SCENE LIVE FILMSTRIP DOCK + LOCATION CAPTION */}
           <div
             data-hero-filmstrip-dock
+            data-hero-foreground-ui
             className={`absolute inset-x-0 z-30 transition-[bottom] duration-300 will-change-transform ${
               hasJourneyDock ? 'bottom-20 sm:bottom-24' : 'bottom-10 sm:bottom-11'
-            }`}
+            } ${fgHiddenClass}`}
           >
             <div data-hero-arrival-fade className="mx-auto flex max-w-[1600px] items-end justify-between gap-6 border-t border-white/[0.1] px-8 pt-3.5 will-change-transform sm:px-14 lg:pr-28">
               {/* Quiet Live Location Caption (obsidian pill keeps contrast crisp above Light Mode canvas melt) */}
@@ -1375,17 +1379,20 @@ export function ReelCinemaStage() {
           {/* BOTTOM HAIRLINE PROGRESS BAR (theme-aware over Light/Dark atmospheric melt floor) */}
           <div
             data-reel-scrubber
-            className={`pointer-events-none absolute inset-x-0 z-30 ${hasJourneyDock ? 'bottom-14 sm:bottom-16' : 'bottom-0'}`}
+            data-hero-foreground-ui
+            className={`pointer-events-none absolute inset-x-0 z-30 ${hasJourneyDock ? 'bottom-14 sm:bottom-16' : 'bottom-0'} ${fgHiddenClass}`}
           >
-            <div className="mx-auto flex max-w-[1600px] items-baseline justify-between gap-4 px-8 pb-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-ink/75 uppercase tabular-nums dark:text-white/60 sm:px-14">
-              <span ref={actLabelRef}>01 MANIFESTO</span>
-              <span ref={pctRef} className="tabular-nums">00%</span>
-            </div>
-            <div className="h-[2px] w-full bg-ink/15 dark:bg-white/15">
-              <div
-                ref={progressFillRef}
-                className="h-full w-full origin-left scale-x-0 bg-ink will-change-transform dark:bg-white"
-              />
+            <div data-hero-arrival-fade className="will-change-transform">
+              <div className="mx-auto flex max-w-[1600px] items-baseline justify-between gap-4 px-8 pb-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-ink/75 uppercase tabular-nums dark:text-white/60 sm:px-14">
+                <span ref={actLabelRef}>01 MANIFESTO</span>
+                <span ref={pctRef} className="tabular-nums">00%</span>
+              </div>
+              <div className="h-[2px] w-full bg-ink/15 dark:bg-white/15">
+                <div
+                  ref={progressFillRef}
+                  className="h-full w-full origin-left scale-x-0 bg-ink will-change-transform dark:bg-white"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -1489,15 +1496,19 @@ export function ReelCinemaStage() {
 
           {/* Mobile Top Telemetry */}
           <div
+            data-hero-foreground-ui
             data-hero-arrival-fade
-            className="pointer-events-none relative z-10 flex items-center justify-between border-t border-white/15 pt-3 font-mono text-[10px] font-medium tracking-[0.15em] text-white/75 uppercase tabular-nums"
+            className={`pointer-events-none relative z-10 flex items-center justify-between border-t border-white/15 pt-3 font-mono text-[10px] font-medium tracking-[0.15em] text-white/75 uppercase tabular-nums ${fgHiddenClass}`}
           >
             <span>Visual Archive · 2026</span>
             <HeroMobileClockTelemetry activeSpot={activeScene?.spot} />
           </div>
 
           {/* Mobile Editorial Manifesto + CTAs */}
-          <div className="relative z-10 my-auto py-6">
+          <div
+            data-hero-foreground-ui
+            className={`relative z-10 my-auto py-6 ${fgHiddenClass}`}
+          >
             <div
               className="font-display leading-[1.15] font-semibold tracking-[-0.025em]"
               style={{ fontSize: 'clamp(2.05rem, 9.2vw, 3.2rem)' }}
@@ -1554,7 +1565,11 @@ export function ReelCinemaStage() {
           </div>
 
           {/* Mobile 4-Scene Filmstrip Dock */}
-          <div data-hero-arrival-fade className="relative z-10 space-y-2.5 border-t border-white/[0.1] pt-3 will-change-transform">
+          <div
+            data-hero-foreground-ui
+            data-hero-arrival-fade
+            className={`relative z-10 space-y-2.5 border-t border-white/[0.1] pt-3 will-change-transform ${fgHiddenClass}`}
+          >
             <p
               data-hero-scene-caption-mobile
               className="truncate font-mono text-[10px] font-medium tracking-[0.14em] text-[#FAF9F6]/85 uppercase tabular-nums"
