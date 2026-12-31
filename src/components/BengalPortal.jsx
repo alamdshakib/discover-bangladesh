@@ -163,7 +163,7 @@ export function BengalPortal() {
 
           <h2
             data-portal-copy
-            className="mt-4 pb-[0.15em] -mb-[0.15em] font-display leading-[1.12] font-bold tracking-[-0.04em] text-white will-change-transform"
+            className="mt-4 pb-[0.15em] -mb-[0.15em] font-display leading-[1.14] font-bold tracking-[-0.025em] text-white will-change-transform"
             style={{
               fontSize: 'clamp(2.2rem, 5.5vw, 4.9rem)',
               textShadow: '0 12px 36px rgba(10, 10, 11, 0.72)',

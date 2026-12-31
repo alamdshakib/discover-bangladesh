@@ -310,7 +310,7 @@ export function Footer() {
           <div
             data-footer-mask
             onPointerLeave={() => setHoveredIdx(null)}
-            className="relative z-[10] overflow-visible px-1 pt-7"
+            className="relative z-[10] overflow-visible px-2 pt-7"
           >
             <div
               className="flex w-full items-end justify-between pb-8 font-display leading-[1.15] font-bold tracking-tight select-none [perspective:800px]"

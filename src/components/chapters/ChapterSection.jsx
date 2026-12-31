@@ -136,6 +136,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
       }
 
       if (headlineMasks.length > 0) {
+        const maskWrappers = banner.querySelectorAll('[data-chapter-mask]');
         detailsTl.fromTo(
           headlineMasks,
           { yPercent: 110, opacity: 0 },
@@ -147,6 +148,11 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
             ease: 'expo.out',
             immediateRender: false,
             clearProps: 'transform,opacity',
+            onComplete: () => {
+              maskWrappers.forEach((el) => {
+                el.style.overflow = 'visible';
+              });
+            },
           },
           0.06
         );
@@ -428,7 +434,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
         >
           <span
             data-chapter-watermark={chapter.category.toLowerCase()}
-            className="font-display leading-[1.12] font-black tracking-[-0.04em] whitespace-nowrap text-transparent uppercase opacity-[0.04] will-change-transform [-webkit-text-stroke:1.75px_#0f172a] dark:opacity-[0.05] dark:[-webkit-text-stroke:1.75px_#ffffff]"
+            className="px-[0.1em] font-display leading-[1.12] font-black tracking-[-0.02em] whitespace-nowrap text-transparent uppercase opacity-[0.04] will-change-transform [-webkit-text-stroke:1.75px_#0f172a] dark:opacity-[0.05] dark:[-webkit-text-stroke:1.75px_#ffffff]"
             style={{ fontSize: 'clamp(6.5rem, 22vw, 22rem)' }}
           >
             {chapter.title}

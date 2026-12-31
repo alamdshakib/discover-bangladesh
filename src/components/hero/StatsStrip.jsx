@@ -117,7 +117,7 @@ export const StatsStrip = memo(function StatsStrip() {
 
             <div>
               <p
-                className="font-display leading-[1.12] font-semibold tracking-[-0.04em] text-ink tabular-nums dark:text-[#FAF9F6]"
+                className="font-display leading-[1.14] font-semibold tracking-[-0.025em] text-ink tabular-nums dark:text-[#FAF9F6]"
                 style={{ fontSize: 'clamp(2.6rem, 5.4vw, 4.5rem)' }}
               >
                 <span data-count={stat.value}>{String(stat.value).padStart(2, '0')}</span>

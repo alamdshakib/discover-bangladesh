@@ -502,6 +502,7 @@ export function ReelCinemaStage() {
       const scopeContainer = isDesktopNow ? pinStageRef.current : mobileWrapRef.current;
       const introScaleEls = (scopeContainer || root).querySelectorAll('[data-hero-intro-scale]');
       const manifestoLines = (scopeContainer || root).querySelectorAll('[data-hero-manifesto-line]');
+      const lineMasks = (scopeContainer || root).querySelectorAll('[data-hero-line-mask]');
       const fades = (scopeContainer || root).querySelectorAll('[data-hero-arrival-fade]');
 
       const isPlaying = window.__dbIntroState === 'playing' || introReplayTick > 0;
@@ -514,6 +515,9 @@ export function ReelCinemaStage() {
         gsap.set(introScaleEls, { scale: 1.0385, opacity: 0.65, force3D: true });
       }
       if (shouldWaitReveal && (manifestoLines.length > 0 || fades.length > 0)) {
+        lineMasks.forEach((el) => {
+          el.style.overflow = 'hidden';
+        });
         gsap.set(manifestoLines, { yPercent: 108, opacity: 0, force3D: true });
         gsap.set(fades, { y: 14, opacity: 0, force3D: true });
       }
@@ -563,6 +567,11 @@ export function ReelCinemaStage() {
             force3D: true,
             overwrite: 'auto',
             clearProps: 'transform,opacity',
+            onComplete: () => {
+              lineMasks.forEach((el) => {
+                el.style.overflow = 'visible';
+              });
+            },
           });
         }
         if (fades.length > 0) {
@@ -1054,13 +1063,13 @@ export function ReelCinemaStage() {
               </p>
 
               <h2
-                className="mt-4 font-display leading-[1.14] font-bold tracking-[-0.035em] text-white"
+                className="mt-4 font-display leading-[1.15] font-bold tracking-[-0.025em] text-white"
                 style={{ fontSize: 'clamp(2.2rem, 4.9vw, 4.35rem)' }}
               >
                 {STATEMENT_WORDS.map((word, idx) => (
                   <span
                     key={word}
-                    className="mr-[0.26em] inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em] last:mr-0"
+                    className="mr-[0.26em] inline-block overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em] last:mr-0"
                   >
                     <span
                       data-hero-statement-word={idx}
@@ -1102,10 +1111,10 @@ export function ReelCinemaStage() {
               {/* Interactive Multi-Line Architectural Manifesto */}
               <div
                 data-hero-manifesto-wrap
-                className="font-display leading-[1.13] font-semibold tracking-[-0.038em] will-change-transform"
+                className="font-display leading-[1.15] font-semibold tracking-[-0.025em] will-change-transform"
                 style={{ fontSize: 'clamp(2.45rem, 5.5vw, 5.35rem)' }}
               >
-                <div className="overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
+                <div data-hero-line-mask className="overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em]">
                   <div data-hero-manifesto-line className="will-change-transform">
                     <span className="text-[#FAF9F6]">Discover</span>{' '}
                     <span className="text-white/50">the</span>{' '}
@@ -1113,7 +1122,7 @@ export function ReelCinemaStage() {
                   </div>
                 </div>
 
-                <div className="overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em]">
+                <div data-hero-line-mask className="overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em]">
                   <div data-hero-manifesto-line className="will-change-transform">
                     {renderRealmNoun(1, 'dsk', <span className="text-white/50">,</span>)}{' '}
                     {renderRealmNoun(2, 'dsk')}{' '}
@@ -1122,7 +1131,7 @@ export function ReelCinemaStage() {
                   </div>
                 </div>
 
-                <div className="overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em]">
+                <div data-hero-line-mask className="overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em]">
                   <div data-hero-manifesto-line className="will-change-transform">
                     <span className="text-white/50">of</span>{' '}
                     <span className="text-[#FAF9F6]">Bangladesh.</span>
@@ -1425,10 +1434,10 @@ export function ReelCinemaStage() {
           {/* Mobile Editorial Manifesto + CTAs */}
           <div className="relative z-10 my-auto py-6">
             <div
-              className="font-display leading-[1.14] font-semibold tracking-[-0.035em]"
+              className="font-display leading-[1.15] font-semibold tracking-[-0.025em]"
               style={{ fontSize: 'clamp(2.05rem, 9.2vw, 3.2rem)' }}
             >
-              <div className="overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
+              <div data-hero-line-mask className="overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em]">
                 <div data-hero-manifesto-line className="will-change-transform">
                   <span className="text-[#FAF9F6]">Discover</span>{' '}
                   <span className="text-white/50">the</span>{' '}
@@ -1436,7 +1445,7 @@ export function ReelCinemaStage() {
                 </div>
               </div>
 
-              <div className="overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
+              <div data-hero-line-mask className="overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em]">
                 <div data-hero-manifesto-line className="will-change-transform">
                   {renderRealmNoun(1, 'mob', <span className="text-white/50">,</span>)}{' '}
                   {renderRealmNoun(2, 'mob')} <span className="text-white/50">&amp;</span>{' '}
@@ -1444,7 +1453,7 @@ export function ReelCinemaStage() {
                 </div>
               </div>
 
-              <div className="overflow-hidden pt-[0.04em] pb-[0.18em] -mb-[0.18em]">
+              <div data-hero-line-mask className="overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.14em] -my-[0.14em]">
                 <div data-hero-manifesto-line className="will-change-transform">
                   <span className="text-white/50">of</span>{' '}
                   <span className="text-[#FAF9F6]">Bangladesh.</span>

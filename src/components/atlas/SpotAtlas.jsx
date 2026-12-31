@@ -214,7 +214,7 @@ export function SpotAtlas() {
           <h2
             id="atlas-title"
             data-atlas-reveal
-            className="mt-4 pb-[0.16em] -mb-[0.16em] font-display leading-[1.14] font-bold tracking-[-0.04em] text-ink transition-colors duration-300 will-change-transform dark:text-stone-100"
+            className="mt-4 pb-[0.16em] -mb-[0.16em] font-display leading-[1.15] font-bold tracking-[-0.025em] text-ink transition-colors duration-300 will-change-transform dark:text-stone-100"
             style={{ fontSize: 'clamp(2rem, 5vw, 4.5rem)' }}
           >
             Coordinate Atlas

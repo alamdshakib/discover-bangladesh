@@ -481,10 +481,10 @@ export function SixSeasonsShowcase() {
             <h2
               id="six-seasons-heading"
               data-seasons-reveal
-              className="mt-2 font-display text-3xl leading-[1.18] font-bold tracking-[-0.03em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-stone-100 sm:text-4xl lg:text-[2.75rem]"
+              className="mt-2 font-display text-3xl leading-[1.18] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-stone-100 sm:text-4xl lg:text-[2.75rem]"
             >
               <span
-                className="font-semibold"
+                className="inline-block px-[0.06em] -mx-[0.06em] font-semibold tracking-normal"
                 style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
               >
                 ষড়ঋতু
@@ -526,7 +526,7 @@ export function SixSeasonsShowcase() {
               >
                 <span className="font-mono text-[10px] opacity-70 tabular-nums">{season.number}</span>
                 <span
-                  className="leading-[1.35] font-semibold"
+                  className="py-[0.06em] leading-[1.4] font-semibold tracking-normal"
                   style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
                 >
                   {season.bengali}
@@ -583,7 +583,7 @@ export function SixSeasonsShowcase() {
                         {season.number}
                       </span>
                       <span
-                        className="text-xl leading-[1.4] pb-0.5 font-semibold"
+                        className="py-[0.08em] text-xl leading-[1.4] font-semibold tracking-normal"
                         style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
                       >
                         {season.bengali}

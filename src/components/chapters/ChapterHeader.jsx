@@ -273,12 +273,15 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
 
       <div className="relative mt-7 flex flex-col gap-6 lg:mt-10 lg:flex-row lg:items-end lg:justify-between">
         <div className="relative">
-          <h2 className="flex items-end gap-2.5 font-display sm:gap-5">
+          <h2 className="flex items-end gap-4 font-display sm:gap-6">
             <span data-chapter-number-scrub className="inline-block will-change-transform">
-              <span className="inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
+              <span
+                data-chapter-mask
+                className="inline-block overflow-hidden px-[0.15em] -mx-[0.15em] py-[0.14em] -my-[0.14em]"
+              >
                 <span
                   data-chapter-number
-                  className="block leading-[1.12] font-bold tracking-[-0.05em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.55)] will-change-transform"
+                  className="block leading-[1.14] font-bold tracking-[-0.02em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.55)] will-change-transform"
                   style={{ fontSize: 'clamp(2.5rem, 9.5vw, 9.5rem)' }}
                 >
                   {chapter.number}
@@ -289,10 +292,13 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
               data-chapter-title-scrub
               className="inline-block will-change-transform"
             >
-              <span className="inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em]">
+              <span
+                data-chapter-mask
+                className="inline-block overflow-hidden px-[0.12em] -mx-[0.12em] py-[0.14em] -my-[0.14em]"
+              >
                 <span
                   data-chapter-title
-                  className="block leading-[1.12] font-bold tracking-[-0.045em] will-change-transform"
+                  className="block leading-[1.14] font-bold tracking-[-0.025em] will-change-transform"
                   style={{ fontSize: 'clamp(2.5rem, 9.5vw, 9.5rem)' }}
                 >
                   {chapter.title}
@@ -305,7 +311,11 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
         <div data-chapter-desc className="max-w-md will-change-transform lg:pb-2">
           <p className="flex flex-wrap gap-x-1.5 text-[11px] font-semibold tracking-[0.22em] text-white/60 uppercase">
             {kickerWords.map((word, idx) => (
-              <span key={`${word}-${idx}`} className="inline-block overflow-hidden">
+              <span
+                key={`${word}-${idx}`}
+                data-chapter-mask
+                className="inline-block overflow-hidden px-[0.08em] -mx-[0.08em] py-[0.12em] -my-[0.12em]"
+              >
                 <span data-chapter-word className="inline-block will-change-transform">
                   {word}
                 </span>

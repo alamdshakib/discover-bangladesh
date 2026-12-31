@@ -489,7 +489,7 @@ export function SeamlessIntro() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[4] flex flex-col items-center justify-center px-6 text-center will-change-transform"
       >
-        <div className="overflow-hidden pb-[0.16em] -mb-[0.16em]">
+        <div className="overflow-hidden px-[0.12em] -mx-[0.12em] py-[0.14em] -my-[0.14em]">
           <p
             data-intro-line
             className="font-sans text-[11px] font-medium leading-[1.15] tracking-[0.32em] text-[#F5F5F4]/75 uppercase will-change-transform"
@@ -498,7 +498,7 @@ export function SeamlessIntro() {
           </p>
         </div>
 
-        <div className="mt-3 overflow-hidden pb-[0.16em] -mb-[0.16em] sm:mt-4">
+        <div className="mt-3 overflow-hidden px-[0.12em] -mx-[0.12em] py-[0.14em] -my-[0.14em] sm:mt-4">
           <p
             data-intro-line
             data-intro-title
@@ -509,10 +509,10 @@ export function SeamlessIntro() {
           </p>
         </div>
 
-        <div className="mt-2.5 overflow-hidden pb-[0.22em] -mb-[0.22em] sm:mt-3.5">
+        <div className="mt-2.5 overflow-hidden px-[0.12em] -mx-[0.12em] py-[0.18em] -my-[0.18em] sm:mt-3.5">
           <p
             data-intro-line
-            className="text-lg leading-[1.35] font-medium tracking-[0.08em] text-[#F5F5F4]/85 will-change-transform sm:text-xl md:text-2xl"
+            className="text-lg leading-[1.4] font-medium tracking-normal text-[#F5F5F4]/85 will-change-transform sm:text-xl md:text-2xl"
             style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
           >
             বাংলাদেশ

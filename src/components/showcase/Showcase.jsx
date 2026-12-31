@@ -87,6 +87,7 @@ export function Showcase() {
       const title = headerEl.querySelector('[data-showcase-title]');
 
       if (words.length > 0) {
+        const wordMasks = headerEl.querySelectorAll('[data-showcase-mask]');
         gsap.fromTo(
           words,
           { yPercent: 105, opacity: 0 },
@@ -98,6 +99,11 @@ export function Showcase() {
             ease: 'power4.out',
             immediateRender: false,
             clearProps: 'transform,opacity',
+            onComplete: () => {
+              wordMasks.forEach((el) => {
+                el.style.overflow = 'visible';
+              });
+            },
             scrollTrigger: {
               trigger: headerEl,
               start: 'top 88%',
@@ -124,8 +130,8 @@ export function Showcase() {
       if (title) {
         scrubTl.fromTo(
           title,
-          { x: 18, letterSpacing: '-0.055em' },
-          { x: 0, letterSpacing: '-0.025em', immediateRender: false },
+          { x: 18, letterSpacing: '-0.03em' },
+          { x: 0, letterSpacing: '-0.015em', immediateRender: false },
           0
         );
       }
@@ -261,13 +267,14 @@ export function Showcase() {
             </p>
             <h2
               data-showcase-title
-              className="mt-2 font-display leading-[1.14] font-bold tracking-[-0.04em] text-ink transition-colors duration-300 will-change-transform dark:text-stone-100"
+              className="mt-2 font-display leading-[1.15] font-bold tracking-[-0.025em] text-ink transition-colors duration-300 will-change-transform dark:text-stone-100"
               style={{ fontSize: 'clamp(2.4rem, 6vw, 5.25rem)' }}
             >
               {titleWords.map((word, idx) => (
                 <span
                   key={`${word}-${idx}`}
-                  className="inline-block overflow-hidden pt-[0.04em] pb-[0.16em] -mb-[0.16em] align-bottom"
+                  data-showcase-mask
+                  className="inline-block overflow-hidden px-[0.1em] -mx-[0.1em] py-[0.14em] -my-[0.14em] align-bottom"
                 >
                   <span data-showcase-word className="inline-block will-change-transform">
                     {word}
