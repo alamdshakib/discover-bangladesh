@@ -648,6 +648,7 @@ export function BangladeshReliefMap3D({
   journeySpots = [],
   showJourneyRoute = false,
   journeyMetrics = null,
+  routeFocusTick = 0,
   onSelectSpot,
   onOpenSpot,
 }) {
@@ -708,6 +709,7 @@ export function BangladeshReliefMap3D({
   const hasInitializedFlyRef = useRef(false);
   const prevCategoryRef = useRef(activeCategory);
   const prevFocusIdRef = useRef(focusSpot?.id ?? null);
+  const prevRouteFocusTickRef = useRef(0);
 
   const callbacksRef = useRef({ onSelectSpot, onOpenSpot });
   useEffect(() => {
@@ -1551,15 +1553,28 @@ export function BangladeshReliefMap3D({
       st.focusRingMat.color.setHex(focusPinHex);
     }
 
-    // [Upgrade #1] Cinematic GSAP Camera Fly-To on category filter or pin/spot selection
+    // [Upgrade #1] Cinematic GSAP Camera Fly-To on category filter, pin/spot selection, or journey route jump
     const categoryChanged = prevCategoryRef.current !== activeCategory;
     const focusChanged = prevFocusIdRef.current !== (focusSpot?.id ?? null);
+    const routeTickChanged = routeFocusTick !== prevRouteFocusTickRef.current;
     if (!hasInitializedFlyRef.current) {
       hasInitializedFlyRef.current = true;
       prevCategoryRef.current = activeCategory;
       prevFocusIdRef.current = focusSpot?.id ?? null;
+      prevRouteFocusTickRef.current = routeFocusTick;
     } else {
-      if (categoryChanged) {
+      if (routeTickChanged && focusedPin) {
+        st.stopAutoRotate?.();
+        const { x, y, z } = focusedPin.worldPos;
+        st.flyToCamera?.({
+          theta: Math.max(-0.85, Math.min(0.65, -x * 0.14 - 0.18)),
+          phi: 0.78,
+          radius: 9.2,
+          lookX: x * 0.72,
+          lookY: y * 0.65 + 0.14,
+          lookZ: z * 0.72,
+        });
+      } else if (categoryChanged) {
         st.stopAutoRotate?.();
         const targetPose = activeCategory
           ? (CATEGORY_CAMERA_PRESETS[activeCategory] ?? DEFAULT_CAMERA)
@@ -1579,6 +1594,7 @@ export function BangladeshReliefMap3D({
       }
       prevCategoryRef.current = activeCategory;
       prevFocusIdRef.current = focusSpot?.id ?? null;
+      prevRouteFocusTickRef.current = routeFocusTick;
     }
 
     if (st.scene) {
@@ -1610,7 +1626,7 @@ export function BangladeshReliefMap3D({
 
     if (st.renderer) st.renderer.shadowMap.needsUpdate = true;
     st.wakeLoop?.();
-  }, [focusSpot, activeCategory, activeHub, isDark, showJourneyRoute, journeySpots, journeyIdSet]);
+  }, [focusSpot, activeCategory, activeHub, isDark, showJourneyRoute, journeySpots, journeyIdSet, routeFocusTick]);
 
   const adjustZoom = (delta) => {
     stateRef.current.stopAutoRotate?.();

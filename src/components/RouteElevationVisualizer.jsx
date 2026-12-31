@@ -56,7 +56,7 @@ function buildSmoothProfilePaths(points, baseY) {
  * Pure D3 + SVG Cartographic Route Map & Topographic Elevation Profile
  * (zero WebGL contexts so 3D Relief Map resources stay untouched).
  */
-export function RouteElevationVisualizer({ spots, totalKm, onSelectSpot }) {
+export function RouteElevationVisualizer({ spots, totalKm, onSelectSpot, onVisualizeOnMap }) {
   const containerRef = useRef(null);
   const routeKey = spots.map((s) => s.id).join(',');
 
@@ -191,14 +191,41 @@ export function RouteElevationVisualizer({ spots, totalKm, onSelectSpot }) {
       data-route-elevation-visualizer
       className="mb-4 overflow-hidden rounded-2xl border border-line bg-white dark:border-white/[0.1] dark:bg-[#111113]"
     >
-      {/* 1. Cartographic D3 SVG Route Map */}
-      <div className="relative border-b border-line px-3 pt-3 pb-2 dark:border-white/[0.08]">
+      {/* 1. Cartographic D3 SVG Route Map (clickable to jump to 3D Relief Map) */}
+      <div
+        data-route-map-preview
+        role={onVisualizeOnMap ? 'button' : undefined}
+        tabIndex={onVisualizeOnMap ? 0 : undefined}
+        aria-label={onVisualizeOnMap ? 'Visualize route on 3D Relief Map' : undefined}
+        onClick={onVisualizeOnMap}
+        onKeyDown={
+          onVisualizeOnMap
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onVisualizeOnMap();
+                }
+              }
+            : undefined
+        }
+        className={`relative border-b border-line px-3 pt-3 pb-2 transition-colors dark:border-white/[0.08] ${
+          onVisualizeOnMap
+            ? 'group cursor-pointer hover:bg-black/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink/30 dark:hover:bg-white/[0.03] dark:focus-visible:ring-white/30'
+            : ''
+        }`}
+      >
         <div className="mb-1.5 flex items-center justify-between px-1">
           <span className="font-mono text-[10px] font-medium tracking-[0.18em] text-mist uppercase">
             CARTOGRAPHIC ROUTE
           </span>
           <span className="font-mono text-[10px] text-ink-soft tabular-nums dark:text-zinc-400">
-            {spots.length} {spots.length === 1 ? 'Waypoint' : 'Waypoints'}
+            {onVisualizeOnMap ? (
+              <span className="transition-colors group-hover:text-ink dark:group-hover:text-stone-100">
+                View on 3D Map ↗
+              </span>
+            ) : (
+              `${spots.length} ${spots.length === 1 ? 'Waypoint' : 'Waypoints'}`
+            )}
           </span>
         </div>
 
@@ -235,7 +262,10 @@ export function RouteElevationVisualizer({ spots, totalKm, onSelectSpot }) {
           {waypoints.map((wp) => (
             <g
               key={wp.spot.id}
-              onClick={() => onSelectSpot?.(wp.spot.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectSpot?.(wp.spot.id);
+              }}
               className="cursor-pointer"
             >
               <circle

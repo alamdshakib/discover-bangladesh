@@ -23,7 +23,7 @@ const chapterByCategory = Object.fromEntries(CHAPTERS.map((c) => [c.category, c]
  * true GeoJSON silhouette and division borders of Bangladesh.
  */
 export function SpotAtlas() {
-  const { spots, openSpot, journeySpots, journeyMetrics, routeMode, setRouteMode } = useShowcase();
+  const { spots, openSpot, journeySpots, journeyMetrics, routeMode, setRouteMode, routeFocusTick } = useShowcase();
   const [focusId, setFocusId] = useState(spots[0]?.id);
   const [category, setCategory] = useState(null);
 
@@ -39,6 +39,17 @@ export function SpotAtlas() {
   const selectSpot = useCallback((nextId) => {
     setFocusId((current) => (current === nextId ? current : nextId));
   }, []);
+
+  const [prevRouteTick, setPrevRouteTick] = useState(routeFocusTick);
+  if (routeFocusTick !== prevRouteTick) {
+    setPrevRouteTick(routeFocusTick);
+    if (routeFocusTick > 0) {
+      setCategory(null);
+      if (journeySpots[0]?.id) {
+        setFocusId(journeySpots[0].id);
+      }
+    }
+  }
 
   const handleSelectCategory = useCallback(
     (nextCategory) => {
@@ -426,6 +437,7 @@ export function SpotAtlas() {
                   journeySpots={journeySpots}
                   showJourneyRoute={showJourneyRoute}
                   journeyMetrics={journeyMetrics}
+                  routeFocusTick={routeFocusTick}
                   onSelectSpot={selectSpot}
                   onOpenSpot={openSpot}
                 />

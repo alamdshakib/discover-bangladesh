@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SECTION_IDS, spotsData } from '@data';
-import { scrollToTarget } from '@animations';
+import { getLenis, resumeScroll, ScrollTrigger } from '@animations';
 import { computeJourneyMetrics, resolveTripSlug } from '@utils';
 import { ShowcaseContext } from './showcaseContext.js';
 
@@ -55,6 +55,7 @@ export function ShowcaseProvider({ children }) {
 
   const [journeyIds, setJourneyIds] = useState(() => readInitialJourneyIds());
   const [routeMode, setRouteMode] = useState(() => readInitialJourneyIds().length >= 2);
+  const [routeFocusTick, setRouteFocusTick] = useState(0);
   const [journeyDrawerOpen, setJourneyDrawerOpen] = useState(false);
   const [tripFinderOpen, setTripFinderOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -190,9 +191,45 @@ export function ShowcaseProvider({ children }) {
   const visualizeJourneyOnMap = useCallback(() => {
     setJourneyDrawerOpen(false);
     setRouteMode(true);
-    window.setTimeout(() => {
-      scrollToTarget(`#${SECTION_IDS.atlas}`, { offset: -96 });
-    }, 80);
+    setRouteFocusTick((n) => n + 1);
+    resumeScroll();
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        resumeScroll();
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        const mapEl = document.getElementById(SECTION_IDS.atlas);
+        if (!mapEl) return;
+        const lenis = getLenis();
+        if (lenis) {
+          lenis.start();
+          lenis.resize();
+          lenis.scrollTo(mapEl, {
+            offset: -64,
+            duration: 1.05,
+            force: true,
+            onComplete: () => {
+              ScrollTrigger.refresh();
+              lenis.resize();
+              const drift = mapEl.getBoundingClientRect().top - 64;
+              if (Math.abs(drift) > 24) {
+                lenis.scrollTo(mapEl, {
+                  offset: -64,
+                  duration: 0.45,
+                  force: true,
+                  onComplete: () => ScrollTrigger.refresh(),
+                });
+              }
+            },
+          });
+        } else {
+          mapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 80);
+    });
   }, []);
 
   const value = useMemo(() => {
@@ -231,6 +268,7 @@ export function ShowcaseProvider({ children }) {
       clearJourney,
       routeMode: effectiveRouteMode,
       setRouteMode,
+      routeFocusTick,
       journeyDrawerOpen,
       setJourneyDrawerOpen,
       visualizeJourneyOnMap,
@@ -267,6 +305,7 @@ export function ShowcaseProvider({ children }) {
     removeJourneySpot,
     clearJourney,
     routeMode,
+    routeFocusTick,
     journeyDrawerOpen,
     visualizeJourneyOnMap,
     tripFinderOpen,

@@ -43,8 +43,14 @@ function JourneySheet({ open, onOpenChange }) {
   const copyBtnRef = useRef(null);
   const copyTimerRef = useRef(null);
   const contentRef = useRef(null);
+  const closingToMapRef = useRef(false);
 
   useScrollLock(open);
+
+  const handleVisualizeOnMap = () => {
+    closingToMapRef.current = true;
+    visualizeJourneyOnMap();
+  };
 
   useLayoutEffect(() => {
     if (!open || window.matchMedia(MEDIA.reduceMotion).matches) return undefined;
@@ -145,6 +151,12 @@ function JourneySheet({ open, onOpenChange }) {
         onFocusOutside={(e) => {
           if (hasHigherOverlay()) e.preventDefault();
         }}
+        onCloseAutoFocus={(e) => {
+          if (closingToMapRef.current) {
+            e.preventDefault();
+            closingToMapRef.current = false;
+          }
+        }}
         className="w-full max-w-md border-l border-line bg-[#FAF9F6] p-0 dark:border-white/[0.09] dark:bg-[#0A0A0B] sm:max-w-[500px]"
       >
         {/* Sheet Header */}
@@ -234,6 +246,7 @@ function JourneySheet({ open, onOpenChange }) {
                   spots={journeySpots}
                   totalKm={journeyMetrics.totalKm}
                   onSelectSpot={openSpot}
+                  onVisualizeOnMap={stopCount >= 2 ? handleVisualizeOnMap : undefined}
                 />
               </SectionErrorBoundary>
               <ol className="flex flex-col">
@@ -363,7 +376,7 @@ function JourneySheet({ open, onOpenChange }) {
                 data-journey-visualize
                 data-cursor="magnetic"
                 disabled={stopCount < 2}
-                onClick={visualizeJourneyOnMap}
+                onClick={handleVisualizeOnMap}
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-neutral-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
               >
                 <MapIcon className="h-4 w-4" strokeWidth={1.9} />
