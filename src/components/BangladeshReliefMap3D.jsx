@@ -1643,10 +1643,10 @@ export function BangladeshReliefMap3D({
           className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-xl bg-[#090A0C]/95 px-6 text-center"
         >
           <Mountain className="h-5 w-5 text-[#9C978E]" strokeWidth={1.7} aria-hidden="true" />
-          <p className="mt-2 font-display text-sm font-semibold text-ink dark:text-stone-100">
+          <p className="mt-2 font-display text-sm font-semibold text-[#F2EFE9]">
             Restoring 3D graphics context…
           </p>
-          <p className="mt-1 text-xs text-ink-soft dark:text-zinc-400">
+          <p className="mt-1 text-xs text-[#9C978E]">
             Paused cleanly during GPU reset. Will resume automatically.
           </p>
         </div>

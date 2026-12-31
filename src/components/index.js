@@ -32,7 +32,6 @@ export { ReelCinemaStage } from './ReelCinemaStage.jsx';
 export { FourRealmsShowcase } from './FourRealmsShowcase.jsx';
 export { CinemaTimelineBar } from './CinemaTimelineBar.jsx';
 export { EditorialCursor } from './EditorialCursor.jsx';
-export { ArchivalGrain } from './ArchivalGrain.jsx';
 export { ArchivalStamp } from './ArchivalStamp.jsx';
 export { BengalPortal } from './BengalPortal.jsx';
 export { GoldenHourArc } from './GoldenHourArc.jsx';

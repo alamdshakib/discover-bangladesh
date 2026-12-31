@@ -183,110 +183,112 @@ export function SpotAtlas() {
     >
       <div className="mx-auto grid max-w-[1600px] gap-4 px-4 sm:px-8 lg:grid-cols-[1fr_1.18fr] lg:gap-5 lg:px-12">
         {/* Left Obsidian info & live preview column */}
-        <div className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[#111317] p-5 sm:p-8 lg:p-10">
-          <div data-atlas-reveal className="flex flex-wrap items-center justify-between gap-2.5 will-change-transform">
-            <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase md:text-[11px]">
-              3D Topographic Relief Map
-            </p>
+        <div className="flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#111317] p-5 sm:p-8 lg:p-10">
+          <div className="flex flex-col">
+            <div data-atlas-reveal className="flex flex-wrap items-center justify-between gap-2.5 will-change-transform">
+              <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase md:text-[11px]">
+                3D Topographic Relief Map
+              </p>
 
-            {journeySpots.length >= 2 && (
-              <button
-                type="button"
-                data-atlas-route-toggle
-                data-cursor="magnetic"
-                aria-pressed={showJourneyRoute}
-                onClick={() => setRouteMode((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
-                  showJourneyRoute
-                    ? 'border-[#4C8C64] bg-[#4C8C64] text-[#090A0C]'
-                    : 'border-white/12 bg-[#171A20] text-[#F2EFE9] hover:border-white/30'
-                }`}
-              >
-                <Route className="h-3 w-3" strokeWidth={1.9} />
-                <span>
-                  Show my route · {journeySpots.length} · {journeyMetrics.totalKm} km
-                </span>
-              </button>
-            )}
-          </div>
-
-          <div data-atlas-rule aria-hidden="true" className="mt-4 h-px w-full origin-left bg-white/10" />
-
-          <h2
-            id="atlas-title"
-            data-atlas-reveal
-            className="mt-5 pb-[0.16em] -mb-[0.16em] font-display leading-[1.12] font-bold tracking-[-0.025em] text-[#F2EFE9] will-change-transform"
-            style={{ fontSize: 'clamp(2.5rem, 5vw, 5rem)' }}
-          >
-            Coordinate{' '}
-            <span className="font-serif text-[1.1em] font-normal italic text-[#9C978E]">Atlas</span>
-          </h2>
-          <p
-            data-atlas-reveal
-            className="mt-4 max-w-md text-sm leading-relaxed text-[#9C978E] will-change-transform"
-          >
-            All 48 destinations plotted on the sculpted terrain of Bangladesh — rising across the Chattogram Hill
-            Tracts and Sylhet valleys before tapering south to the delta.
-          </p>
-
-          <div
-            data-atlas-reveal
-            className="mt-6 flex flex-wrap gap-1.5 will-change-transform"
-            role="group"
-            aria-label="Filter destinations by landscape"
-          >
-            <button
-              type="button"
-              data-atlas-filter="all"
-              data-cursor="magnetic"
-              aria-pressed={category === null}
-              onClick={() => handleSelectCategory(null)}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
-                category === null
-                  ? 'border-[#F2EFE9] bg-[#F2EFE9] text-[#090A0C]'
-                  : 'border-white/10 bg-[#171A20] text-[#F2EFE9] hover:border-white/25'
-              }`}
-            >
-              <span>All</span>
-              <span className="opacity-50" aria-hidden="true">
-                ·
-              </span>
-              <span className="opacity-75">{spots.length}</span>
-            </button>
-
-            {CHAPTERS.map((chapter) => {
-              const on = category === chapter.category;
-              return (
+              {journeySpots.length >= 2 && (
                 <button
-                  key={chapter.id}
                   type="button"
-                  data-atlas-filter={chapter.category}
+                  data-atlas-route-toggle
                   data-cursor="magnetic"
-                  aria-pressed={on}
-                  onClick={() => handleSelectCategory(on ? null : chapter.category)}
-                  className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
-                    on
-                      ? 'border-[#F2EFE9] bg-[#F2EFE9] text-[#090A0C]'
-                      : 'border-white/10 bg-[#171A20] text-[#F2EFE9] hover:border-white/25'
+                  aria-pressed={showJourneyRoute}
+                  onClick={() => setRouteMode((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
+                    showJourneyRoute
+                      ? 'border-[#4C8C64] bg-[#4C8C64] text-[#090A0C]'
+                      : 'border-white/12 bg-[#171A20] text-[#F2EFE9] hover:border-white/30'
                   }`}
                 >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: chapter.accentLight }}
-                    aria-hidden="true"
-                  />
-                  <span>{chapter.title}</span>
-                  <span className="opacity-50" aria-hidden="true">
-                    ·
+                  <Route className="h-3 w-3" strokeWidth={1.9} />
+                  <span>
+                    Show my route · {journeySpots.length} · {journeyMetrics.totalKm} km
                   </span>
-                  <span className="opacity-75">{counts[chapter.category] ?? 0}</span>
                 </button>
-              );
-            })}
+              )}
+            </div>
+
+            <div data-atlas-rule aria-hidden="true" className="mt-4 h-px w-full origin-left bg-white/10" />
+
+            <h2
+              id="atlas-title"
+              data-atlas-reveal
+              className="mt-5 pb-[0.08em] font-display leading-[1.12] font-bold tracking-[-0.025em] text-[#F2EFE9] will-change-transform"
+              style={{ fontSize: 'clamp(2.5rem, 5vw, 5rem)' }}
+            >
+              Coordinate{' '}
+              <span className="font-serif text-[1.1em] font-normal italic text-[#9C978E]">Atlas</span>
+            </h2>
+            <p
+              data-atlas-reveal
+              className="mt-3 max-w-md text-sm leading-relaxed text-[#9C978E] will-change-transform"
+            >
+              All 48 destinations plotted on the sculpted terrain of Bangladesh — rising across the Chattogram Hill
+              Tracts and Sylhet valleys before tapering south to the delta.
+            </p>
+
+            <div
+              data-atlas-reveal
+              className="mt-6 flex flex-wrap gap-2 will-change-transform"
+              role="group"
+              aria-label="Filter destinations by landscape"
+            >
+              <button
+                type="button"
+                data-atlas-filter="all"
+                data-cursor="magnetic"
+                aria-pressed={category === null}
+                onClick={() => handleSelectCategory(null)}
+                className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
+                  category === null
+                    ? 'border-[#F2EFE9] bg-[#F2EFE9] text-[#090A0C]'
+                    : 'border-white/10 bg-[#171A20] text-[#F2EFE9] hover:border-white/25'
+                }`}
+              >
+                <span>All</span>
+                <span className="opacity-50" aria-hidden="true">
+                  ·
+                </span>
+                <span className="opacity-75">{spots.length}</span>
+              </button>
+
+              {CHAPTERS.map((chapter) => {
+                const on = category === chapter.category;
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    data-atlas-filter={chapter.category}
+                    data-cursor="magnetic"
+                    aria-pressed={on}
+                    onClick={() => handleSelectCategory(on ? null : chapter.category)}
+                    className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
+                      on
+                        ? 'border-[#F2EFE9] bg-[#F2EFE9] text-[#090A0C]'
+                        : 'border-white/10 bg-[#171A20] text-[#F2EFE9] hover:border-white/25'
+                    }`}
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: chapter.accentLight }}
+                      aria-hidden="true"
+                    />
+                    <span>{chapter.title}</span>
+                    <span className="opacity-50" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="opacity-75">{counts[chapter.category] ?? 0}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {focus && (
-            <div data-atlas-reveal className="mt-6 will-change-transform lg:mt-auto">
+            <div data-atlas-reveal className="will-change-transform">
               <div
                 ref={previewCardRef}
                 data-atlas-preview
@@ -344,12 +346,12 @@ export function SpotAtlas() {
         </div>
 
         {/* Right unified 3D Topographic Relief Map of Bangladesh (always Obsidian Gallery Hall) */}
-        <div className="relative min-w-0">
+        <div className="relative min-w-0 lg:h-full">
           {/* [Micro-Craft #8] Print-press corner crop marks framing the 3D relief map */}
           <CropMarks className="text-[#F2EFE9]" />
           <div
             data-atlas-map-stage
-            className="relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#090A0C] p-2 will-change-transform sm:h-[580px] sm:p-3 lg:h-[680px]"
+            className="relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#090A0C] p-2 will-change-transform sm:h-[580px] sm:p-3 lg:h-full lg:min-h-[680px]"
           >
             <SectionErrorBoundary
               title="3D Relief Map unavailable"

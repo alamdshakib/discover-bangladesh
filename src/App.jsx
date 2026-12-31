@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import {
-  ArchivalGrain,
   BookSpineHead,
   ChapterAtmosphere,
   ChapterRail,
@@ -86,7 +85,6 @@ export default function App() {
       >
         <SeamlessIntro />
         <GlobalMotion />
-        <ArchivalGrain />
         <EditorialCursor />
         <ChapterAtmosphere />
         <ChapterRail />
