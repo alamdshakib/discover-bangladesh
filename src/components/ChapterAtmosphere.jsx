@@ -1,134 +1,123 @@
-import { useLayoutEffect, useState } from 'react';
-import { gsap, MEDIA, ScrollTrigger } from '@animations';
+import { useEffect } from 'react';
+import { ScrollTrigger } from '@animations';
 import { useShowcase } from '@hooks';
 
-const DEFAULT_PALETTE = {
-  id: 'default',
-  accent: '#2D5A3D',
-  glow: 'rgba(45, 90, 61, 0.1)',
-};
+const DEFAULT_ACCENT = '#2D5A3D';
+const DEFAULT_GLOW = 'rgba(45, 90, 61, 0.1)';
 
-const CHAPTER_PALETTES = [
+const CHAPTER_MOODS = [
   {
     id: 'chapter-hills',
-    label: 'Hills',
+    key: 'hills',
     accent: '#2D5A3D', // Deep Tea-Leaf Moss
     glow: 'rgba(45, 90, 61, 0.12)',
   },
   {
     id: 'chapter-sea',
-    label: 'Sea',
+    key: 'sea',
     accent: '#1D5B6E', // Bay of Bengal Slate-Teal
     glow: 'rgba(29, 91, 110, 0.12)',
   },
   {
     id: 'chapter-forest',
-    label: 'Forest',
+    key: 'forest',
     accent: '#1E4D3B', // Sundarbans Mangrove
     glow: 'rgba(30, 77, 59, 0.12)',
   },
   {
     id: 'chapter-heritage',
-    label: 'Heritage',
+    key: 'heritage',
     accent: '#A84B31', // Paharpur Terracotta Clay
     glow: 'rgba(168, 75, 49, 0.12)',
   },
 ];
 
 /**
- * Full-page chapter color morphing controller & ambient atmospheric radial aura.
- * Uses `gsap.context()` and `ScrollTrigger` across the 4 chapter sections (`Hills`, `Sea`, `Forest`, `Heritage`)
- * to smoothly transition `--chapter-accent` and `--chapter-glow` on `[data-page-wrapper]` (and `document.documentElement`)
- * bidirectionally in both Light Mode and Dark Mode.
+ * Pure-CSS Scroll-Driven Ambient Canvas Mood Tinting Controller.
+ * Uses a lightweight IntersectionObserver with ZERO React `useState` updates on scroll:
+ * writes `data-chapter="hills|sea|forest|heritage"` + `--chapter-accent` / `--chapter-glow`
+ * directly onto `[data-page-wrapper]` and `document.documentElement`.
  */
 export function ChapterAtmosphere() {
   const { viewMode } = useShowcase();
-  const [activeId, setActiveId] = useState(null);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const wrapper = document.querySelector('[data-page-wrapper]') ?? document.documentElement;
-    const rootTargets = wrapper === document.documentElement ? [wrapper] : [wrapper, document.documentElement];
-    const reduce = window.matchMedia(MEDIA.reduceMotion).matches;
+    const html = document.documentElement;
+    const moodById = Object.fromEntries(CHAPTER_MOODS.map((m) => [m.id, m]));
 
-    const applyTheme = (palette, immediate = false) => {
-      gsap.to(rootTargets, {
-        '--chapter-accent': palette.accent,
-        '--chapter-glow': palette.glow,
-        duration: immediate || reduce ? 0.01 : 0.72,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
+    let activeKey = null;
+    let observer = null;
+
+    const applyMood = (mood) => {
+      const nextKey = mood?.key ?? null;
+      if (nextKey === activeKey) return;
+      activeKey = nextKey;
+
+      if (mood) {
+        wrapper.setAttribute('data-chapter', mood.key);
+        html.setAttribute('data-chapter', mood.key);
+        wrapper.style.setProperty('--chapter-accent', mood.accent);
+        wrapper.style.setProperty('--chapter-glow', mood.glow);
+        html.style.setProperty('--chapter-accent', mood.accent);
+        html.style.setProperty('--chapter-glow', mood.glow);
+      } else {
+        wrapper.removeAttribute('data-chapter');
+        html.removeAttribute('data-chapter');
+        wrapper.style.setProperty('--chapter-accent', DEFAULT_ACCENT);
+        wrapper.style.setProperty('--chapter-glow', DEFAULT_GLOW);
+        html.style.setProperty('--chapter-accent', DEFAULT_ACCENT);
+        html.style.setProperty('--chapter-glow', DEFAULT_GLOW);
+      }
     };
 
-    let ctx = null;
+    const bind = () => {
+      observer?.disconnect();
+      const visible = new Map();
+      const targets = CHAPTER_MOODS.map(
+        (m) => document.getElementById(m.id) ?? document.querySelector(`[data-expo-chapter="${m.id}"]`)
+      ).filter(Boolean);
 
-    const buildContext = () => {
-      ctx?.revert();
-      ctx = gsap.context(() => {
-        const resolvedNodes = CHAPTER_PALETTES.map((palette) => ({
-          palette,
-          el:
-            document.getElementById(palette.id) ??
-            document.querySelector(`[data-expo-chapter="${palette.id}"]`),
-        })).filter((entry) => Boolean(entry.el));
+      if (targets.length === 0) {
+        applyMood(null);
+        return;
+      }
 
-        if (resolvedNodes.length === 0) {
-          setActiveId(null);
-          applyTheme(DEFAULT_PALETTE, true);
-          return;
-        }
-
-        resolvedNodes.forEach(({ palette, el }, idx) => {
-          ScrollTrigger.create({
-            trigger: el,
-            start: 'top 58%',
-            end: 'bottom 42%',
-            onEnter: () => {
-              setActiveId(palette.id);
-              applyTheme(palette);
-            },
-            onEnterBack: () => {
-              setActiveId(palette.id);
-              applyTheme(palette);
-            },
-            onLeave: () => {
-              if (idx === resolvedNodes.length - 1) {
-                setActiveId((prev) => (prev === palette.id ? null : prev));
-              }
-            },
-            onLeaveBack: () => {
-              if (idx === 0) {
-                setActiveId(null);
-                applyTheme(DEFAULT_PALETTE);
-              }
-            },
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const id = entry.target.id || entry.target.getAttribute('data-expo-chapter');
+            if (!id) return;
+            if (entry.isIntersecting) visible.set(id, entry.boundingClientRect.top);
+            else visible.delete(id);
           });
-        });
-      }, wrapper);
+
+          if (visible.size > 0) {
+            const [topId] = [...visible.entries()].sort((a, b) => a[1] - b[1]);
+            applyMood(moodById[topId[0]] ?? null);
+          } else {
+            applyMood(null);
+          }
+        },
+        { rootMargin: '-32% 0px -42% 0px', threshold: 0 }
+      );
+
+      targets.forEach((el) => observer.observe(el));
     };
 
-    // Rebuild triggers after initial mount and whenever Showcase commits a new view DOM (`Editorial` / `Expo` / `Index`)
-    const rafId = window.requestAnimationFrame(() => {
-      buildContext();
-    });
-
-    const handleViewRendered = () => {
-      buildContext();
-    };
-    window.addEventListener('db:view-rendered', handleViewRendered);
+    const rafId = window.requestAnimationFrame(bind);
+    window.addEventListener('db:view-rendered', bind);
+    ScrollTrigger.addEventListener('refresh', bind);
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener('db:view-rendered', handleViewRendered);
-      ctx?.revert();
+      window.removeEventListener('db:view-rendered', bind);
+      ScrollTrigger.removeEventListener('refresh', bind);
+      observer?.disconnect();
+      wrapper.removeAttribute('data-chapter');
+      html.removeAttribute('data-chapter');
     };
   }, [viewMode]);
 
-  return (
-    <div
-      aria-hidden="true"
-      data-chapter-atmosphere={activeId ?? 'none'}
-      className="hidden"
-    />
-  );
+  return null;
 }

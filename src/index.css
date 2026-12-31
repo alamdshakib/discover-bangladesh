@@ -76,7 +76,39 @@ html.theme-transitioning *::after {
     /* [Micro-Craft #14] Minimal scrollbar (Firefox) */
     scrollbar-width: thin;
     scrollbar-color: rgba(20, 20, 19, 0.24) transparent;
-    transition: background-color 300ms ease, color 300ms ease;
+    transition: background-color 900ms ease, color 300ms ease;
+  }
+
+  /* Scroll-Driven Ambient Canvas Mood Tinting (pure CSS, zero lag) */
+  html[data-chapter="hills"] {
+    --color-canvas: #f3f5f0;
+  }
+  html[data-chapter="sea"] {
+    --color-canvas: #f1f5f7;
+  }
+  html[data-chapter="forest"] {
+    --color-canvas: #f1f4f1;
+  }
+  html[data-chapter="heritage"] {
+    --color-canvas: #f7f2ec;
+  }
+
+  html.dark[data-chapter="hills"] {
+    --color-canvas: #080c0a;
+  }
+  html.dark[data-chapter="sea"] {
+    --color-canvas: #070b0e;
+  }
+  html.dark[data-chapter="forest"] {
+    --color-canvas: #070b09;
+  }
+  html.dark[data-chapter="heritage"] {
+    --color-canvas: #0d0a09;
+  }
+
+  [data-page-wrapper] {
+    background-color: var(--color-canvas);
+    transition: background-color 900ms ease, color 300ms ease;
   }
 
   html.dark {

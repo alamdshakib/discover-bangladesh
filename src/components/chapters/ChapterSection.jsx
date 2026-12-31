@@ -6,6 +6,7 @@ import { ChapterHeader } from './ChapterHeader.jsx';
 import { SpotCard } from '../spots/SpotCard.jsx';
 import { MagneticWrap } from '../MagneticWrap.jsx';
 import { ChapterEndMark } from '../ui/ChapterEndMark.jsx';
+import { HeritageTimeline } from '../HeritageTimeline.jsx';
 
 const DEFAULT_VISIBLE = 6;
 
@@ -437,6 +438,9 @@ export function ChapterSection({ chapter, spots, isFiltered = false, spotNumberB
             {chapter.title}
           </span>
         </div>
+
+        {/* On-page "2,300 Years of Bengal" timeline strictly inside 04 Heritage */}
+        {chapter.id === 'chapter-heritage' && <HeritageTimeline onOpen={onOpen} />}
 
         <div
           data-chapter-grid
