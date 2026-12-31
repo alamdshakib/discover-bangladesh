@@ -1,24 +1,61 @@
+import { lazy, Suspense } from 'react';
 import {
   ArchivalGrain,
   ChapterAtmosphere,
-  CinemaLightbox,
   CinemaTimelineBar,
-  CommandPalette,
   EditorialCursor,
   Footer,
   GlobalMotion,
-  JourneyDrawer,
   Navbar,
-  PosterStudioModal,
   PresenterShortcutsModal,
   ScrollCompassHUD,
   SeamlessIntro,
-  SpotDetail,
-  TripFinderModal,
 } from '@components';
 import { ShowcaseProvider } from '@context/ShowcaseProvider.jsx';
-import { useLenis } from '@hooks';
+import { useLenis, useShowcase } from '@hooks';
 import { HomePage } from '@pages';
+
+const JourneyDrawer = lazy(() =>
+  import('./components/JourneyDrawer.jsx').then((m) => ({ default: m.JourneyDrawer }))
+);
+const TripFinderModal = lazy(() =>
+  import('./components/TripFinderModal.jsx').then((m) => ({ default: m.TripFinderModal }))
+);
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette.jsx').then((m) => ({ default: m.CommandPalette }))
+);
+const SpotDetail = lazy(() =>
+  import('./components/detail/SpotDetail.jsx').then((m) => ({ default: m.SpotDetail }))
+);
+const PosterStudioModal = lazy(() =>
+  import('./components/PosterStudioModal.jsx').then((m) => ({ default: m.PosterStudioModal }))
+);
+const CinemaLightbox = lazy(() =>
+  import('./components/CinemaLightbox.jsx').then((m) => ({ default: m.CinemaLightbox }))
+);
+
+function AppOverlays() {
+  const {
+    journeyDrawerOpen,
+    journeySpots,
+    tripFinderOpen,
+    commandPaletteOpen,
+    activeSpot,
+    posterStudioOpen,
+    lightbox,
+  } = useShowcase();
+
+  return (
+    <Suspense fallback={null}>
+      {(journeyDrawerOpen || journeySpots.length > 0) && <JourneyDrawer />}
+      {tripFinderOpen && <TripFinderModal />}
+      {commandPaletteOpen && <CommandPalette />}
+      {Boolean(activeSpot) && <SpotDetail />}
+      {posterStudioOpen && <PosterStudioModal />}
+      {Boolean(lightbox) && <CinemaLightbox />}
+    </Suspense>
+  );
+}
 
 export default function App() {
   useLenis();
@@ -45,13 +82,8 @@ export default function App() {
         <Footer />
         <ScrollCompassHUD />
         <CinemaTimelineBar />
-        <JourneyDrawer />
-        <TripFinderModal />
-        <CommandPalette />
-        <SpotDetail />
-        <PosterStudioModal />
+        <AppOverlays />
         <PresenterShortcutsModal />
-        <CinemaLightbox />
       </div>
     </ShowcaseProvider>
   );

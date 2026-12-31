@@ -583,18 +583,7 @@ function CommandPaletteDialog({ onClose }) {
  * Global `Ctrl + K` / `Cmd + K` Spotlight Command Palette (`z-[90]`).
  */
 export function CommandPalette() {
-  const { commandPaletteOpen, setCommandPaletteOpen, closeCommandPalette } = useShowcase();
-
-  useEffect(() => {
-    const onGlobalKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCommandPaletteOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', onGlobalKeyDown);
-    return () => window.removeEventListener('keydown', onGlobalKeyDown);
-  }, [setCommandPaletteOpen]);
+  const { commandPaletteOpen, closeCommandPalette } = useShowcase();
 
   if (!commandPaletteOpen) return null;
   return createPortal(<CommandPaletteDialog onClose={closeCommandPalette} />, document.body);

@@ -28,7 +28,8 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'three-vendor', test: /[\\/]node_modules[\\/]three[\\/]/ },
-            { name: 'motion-vendor', test: /[\\/]node_modules[\\/](gsap|lenis|d3-geo)[\\/]/ },
+            { name: 'd3-vendor', test: /[\\/]node_modules[\\/]d3-[^\\/]+[\\/]/ },
+            { name: 'motion-vendor', test: /[\\/]node_modules[\\/](gsap|lenis)[\\/]/ },
             { name: 'react-vendor', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
           ],
         },

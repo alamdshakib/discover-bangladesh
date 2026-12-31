@@ -139,6 +139,18 @@ export function ShowcaseProvider({ children }) {
   const closeTripFinder = useCallback(() => setTripFinderOpen(false), []);
   const openCommandPalette = useCallback(() => setCommandPaletteOpen(true), []);
   const closeCommandPalette = useCallback(() => setCommandPaletteOpen(false), []);
+
+  // Global Ctrl+K / Cmd+K shortcut lives here so CommandPalette can be lazy-loaded on demand
+  useEffect(() => {
+    const onGlobalKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, []);
   const openPosterStudio = useCallback((spotId = null) => {
     const validId = spotId && spotsById.has(spotId) ? spotId : null;
     setActiveSpotId(null);
