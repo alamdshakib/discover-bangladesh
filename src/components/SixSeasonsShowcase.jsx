@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger } from '@animations';
 import { getImageSrc, handleImageFallback } from '@utils';
+import { ArchitecturalRule } from './ui/ArchitecturalRule.jsx';
 
 const SEASONS_SPEC = [
   {
@@ -470,43 +471,47 @@ export function SixSeasonsShowcase() {
     >
       <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
         {/* Swiss Asymmetric Editorial Header */}
-        <div className="mb-10 grid grid-cols-1 gap-6 border-b border-hairline-editorial pb-8 lg:mb-14 lg:grid-cols-12 lg:items-end lg:gap-8">
-          <div className="lg:col-span-7">
-            <p
-              data-seasons-reveal
-              className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/75 uppercase dark:text-[#9C978E] md:text-[11px]"
-            >
-              BENGALI CALENDAR · RITU
-            </p>
-            <h2
-              id="six-seasons-heading"
-              data-seasons-reveal
-              className="mt-3 font-display leading-[1.16] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-[#F2EFE9]"
-              style={{ fontSize: 'clamp(2.4rem, 5vw, 5rem)' }}
-            >
-              <span
-                className="inline-block px-[0.06em] -mx-[0.06em] font-semibold tracking-normal"
-                style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
+        <div className="mb-10 lg:mb-14">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
+            <div className="lg:col-span-7">
+              <p
+                data-seasons-reveal
+                className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/75 uppercase dark:text-[#9C978E] md:text-[11px]"
               >
-                ষড়ঋতু
-              </span>{' '}
-              <span className="font-serif text-[1.1em] font-normal italic text-ink-soft dark:text-[#9C978E]">
-                — Six Seasons of Bengal
-              </span>
-            </h2>
-          </div>
+                BENGALI CALENDAR · RITU
+              </p>
+              <h2
+                id="six-seasons-heading"
+                data-seasons-reveal
+                className="mt-3 font-display leading-[1.16] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-[#F2EFE9]"
+                style={{ fontSize: 'clamp(2.4rem, 5vw, 5rem)' }}
+              >
+                <span
+                  className="inline-block px-[0.06em] -mx-[0.06em] font-semibold tracking-normal"
+                  style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
+                >
+                  ষড়ঋতু
+                </span>{' '}
+                <span className="font-serif text-[1.1em] font-normal italic text-ink-soft dark:text-[#9C978E]">
+                  — Six Seasons of Bengal
+                </span>
+              </h2>
+            </div>
 
-          <div
-            data-seasons-reveal
-            className="flex flex-col gap-3 lg:col-span-5 lg:col-start-8 lg:pb-1"
-          >
-            <p className="max-w-md text-sm leading-relaxed text-ink-soft dark:text-[#9C978E] sm:text-[15px]">
-              Six distinct climates reshape rivers, canopy, cloud altitude, and golden-hour light across the Bengal year.
-            </p>
-            <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/60 uppercase tabular-nums dark:text-[#9C978E]/70 md:text-[11px]">
-              06 SEASONS · 12 MONTHS
-            </p>
+            <div
+              data-seasons-reveal
+              className="flex flex-col gap-3 lg:col-span-5 lg:col-start-8 lg:pb-1"
+            >
+              <p className="editorial-hanging max-w-md text-sm leading-relaxed text-ink-soft dark:text-[#9C978E] sm:text-[15px]">
+                Six distinct climates reshape rivers, canopy, cloud altitude, and golden-hour light across the Bengal year.
+              </p>
+              <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/60 uppercase tabular-nums dark:text-[#9C978E]/70 md:text-[11px]">
+                06 SEASONS · 12 MONTHS
+              </p>
+            </div>
           </div>
+          {/* [Micro-Craft #13] Architectural hairline drawing rule */}
+          <ArchitecturalRule className="mt-8 bg-[var(--hairline-editorial)]" />
         </div>
 
         {/* MOBILE (< 1024px): Scrollable 6-Season Pill Bar */}
@@ -552,7 +557,7 @@ export function SixSeasonsShowcase() {
             <div
               ref={desktopListRef}
               onMouseLeave={cancelHoverSelect}
-              className="relative border-t border-line dark:border-white/[0.09]"
+              className="editorial-focus-grid relative border-t border-line dark:border-white/[0.09]"
               role="tablist"
               aria-label="Six Seasons of Bengal"
             >
@@ -580,7 +585,7 @@ export function SixSeasonsShowcase() {
                     onClick={() => selectSeason(idx)}
                     onMouseEnter={() => scheduleHoverSelect(idx)}
                     onFocus={() => selectSeason(idx)}
-                    className={`group flex w-full items-center justify-between gap-4 rounded-lg border-b border-line py-4 pr-3 pl-5 text-left transition-colors duration-200 dark:border-white/[0.09] ${
+                    className={`editorial-focus-item group flex w-full items-center justify-between gap-4 rounded-lg border-b border-line py-4 pr-3 pl-5 text-left transition-colors duration-200 dark:border-white/[0.09] ${
                       isActive
                         ? 'bg-neutral-100/75 text-ink dark:bg-white/[0.04] dark:text-stone-50'
                         : 'text-ink-soft hover:bg-neutral-100/40 hover:text-ink dark:text-zinc-400 dark:hover:bg-white/[0.02] dark:hover:text-stone-200'
@@ -673,7 +678,7 @@ export function SixSeasonsShowcase() {
             <div className="mt-5 flex flex-col gap-4">
               <p
                 data-season-poetic
-                className="max-w-2xl font-serif text-xl leading-[1.35] italic text-ink dark:text-[#F2EFE9]/90 sm:text-2xl"
+                className="editorial-hanging max-w-2xl font-serif text-xl leading-[1.35] italic text-ink dark:text-[#F2EFE9]/90 sm:text-2xl"
               >
                 {activeSeason.poeticLine}
               </p>

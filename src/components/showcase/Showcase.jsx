@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, LayoutGrid, List, RotateCcw } from 'lucide-react';
 import { CHAPTERS, SECTION_IDS, SPOT_CATEGORIES } from '@data';
 import { useActiveSection, useShowcase } from '@hooks';
@@ -12,6 +12,7 @@ import {
 } from '@utils';
 import { ChapterDock } from '../chapters/ChapterDock.jsx';
 import { ChapterSection } from '../chapters/ChapterSection.jsx';
+import { EditorialIntermission } from '../chapters/EditorialIntermission.jsx';
 import { ExpoMatrix } from '../spots/ExpoMatrix.jsx';
 import { IndexView } from '../IndexView.jsx';
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs.jsx';
@@ -70,6 +71,13 @@ export function Showcase() {
     [grouped]
   );
   const visibleChapterIds = useMemo(() => visibleChapters.map((c) => c.id), [visibleChapters]);
+  // [Micro-Craft #7] Global museum specimen figure numbers (01..48)
+  const spotNumberById = useMemo(
+    () => Object.fromEntries(spots.map((s, i) => [s.id, String(i + 1).padStart(2, '0')])),
+    [spots]
+  );
+  const showIntermission =
+    visibleChapterIds.includes('chapter-sea') && visibleChapterIds.includes('chapter-forest');
   const activeChapter = useActiveSection(visibleChapterIds.length ? visibleChapterIds : CHAPTER_IDS, {
     enabled: displayMode === 'editorial',
   });
@@ -400,13 +408,17 @@ export function Showcase() {
           visibleChapters.length > 0 ? (
             <div className="flex flex-col gap-20 sm:gap-24 lg:gap-32">
               {visibleChapters.map((chapter) => (
-                <ChapterSection
-                  key={chapter.id}
-                  chapter={chapter}
-                  spots={grouped[chapter.category]}
-                  isFiltered={isAnyFilterActive}
-                  onOpen={openSpot}
-                />
+                <Fragment key={chapter.id}>
+                  <ChapterSection
+                    chapter={chapter}
+                    spots={grouped[chapter.category]}
+                    isFiltered={isAnyFilterActive}
+                    spotNumberById={spotNumberById}
+                    onOpen={openSpot}
+                  />
+                  {/* [Micro-Craft #12] Serene pull-quote intermission between Sea & Forest */}
+                  {chapter.id === 'chapter-sea' && showIntermission && <EditorialIntermission />}
+                </Fragment>
               ))}
             </div>
           ) : (

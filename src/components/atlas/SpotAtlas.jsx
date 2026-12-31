@@ -7,6 +7,7 @@ import { countByCategory, formatCoordinates, getImageSrc } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
 import { LiveWeatherPill } from '../ui/WeatherBadge.jsx';
 import { JourneyBookmarkButton } from '../ui/JourneyBookmarkButton.jsx';
+import { CropMarks } from '../ui/CropMarks.jsx';
 import { SectionErrorBoundary } from '../SectionErrorBoundary.jsx';
 
 const BangladeshReliefMap3D = lazy(() =>
@@ -343,34 +344,38 @@ export function SpotAtlas() {
         </div>
 
         {/* Right unified 3D Topographic Relief Map of Bangladesh (always Obsidian Gallery Hall) */}
-        <div
-          data-atlas-map-stage
-          className="relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#090A0C] p-2 will-change-transform sm:h-[580px] sm:p-3 lg:h-[680px]"
-        >
-          <SectionErrorBoundary
-            title="3D Relief Map unavailable"
-            description="Hardware graphics hit a temporary issue. Retry to rebuild the terrain scene."
+        <div className="relative min-w-0">
+          {/* [Micro-Craft #8] Print-press corner crop marks framing the 3D relief map */}
+          <CropMarks className="text-[#F2EFE9]" />
+          <div
+            data-atlas-map-stage
+            className="relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#090A0C] p-2 will-change-transform sm:h-[580px] sm:p-3 lg:h-[680px]"
           >
-            <Suspense
-              fallback={
-                <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#090A0C] font-mono text-xs text-[#9C978E]">
-                  Sculpting 3D relief map…
-                </div>
-              }
+            <SectionErrorBoundary
+              title="3D Relief Map unavailable"
+              description="Hardware graphics hit a temporary issue. Retry to rebuild the terrain scene."
             >
-              <BangladeshReliefMap3D
-                spots={spots}
-                focusSpot={focus}
-                activeCategory={category}
-                isDark={true}
-                journeySpots={journeySpots}
-                showJourneyRoute={showJourneyRoute}
-                journeyMetrics={journeyMetrics}
-                onSelectSpot={selectSpot}
-                onOpenSpot={openSpot}
-              />
-            </Suspense>
-          </SectionErrorBoundary>
+              <Suspense
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#090A0C] font-mono text-xs text-[#9C978E]">
+                    Sculpting 3D relief map…
+                  </div>
+                }
+              >
+                <BangladeshReliefMap3D
+                  spots={spots}
+                  focusSpot={focus}
+                  activeCategory={category}
+                  isDark={true}
+                  journeySpots={journeySpots}
+                  showJourneyRoute={showJourneyRoute}
+                  journeyMetrics={journeyMetrics}
+                  onSelectSpot={selectSpot}
+                  onOpenSpot={openSpot}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
+          </div>
         </div>
       </div>
     </section>

@@ -311,11 +311,15 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
       </div>
       <p
         data-detail-stagger
-        className="mt-3 font-serif text-xl leading-[1.28] italic text-ink-soft dark:text-[#C8C3B9] sm:text-2xl"
+        className="editorial-hanging mt-3 font-serif text-xl leading-[1.28] italic text-ink-soft dark:text-[#C8C3B9] sm:text-2xl"
       >
         {spot.tagline}
       </p>
-      <p data-detail-stagger className="mt-5 text-sm leading-relaxed text-ink-soft dark:text-slate-400 sm:text-[15px]">
+      {/* [Micro-Craft #5] Editorial Magazine Drop Cap on English description */}
+      <p
+        data-detail-stagger
+        className="editorial-drop-cap editorial-hanging mt-5 text-sm leading-relaxed text-ink-soft first-letter:text-ink dark:text-slate-400 dark:first-letter:text-[#F2EFE9] sm:text-[15px]"
+      >
         {spot.description}
       </p>
 
@@ -386,7 +390,7 @@ function DetailInfo({ spot, titleId, nextSpot, onNext }) {
                     <WeatherConditionIcon icon={weather?.icon} className="h-5 w-5" />
                   </span>
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-baseline gap-2">
                       <span className="font-display text-lg font-bold tracking-tight text-ink tabular-nums dark:text-stone-50">
                         {Number.isFinite(weather?.temperature) ? `${weather.temperature}°C` : '--°C'}
                       </span>

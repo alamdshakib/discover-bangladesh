@@ -278,7 +278,7 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
                     }`}
                   >
                     All
-                    <span className={activeCount === 0 ? 'text-white/60 dark:text-[#0A0A0B]/60' : 'text-mist'}>
+                    <span className={`tabular-nums ${activeCount === 0 ? 'text-white/60 dark:text-[#0A0A0B]/60' : 'text-mist'}`}>
                       {spots.length}
                     </span>
                   </button>
@@ -291,7 +291,7 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
 
       <div ref={gridRef} className="mt-4 sm:mt-6">
         {isAnyFilterActive ? (
-          <div className="grid grid-flow-dense auto-rows-[170px] grid-cols-2 gap-2.5 sm:auto-rows-[190px] sm:grid-cols-3 sm:gap-3 lg:auto-rows-[200px] lg:grid-cols-4 xl:grid-cols-6">
+          <div className="editorial-focus-grid grid grid-flow-dense auto-rows-[170px] grid-cols-2 gap-2.5 sm:auto-rows-[190px] sm:grid-cols-3 sm:gap-3 lg:auto-rows-[200px] lg:grid-cols-4 xl:grid-cols-6">
             {filtered.map((spot, index) => (
               <ExpoCard key={spot.id} spot={spot} tileClass={getExpoTileClass(index)} onOpen={onOpen} />
             ))}
@@ -310,7 +310,7 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
                   <div className="mb-3 flex items-center justify-between gap-3 px-1">
                     <div className="flex items-center gap-2.5">
                       <span className={`h-2 w-2 rounded-full ${chapter.dotClass}`} aria-hidden="true" />
-                      <span className="font-mono text-xs font-bold tracking-[0.2em] text-mist uppercase">
+                      <span className="font-mono text-xs font-bold tracking-[0.2em] text-mist uppercase tabular-nums">
                         {chapter.number}
                       </span>
                       <h3 className="font-display text-lg font-extrabold tracking-tight text-ink dark:text-slate-50 sm:text-xl">
@@ -322,7 +322,7 @@ export function ExpoMatrix({ spots, isSeasonFiltered = false, onOpen }) {
                     </span>
                   </div>
 
-                  <div className="grid grid-flow-dense auto-rows-[170px] grid-cols-2 gap-2.5 sm:auto-rows-[190px] sm:grid-cols-3 sm:gap-3 lg:auto-rows-[200px] lg:grid-cols-4 xl:grid-cols-6">
+                  <div className="editorial-focus-grid grid grid-flow-dense auto-rows-[170px] grid-cols-2 gap-2.5 sm:auto-rows-[190px] sm:grid-cols-3 sm:gap-3 lg:auto-rows-[200px] lg:grid-cols-4 xl:grid-cols-6">
                     {visibleSpots.map((spot, index) => (
                       <ExpoCard key={spot.id} spot={spot} tileClass={getExpoTileClass(index)} onOpen={onOpen} />
                     ))}

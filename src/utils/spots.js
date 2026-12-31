@@ -295,8 +295,9 @@ export function getExpoTileClass(index) {
 }
 
 /**
- * Bento column spans (out of 12) for an editorial chapter grid.
- * Rows cycle through a rhythm; an incomplete final row is stretched to fill 12 columns.
+ * [Micro-Craft #2] Bento column spans (out of 12) for an editorial chapter grid.
+ * Forest uses vertical 3-column plates (`[4, 4, 4]`) for canopy depth; other chapters
+ * cycle through an asymmetric magazine rhythm. Incomplete final rows stretch to 12 columns.
  */
 const BENTO_ROWS = [
   [7, 5],
@@ -305,11 +306,14 @@ const BENTO_ROWS = [
   [6, 6],
 ];
 
-export function getBentoSpans(count) {
+const FOREST_BENTO_ROWS = [[4, 4, 4]];
+
+export function getBentoSpans(count, category) {
+  const rowSet = category === 'Forest' ? FOREST_BENTO_ROWS : BENTO_ROWS;
   const spans = [];
   let row = 0;
   while (spans.length < count) {
-    const pattern = BENTO_ROWS[row % BENTO_ROWS.length];
+    const pattern = rowSet[row % rowSet.length];
     const remaining = count - spans.length;
     if (remaining >= pattern.length) {
       spans.push(...pattern);

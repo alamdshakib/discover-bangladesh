@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { gsap, MEDIA } from '@animations';
 import { getImageSrc } from '@utils';
 import { SmartImage } from '../ui/SmartImage.jsx';
+import { ArchitecturalRule } from '../ui/ArchitecturalRule.jsx';
 
 const CONTOUR_SETS = {
   Hills: {
@@ -339,7 +340,9 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
               </span>
             ))}
           </p>
-          <p className="mt-3 text-sm leading-relaxed text-[#F2EFE9]/82 sm:text-base">{chapter.intro}</p>
+          <p className="editorial-drop-cap editorial-hanging mt-3 text-sm leading-relaxed text-[#F2EFE9]/82 first-letter:text-[#F2EFE9] sm:text-base">
+            {chapter.intro}
+          </p>
 
           {/* Compact shadow-free studio micro-quote & telemetry block */}
           <div
@@ -352,7 +355,7 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
                 style={{ backgroundColor: contour.accentHex }}
                 aria-hidden="true"
               />
-              <span className="font-serif text-[16px] leading-snug italic text-[#F2EFE9]/95">{contour.quote}</span>
+              <span className="editorial-hanging font-serif text-[16px] leading-snug italic text-[#F2EFE9]/95">{contour.quote}</span>
             </div>
             <span className="pl-3.5 font-mono text-[10px] tracking-[0.16em] text-[#F2EFE9]/55 uppercase tabular-nums">
               {contour.telemetry}
@@ -366,46 +369,48 @@ export function ChapterHeader({ chapter, count, coverUrl }) {
     {/* Quiet Architectural Chapter Epigraph Strip */}
     {chapter.epigraphEn && (
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
-      <div
-        data-chapter-epigraph={chapter.id}
-        className="mt-5 flex flex-col justify-between gap-2 border-b border-hairline-editorial pb-4 sm:flex-row sm:items-baseline"
-      >
-        <div className="flex min-w-0 items-baseline gap-3.5">
-          <span
-            aria-hidden="true"
-            className="inline-block h-2 w-2 shrink-0 self-center rounded-full"
-            style={{ backgroundColor: chapter.accent }}
-          />
-          <span
-            className="shrink-0 py-[0.04em] text-xl leading-[1.2] font-medium tracking-normal text-ink dark:text-[#F2EFE9] sm:text-2xl"
-            style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
-          >
-            {chapter.epigraphBn}
-          </span>
-          <span className="text-ink-soft/40" aria-hidden="true">
-            ·
-          </span>
-          <p className="font-sans text-base leading-[1.25] text-ink-soft dark:text-[#9C978E] sm:text-lg">
-            {Array.isArray(chapter.epigraphParts) ? (
-              <>
-                {chapter.epigraphParts[0]}
-                <em className="font-serif text-[1.2em] italic text-ink dark:text-[#F2EFE9]">
-                  {chapter.epigraphParts[1]}
-                </em>
-                {chapter.epigraphParts[2]}
-              </>
-            ) : (
-              <span className="font-serif italic">{chapter.epigraphEn}</span>
-            )}
-          </p>
-        </div>
-
-        <span
-          className="shrink-0 font-mono text-[10px] font-medium tracking-[0.22em] uppercase tabular-nums text-ink-soft/60 dark:text-[#9C978E]/70 md:text-[11px]"
+        <div
+          data-chapter-epigraph={chapter.id}
+          className="mt-5 flex flex-col justify-between gap-2 pb-4 sm:flex-row sm:items-baseline"
         >
-          CH. {chapter.number} — {String(count).padStart(2, '0')} PLACES
-        </span>
-      </div>
+          <div className="flex min-w-0 items-baseline gap-3.5">
+            <span
+              aria-hidden="true"
+              className="inline-block h-2 w-2 shrink-0 self-center rounded-full"
+              style={{ backgroundColor: chapter.accent }}
+            />
+            <span
+              className="shrink-0 py-[0.04em] text-xl leading-[1.2] font-medium tracking-normal text-ink dark:text-[#F2EFE9] sm:text-2xl"
+              style={{ fontFamily: "'Noto Serif Bengali', 'Hind Siliguri', serif" }}
+            >
+              {chapter.epigraphBn}
+            </span>
+            <span className="text-ink-soft/40" aria-hidden="true">
+              ·
+            </span>
+            <p className="font-sans text-base leading-[1.25] text-ink-soft dark:text-[#9C978E] sm:text-lg">
+              {Array.isArray(chapter.epigraphParts) ? (
+                <>
+                  {chapter.epigraphParts[0]}
+                  <em className="font-serif text-[1.2em] italic text-ink dark:text-[#F2EFE9]">
+                    {chapter.epigraphParts[1]}
+                  </em>
+                  {chapter.epigraphParts[2]}
+                </>
+              ) : (
+                <span className="font-serif italic">{chapter.epigraphEn}</span>
+              )}
+            </p>
+          </div>
+
+          <span
+            className="shrink-0 font-mono text-[10px] font-medium tracking-[0.22em] uppercase tabular-nums text-ink-soft/60 dark:text-[#9C978E]/70 md:text-[11px]"
+          >
+            CH. {chapter.number} — {String(count).padStart(2, '0')} PLACES
+          </span>
+        </div>
+        {/* [Micro-Craft #13] Architectural hairline drawing rule */}
+        <ArchitecturalRule className="bg-[var(--hairline-editorial)]" />
       </div>
     )}
     </>

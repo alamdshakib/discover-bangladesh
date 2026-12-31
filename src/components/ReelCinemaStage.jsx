@@ -90,14 +90,14 @@ const HeroDesktopClockTelemetry = memo(function HeroDesktopClockTelemetry({ acti
   }, [activeSpot, bstTime]);
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-baseline gap-3">
       {weatherLoading && !weather ? (
         <span className="inline-block h-3 w-16 rounded-md bg-white/10" aria-hidden="true" />
       ) : (
-        <span className="inline-flex items-center gap-1.5 text-white/90">
-          <WeatherConditionIcon icon={weather?.icon} className="h-3.5 w-3.5 text-stone-200" />
-          <span>{Number.isFinite(weather?.temperature) ? `${weather.temperature}°C` : '--°C'}</span>
-          <span className="hidden text-stone-400 lg:inline">
+        <span className="inline-flex items-baseline gap-1.5 text-white/90 tabular-nums">
+          <WeatherConditionIcon icon={weather?.icon} className="h-3.5 w-3.5 self-center text-stone-200" />
+          <span className="tabular-nums">{Number.isFinite(weather?.temperature) ? `${weather.temperature}°C` : '--°C'}</span>
+          <span className="hidden text-stone-400 tabular-nums lg:inline">
             · {dhakaTelemetry.clock} · {dhakaTelemetry.utcLabel}
           </span>
         </span>
@@ -126,7 +126,7 @@ const HeroMobileClockTelemetry = memo(function HeroMobileClockTelemetry({ active
   const { weather } = useLiveWeather(activeSpot ?? null);
 
   return (
-    <span>
+    <span className="tabular-nums">
       {Number.isFinite(weather?.temperature) ? `${weather.temperature}°C` : '--°C'} · {bstTime}
     </span>
   );
@@ -1000,6 +1000,17 @@ export function ReelCinemaStage() {
             </div>
           </div>
 
+          {/* [Micro-Craft #3] Atmospheric Canvas Melt — dissolves Hero video smoothly into page canvas */}
+          <div
+            data-hero-canvas-melt
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-28 sm:h-36"
+            style={{
+              background:
+                'linear-gradient(to bottom, transparent 0%, transparent 18%, color-mix(in srgb, var(--color-canvas) 38%, transparent) 62%, var(--color-canvas) 100%)',
+            }}
+          />
+
           {/* ACT B: PANORAMIC 3-PANEL VERTICAL TRIPTYCH */}
           <div
             data-hero-triptych-wrap
@@ -1089,9 +1100,9 @@ export function ReelCinemaStage() {
           <div
             ref={metaParallaxRef}
             data-hero-arrival-fade
-            className="pointer-events-none absolute inset-x-8 top-[82px] z-30 flex items-center justify-between gap-4 font-mono text-[10px] font-medium tracking-[0.18em] text-white/75 uppercase tabular-nums will-change-transform sm:inset-x-14 sm:text-[11px]"
+            className="pointer-events-none absolute inset-x-8 top-[82px] z-30 flex items-baseline justify-between gap-4 font-mono text-[10px] font-medium tracking-[0.18em] text-white/75 uppercase tabular-nums will-change-transform sm:inset-x-14 sm:text-[11px]"
           >
-            <div data-hero-top-coords className="flex items-center gap-2.5">
+            <div data-hero-top-coords className="flex items-baseline gap-2.5 tabular-nums">
               <span className="text-white/95">Visual Archive · 2026</span>
               <span className="text-white/30" aria-hidden="true">
                 ·
@@ -1189,15 +1200,15 @@ export function ReelCinemaStage() {
           <div
             data-hero-filmstrip-dock
             className={`absolute inset-x-0 z-30 transition-[bottom] duration-300 will-change-transform ${
-              hasJourneyDock ? 'bottom-20 sm:bottom-24' : 'bottom-8 sm:bottom-9'
+              hasJourneyDock ? 'bottom-20 sm:bottom-24' : 'bottom-10 sm:bottom-11'
             }`}
           >
             <div data-hero-arrival-fade className="mx-auto flex max-w-[1600px] items-end justify-between gap-6 border-t border-white/[0.1] px-8 pt-3.5 will-change-transform sm:px-14 lg:pr-28">
-              {/* Quiet Live Location Caption */}
-              <div className="min-w-0">
+              {/* Quiet Live Location Caption (obsidian pill keeps contrast crisp above Light Mode canvas melt) */}
+              <div className="min-w-0 rounded-xl border border-white/12 bg-[#090A0C]/82 px-3.5 py-2">
                 <p
                   data-hero-scene-caption
-                  className="truncate font-mono text-[11px] font-medium tracking-[0.18em] text-[#FAF9F6]/90 uppercase tabular-nums"
+                  className="truncate font-mono text-[11px] font-medium tracking-[0.18em] text-[#FAF9F6]/92 uppercase tabular-nums"
                 >
                   {isCinemaActive ? (
                     <>
@@ -1219,7 +1230,7 @@ export function ReelCinemaStage() {
                     </>
                   )}
                 </p>
-                <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-white/50 uppercase">
+                <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-white/60 uppercase">
                   Click a realm above or select frame ↓
                 </p>
               </div>
@@ -1317,19 +1328,19 @@ export function ReelCinemaStage() {
             </div>
           </div>
 
-          {/* BOTTOM HAIRLINE PROGRESS BAR */}
+          {/* BOTTOM HAIRLINE PROGRESS BAR (theme-aware over Light/Dark atmospheric melt floor) */}
           <div
             data-reel-scrubber
             className={`pointer-events-none absolute inset-x-0 z-30 ${hasJourneyDock ? 'bottom-14 sm:bottom-16' : 'bottom-0'}`}
           >
-            <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-8 pb-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-white/60 uppercase tabular-nums sm:px-14">
+            <div className="mx-auto flex max-w-[1600px] items-baseline justify-between gap-4 px-8 pb-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-ink/75 uppercase tabular-nums dark:text-white/60 sm:px-14">
               <span ref={actLabelRef}>01 MANIFESTO</span>
-              <span ref={pctRef}>00%</span>
+              <span ref={pctRef} className="tabular-nums">00%</span>
             </div>
-            <div className="h-[2px] w-full bg-white/15">
+            <div className="h-[2px] w-full bg-ink/15 dark:bg-white/15">
               <div
                 ref={progressFillRef}
-                className="h-full w-full origin-left scale-x-0 bg-white will-change-transform"
+                className="h-full w-full origin-left scale-x-0 bg-ink will-change-transform dark:bg-white"
               />
             </div>
           </div>
@@ -1418,6 +1429,16 @@ export function ReelCinemaStage() {
               style={{
                 background:
                   'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0.14) 30%, rgba(10, 10, 11, 0.7) 100%)',
+              }}
+            />
+            {/* [Micro-Craft #3] Subtle bottom melt on mobile hero */}
+            <div
+              data-hero-canvas-melt
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-20"
+              style={{
+                background:
+                  'linear-gradient(to bottom, transparent 0%, rgba(10, 10, 11, 0.5) 58%, #0A0A0B 100%)',
               }}
             />
           </div>

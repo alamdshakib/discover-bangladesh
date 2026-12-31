@@ -82,7 +82,7 @@ export const EditorialStatement = memo(function EditorialStatement() {
           {/* Word-by-word scroll-scrubbed statement (zero skew / zero 3D tilt / unclipped descenders) */}
           <p
             data-statement-copy
-            className="pb-[0.14em] -mb-[0.14em] font-display leading-[1.15] font-bold tracking-[-0.025em] text-ink transition-colors duration-300 dark:text-[#F2EFE9]"
+            className="editorial-hanging pb-[0.14em] -mb-[0.14em] font-display leading-[1.15] font-bold tracking-[-0.025em] text-ink transition-colors duration-300 dark:text-[#F2EFE9]"
             style={{ fontSize: 'clamp(1.7rem, 4.2vw, 3.75rem)' }}
           >
             {words.map((word, index) => (

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import {
   ArchivalGrain,
+  BookSpineHead,
   ChapterAtmosphere,
   ChapterRail,
   CinemaTimelineBar,
@@ -89,6 +90,7 @@ export default function App() {
         <EditorialCursor />
         <ChapterAtmosphere />
         <ChapterRail />
+        <BookSpineHead />
         <Navbar />
         <main className="relative z-0">
           <HomePage />

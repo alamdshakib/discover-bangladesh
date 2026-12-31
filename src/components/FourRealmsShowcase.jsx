@@ -5,6 +5,7 @@ import { useLiveWeather, useShowcase } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, scrollToTarget } from '@animations';
 import { getImageSrc, handleImageFallback } from '@utils';
 import { MagneticWrap } from './MagneticWrap.jsx';
+import { ArchitecturalRule } from './ui/ArchitecturalRule.jsx';
 
 const REALMS_SPEC = [
   {
@@ -338,45 +339,49 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
     >
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
         {/* Swiss Asymmetric Header Grid */}
-        <div className="mb-10 grid grid-cols-1 gap-6 border-b border-hairline-editorial pb-8 lg:mb-14 lg:grid-cols-12 lg:items-end lg:gap-8">
-          <div className="lg:col-span-6">
-            <p
-              data-realms-header-reveal
-              className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/75 uppercase dark:text-[#9C978E] md:text-[11px]"
-            >
-              CURATED CHAPTERS · 04
-            </p>
-            <h2
-              id="four-realms-heading"
-              data-realms-header-reveal
-              className="mt-3 font-display leading-[1.12] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-[#F2EFE9]"
-              style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.75rem)' }}
-            >
-              Four landscapes.{' '}
-              <span className="font-serif text-[1.12em] font-normal italic text-ink-soft dark:text-[#9C978E]">
-                One homeland.
-              </span>
-            </h2>
-          </div>
+        <div className="mb-10 lg:mb-14">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
+            <div className="lg:col-span-6">
+              <p
+                data-realms-header-reveal
+                className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/75 uppercase dark:text-[#9C978E] md:text-[11px]"
+              >
+                CURATED CHAPTERS · 04
+              </p>
+              <h2
+                id="four-realms-heading"
+                data-realms-header-reveal
+                className="mt-3 font-display leading-[1.12] font-bold tracking-[-0.025em] text-ink pb-[0.16em] -mb-[0.16em] dark:text-[#F2EFE9]"
+                style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.75rem)' }}
+              >
+                Four landscapes.{' '}
+                <span className="font-serif text-[1.12em] font-normal italic text-ink-soft dark:text-[#9C978E]">
+                  One homeland.
+                </span>
+              </h2>
+            </div>
 
-          <div
-            data-realms-header-reveal
-            className="flex flex-col gap-3 lg:col-span-5 lg:col-start-8 lg:pb-1"
-          >
-            <p className="max-w-md text-sm leading-relaxed text-ink-soft dark:text-[#9C978E] sm:text-[15px]">
-              From cloud-wrapped eastern ridges and unbroken southern shores to tidal mangrove deltas and terracotta citadels.
-            </p>
-            <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/60 uppercase tabular-nums dark:text-[#9C978E]/70 md:text-[11px]">
-              04 REALMS · {spots.length} PLACES
-            </p>
+            <div
+              data-realms-header-reveal
+              className="flex flex-col gap-3 lg:col-span-5 lg:col-start-8 lg:pb-1"
+            >
+              <p className="editorial-hanging max-w-md text-sm leading-relaxed text-ink-soft dark:text-[#9C978E] sm:text-[15px]">
+                From cloud-wrapped eastern ridges and unbroken southern shores to tidal mangrove deltas and terracotta citadels.
+              </p>
+              <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-ink-soft/60 uppercase tabular-nums dark:text-[#9C978E]/70 md:text-[11px]">
+                04 REALMS · {spots.length} PLACES
+              </p>
+            </div>
           </div>
+          {/* [Micro-Craft #13] Architectural hairline drawing rule */}
+          <ArchitecturalRule className="mt-8 bg-[var(--hairline-editorial)]" />
         </div>
 
         {/* DESKTOP (md+): 4-Column Architectural Expanding Editorial Accordion */}
         <div
           ref={desktopStageRef}
           data-realms-desktop-stage
-          className="hidden h-[72vh] min-h-[540px] max-h-[760px] w-full gap-1.5 overflow-hidden rounded-2xl border border-line bg-line p-1.5 dark:border-white/[0.09] dark:bg-white/[0.06] md:flex"
+          className="editorial-focus-grid hidden h-[72vh] min-h-[540px] max-h-[760px] w-full gap-1.5 overflow-hidden rounded-2xl border border-line bg-line p-1.5 dark:border-white/[0.09] dark:bg-white/[0.06] md:flex"
         >
           {realms.map((realm, idx) => {
             const isActive = idx === activeIndex;
@@ -405,7 +410,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
                   }
                 }}
                 style={{ flexBasis: 0, flexGrow: idx === 0 ? 2.555 : 1 }}
-                className="group relative h-full cursor-pointer overflow-hidden rounded-xl bg-[#090A0C] text-left outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-inset"
+                className="editorial-focus-item group relative h-full cursor-pointer overflow-hidden rounded-xl bg-[#090A0C] text-left outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-inset"
               >
                 {/* Full-bleed Realm Photograph */}
                 <img
@@ -473,7 +478,7 @@ export const FourRealmsShowcase = memo(function FourRealmsShowcase() {
 
                     <p
                       data-realm-stagger
-                      className="mt-2.5 text-sm leading-relaxed text-stone-200/90 lg:text-[15px]"
+                      className="editorial-hanging mt-2.5 text-sm leading-relaxed text-stone-200/90 lg:text-[15px]"
                     >
                       {realm.description}
                     </p>

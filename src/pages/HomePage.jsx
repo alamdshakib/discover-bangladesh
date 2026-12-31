@@ -9,6 +9,7 @@ import {
   SpotAtlas,
   StatsStrip,
 } from '@components';
+import { ArchitecturalRule } from '../components/ui/ArchitecturalRule.jsx';
 
 function SectionDivider({ index, label, meta }) {
   return (
@@ -16,11 +17,13 @@ function SectionDivider({ index, label, meta }) {
       aria-hidden="true"
       className="mx-auto max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8"
     >
-      <div className="flex items-center justify-between gap-4 border-t border-hairline-editorial pt-3 font-mono text-[10px] font-medium tracking-[0.2em] text-ink-soft uppercase tabular-nums dark:text-[#9C978E]">
+      {/* [Micro-Craft #13] Architectural hairline drawing rule */}
+      <ArchitecturalRule className="bg-[var(--hairline-editorial)]" />
+      <div className="flex items-baseline justify-between gap-4 pt-3 font-mono text-[10px] font-medium tracking-[0.2em] text-ink-soft uppercase tabular-nums dark:text-[#9C978E]">
         <span>
           {index} · {label}
         </span>
-        {meta && <span className="hidden sm:inline">{meta}</span>}
+        {meta && <span className="hidden tabular-nums sm:inline">{meta}</span>}
       </div>
     </div>
   );

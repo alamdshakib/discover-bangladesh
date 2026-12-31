@@ -8,7 +8,7 @@ import { MagneticWrap } from '../MagneticWrap.jsx';
 
 const DEFAULT_VISIBLE = 6;
 
-export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
+export function ChapterSection({ chapter, spots, isFiltered = false, spotNumberById, onOpen }) {
   const scopeRef = useRef(null);
   const expandBtnRef = useRef(null);
   const hasToggledRef = useRef(false);
@@ -19,7 +19,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
   const isExpanded = expanded && hasOverflow;
   const visibleSpots = hasOverflow && !isExpanded ? spots.slice(0, DEFAULT_VISIBLE) : spots;
   const hiddenCount = Math.max(0, spots.length - DEFAULT_VISIBLE);
-  const spans = getBentoSpans(visibleSpots.length);
+  const spans = getBentoSpans(visibleSpots.length, chapter.category);
   const coverUrl = spots[1]?.images.cover ?? spots[0]?.images.cover;
   const baseKey = `${isFiltered ? 'filtered' : 'default'}:${spots
     .slice(0, isFiltered ? spots.length : DEFAULT_VISIBLE)
@@ -436,13 +436,16 @@ export function ChapterSection({ chapter, spots, isFiltered = false, onOpen }) {
 
         <div
           data-chapter-grid
-          className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-6"
+          className="editorial-focus-grid mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-6"
         >
           {visibleSpots.map((spot, i) => (
             <SpotCard
               key={spot.id}
               spot={spot}
               span={spans[i]}
+              chapterCategory={chapter.category}
+              figNumber={spotNumberById?.[spot.id] ?? String(i + 1).padStart(2, '0')}
+              isLead={i === 0}
               label={`${chapter.number}.${String(i + 1).padStart(2, '0')} · ${chapter.title}`}
               accentColor={chapter.accentLight ?? chapter.accent}
               onOpen={onOpen}

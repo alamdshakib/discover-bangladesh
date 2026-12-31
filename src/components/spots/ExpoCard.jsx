@@ -26,7 +26,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
       data-expo-card
       data-flip-id={spot.id}
       data-cursor="VIEW ↗"
-      className={`cv-card-item group relative isolate overflow-hidden rounded-xl border border-black/10 bg-ink text-white dark:border-white/10 ${tileClass}`}
+      className={`cv-card-item editorial-focus-item group relative isolate overflow-hidden rounded-xl border border-black/10 bg-ink text-white dark:border-white/10 ${tileClass}`}
     >
       <button
         type="button"
@@ -54,11 +54,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
         </span>
 
-        {/* Single quiet top-left chapter stamp */}
-        <span className="absolute top-2.5 left-2.5 z-20 inline-flex items-center rounded-lg border border-white/20 bg-black/68 px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.12em] text-white/95 uppercase sm:top-3 sm:left-3">
-          {chapter?.number} · {spot.category}
-        </span>
-
+        {/* [Micro-Craft #1] Zero floating top badges on photography; chapter meta folded into lower caption */}
         {/* Quiet ↗ affordance on hover */}
         <span
           ref={actionIconRef}
@@ -72,6 +68,9 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
 
         {/* Clean lower editorial typography */}
         <span className="absolute inset-x-0 bottom-0 z-20 p-3 pr-14 sm:p-4 sm:pr-16">
+          <span className="mb-1 block font-mono text-[9px] font-medium tracking-[0.18em] text-white/70 uppercase tabular-nums">
+            {chapter?.number} · {spot.category}
+          </span>
           <span
             className={`block font-display leading-[1.12] font-bold tracking-[-0.02em] pb-[0.04em] ${
               large ? 'text-2xl sm:text-3xl lg:text-4xl' : 'text-base sm:text-lg'
@@ -79,7 +78,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
           >
             {spot.name}
           </span>
-          <span className="mt-1 flex items-center gap-2 text-[11px] text-white/75 sm:text-xs">
+          <span className="mt-1 flex items-baseline gap-2 text-[11px] text-white/75 tabular-nums sm:text-xs">
             <span className="truncate">
               {spot.district} · {spot.division}
             </span>

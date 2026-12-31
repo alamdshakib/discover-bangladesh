@@ -72,6 +72,9 @@ html.theme-transitioning *::after {
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
+    /* [Micro-Craft #14] Minimal scrollbar (Firefox) */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(20, 20, 19, 0.24) transparent;
     transition: background-color 300ms ease, color 300ms ease;
   }
 
@@ -85,6 +88,11 @@ html.theme-transitioning *::after {
     --color-mist: #9c978e;
     --color-line: rgb(242 239 233 / 0.1);
     --color-haze: rgb(242 239 233 / 0.2);
+    /* [Micro-Craft #9] Dark Mode Halation Compensation */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* [Micro-Craft #14] Minimal scrollbar (Firefox Dark) */
+    scrollbar-color: rgba(242, 239, 233, 0.22) transparent;
   }
 
   body {
@@ -92,6 +100,49 @@ html.theme-transitioning *::after {
     min-height: 100vh;
     max-width: 100%;
     overflow-x: clip;
+  }
+
+  /* [Micro-Craft #9] Subtle optical letter-spacing lift in Dark Mode */
+  html.dark body {
+    letter-spacing: 0.008em;
+  }
+
+  /* [Micro-Craft #14] Branded text selection */
+  ::selection {
+    background-color: #141413;
+    color: #f7f4ee;
+  }
+
+  html.dark ::selection {
+    background-color: #d47256;
+    color: #090a0c;
+  }
+
+  /* [Micro-Craft #14] 4px minimal WebKit scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(20, 20, 19, 0.24);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(20, 20, 19, 0.44);
+  }
+
+  html.dark ::-webkit-scrollbar-thumb {
+    background-color: rgba(242, 239, 233, 0.22);
+  }
+
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(242, 239, 233, 0.42);
   }
 
   #root {
@@ -213,6 +264,44 @@ html[data-intro-active="true"] .pin-spacer {
   background-color: #060608 !important;
   width: 100vw !important;
   max-width: 100vw !important;
+}
+
+/* [Micro-Craft #3] Keep Light Mode canvas melt hidden during pitch-black 2.39:1 intro */
+html[data-intro-active="true"] [data-hero-canvas-melt] {
+  opacity: 0 !important;
+}
+
+/* [Micro-Craft #4] Focus Isolation via Neighbor Dimming */
+@media (hover: hover) and (pointer: fine) {
+  .editorial-focus-grid .editorial-focus-item {
+    transition:
+      opacity 350ms ease,
+      filter 350ms ease;
+  }
+  .editorial-focus-grid:has(.editorial-focus-item:hover) .editorial-focus-item:not(:hover) {
+    opacity: 0.62;
+    filter: saturate(0.85);
+  }
+}
+
+/* [Micro-Craft #5] Editorial Magazine Drop Caps (English prose only) */
+.editorial-drop-cap {
+  display: flow-root;
+}
+.editorial-drop-cap::first-letter {
+  font-family: var(--font-serif);
+  font-size: 3.4rem;
+  line-height: 0.82;
+  float: left;
+  margin-right: 0.625rem;
+  margin-top: 0.25rem;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* [Micro-Craft #6] Hanging Punctuation */
+.editorial-hanging {
+  hanging-punctuation: first allow-end;
 }
 
 /* Cohesive documentary film grade for 48 destination photographs */
