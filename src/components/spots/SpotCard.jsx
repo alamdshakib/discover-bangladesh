@@ -113,7 +113,6 @@ export const SpotCard = memo(function SpotCard({
     <div data-spot-card-wrap className={`cv-card-item ${SPAN_CLASS[span] ?? SPAN_CLASS[6]}`}>
       <article
         data-spot-card
-        data-cursor-circle="See place"
         className="dark-top-rim editorial-focus-item group relative flex h-full flex-col rounded-xl border border-black/10 bg-card dark:border-white/10 dark:bg-[#111317]"
       >
         {/* [Micro-Craft #1] 100% unobstructed gallery-print photograph with chapter-tailored aspect ratio */}
@@ -124,11 +123,11 @@ export const SpotCard = memo(function SpotCard({
           <div
             data-card-shutter
             data-card-shutter-lead={isLead ? 'true' : undefined}
-            className="absolute inset-0 overflow-hidden rounded-t-xl bg-line"
+            className="absolute inset-0 overflow-hidden rounded-t-xl bg-[#EFEAE0] dark:bg-[#14161B]"
           >
             <button
               type="button"
-              data-cursor-circle="See place"
+              data-cursor="VIEW"
               onClick={open}
               aria-label={`Open ${spot.name} details`}
               className="absolute inset-0 block h-full w-full cursor-zoom-in"
@@ -172,7 +171,6 @@ export const SpotCard = memo(function SpotCard({
               <h3 className="min-w-0 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 font-display text-[1.4rem] leading-[1.15] font-bold tracking-[-0.02em] text-ink transition-colors duration-300 dark:text-[#F2EFE9] sm:text-[1.6rem]">
                 <button
                   type="button"
-                  data-cursor-circle="See place"
                   onClick={open}
                   className="relative inline-block pb-0.5 text-left transition-colors hover:text-ink-soft dark:hover:text-[#C8C3B9]"
                 >

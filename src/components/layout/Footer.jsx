@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, Crosshair } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Crosshair, Moon, Sun } from 'lucide-react';
 import { CHAPTERS, SITE_META } from '@data';
 import { useDhakaTelemetry, useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
@@ -9,6 +9,7 @@ const WORDMARK_LETTERS = 'BANGLADESH'.split('');
 
 const FooterDhakaTelemetry = memo(function FooterDhakaTelemetry({ spotCount }) {
   const dhakaTelemetry = useDhakaTelemetry();
+  const DaylightIcon = dhakaTelemetry.daylightIcon === 'sun' ? Sun : Moon;
 
   return (
     <dl
@@ -17,11 +18,24 @@ const FooterDhakaTelemetry = memo(function FooterDhakaTelemetry({ spotCount }) {
     >
       <div>
         <dt className="text-[10px] tracking-[0.18em] text-[#9C978E] uppercase">Dhaka Local Time</dt>
-        <dd className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-[#F2EFE9]">
-          {dhakaTelemetry.clock}
+        <dd className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <span className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#F2EFE9]">
+            {dhakaTelemetry.clock}
+          </span>
+          <span
+            data-dhaka-daylight
+            className="inline-flex items-center gap-1.5 font-sans text-[11px] font-medium whitespace-nowrap text-[#C8C3B9]"
+          >
+            <DaylightIcon
+              className="h-3 w-3 shrink-0 text-[#9C978E]"
+              strokeWidth={1.25}
+              aria-hidden="true"
+            />
+            <span>{dhakaTelemetry.daylightPhase}</span>
+          </span>
         </dd>
         <dd className="mt-0.5 text-[10px] tracking-[0.14em] text-[#9C978E] uppercase">
-          {dhakaTelemetry.utcLabel} · {dhakaTelemetry.daylightPhase}
+          {dhakaTelemetry.utcLabel}
         </dd>
       </div>
       <div className="border-t border-white/[0.07] pt-3">

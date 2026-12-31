@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { spotsData } from '@data';
-import { getBangladeshMonth, getCoordCacheKey, getDhakaDaylightPhase, getSpotLatLng } from '@utils';
+import { getBangladeshMonth, getCoordCacheKey, getDhakaDaylightInfo, getSpotLatLng } from '@utils';
 
 const CACHE_TTL_MS = 20 * 60 * 1000;
 const FALLBACK_TTL_MS = 2 * 60 * 1000;
@@ -327,10 +327,12 @@ function readDhakaTelemetrySnapshot() {
   } catch {
     clock = 'BST';
   }
+  const daylight = getDhakaDaylightInfo(now);
   return {
     clock,
     utcLabel: 'BST · UTC+6',
-    daylightPhase: getDhakaDaylightPhase(now),
+    daylightPhase: daylight.phase,
+    daylightIcon: daylight.icon,
   };
 }
 

@@ -4,12 +4,17 @@ import { gsap, MEDIA } from '@animations';
 
 const MODE_MAP = {
   default: { mode: 'default', label: '' },
+  recede: { mode: 'recede', label: '' },
   magnetic: { mode: 'magnetic', label: '' },
+  viewPill: { mode: 'pill', label: 'VIEW' },
+  orbitPill: { mode: 'pill', label: 'ORBIT 3D' },
   circleView: { mode: 'circle', label: 'See place' },
   circleExplore: { mode: 'circle', label: 'Explore' },
-  drag360: { mode: 'pill', label: 'DRAG 360°' },
   drag: { mode: 'pill', label: 'DRAG' },
 };
+
+const RECEDE_SELECTOR =
+  'input, textarea, select, [contenteditable="true"], [role="combobox"], [role="searchbox"], button[aria-label*="Close" i], [data-modal-close], header a, header button, header input, [data-navbar-pill] a, [data-navbar-pill] button, [data-navbar-pill] input';
 
 const INTERACTIVE_SELECTOR =
   'a[href], button:not([disabled]), [role="switch"], [role="radio"], [data-cursor="magnetic"]';
@@ -17,35 +22,47 @@ const INTERACTIVE_SELECTOR =
 function resolveCursorContext(target) {
   if (!(target instanceof Element)) return MODE_MAP.default;
 
-  // 1. Explicit evensix-inspired circular floating badge (`↗ Explore Hills`, `↗ See place`, etc.)
+  // 0. Recede cleanly on inputs, modal close buttons, and Navbar controls so text is never obscured
+  if (target.closest(RECEDE_SELECTOR)) {
+    return MODE_MAP.recede;
+  }
+
+  // 1. Explicit circular floating badge (`↗ Explore Hills`, etc.)
   const circleTarget = target.closest('[data-cursor-circle]');
   if (circleTarget) {
     const label = (circleTarget.getAttribute('data-cursor-circle') || '').trim();
     if (label) return { mode: 'circle', label };
   }
 
-  // 2. Explicit pill / magnetic attributes (3D Relief Map `DRAG 360°`, Photo Deck `DRAG`, etc.)
+  // 2. Explicit pill / magnetic attributes (`ORBIT 3D`, `VIEW`, `DRAG`, magnetic controls)
   const explicit = target.closest('[data-cursor]');
   if (explicit) {
     const raw = (explicit.getAttribute('data-cursor') || '').trim();
     const upper = raw.toUpperCase();
-    if (upper === 'DRAG 360°') return MODE_MAP.drag360;
+    if (upper === 'ORBIT 3D' || upper === 'DRAG 360°') return MODE_MAP.orbitPill;
     if (upper === 'DRAG') return MODE_MAP.drag;
     if (upper === 'FLY TO SPOT' || upper === 'FLY') return { mode: 'pill', label: 'FLY TO SPOT' };
-    if (upper === 'VIEW ↗' || upper === 'VIEW') return MODE_MAP.circleView;
+    if (upper === 'VIEW ↗' || upper === 'VIEW') return MODE_MAP.viewPill;
     if (upper === 'EXPLORE') return MODE_MAP.circleExplore;
     if (raw === 'magnetic') return MODE_MAP.magnetic;
   }
 
-  // 3. Standard interactive buttons / links
+  // 3. 3D Relief Map canvas fallback
+  if (target.closest('[data-relief-map-canvas]')) {
+    return MODE_MAP.orbitPill;
+  }
+
+  // 4. Destination photo plates
+  if (target.closest('[data-card-shutter], [data-expo-card]')) {
+    return MODE_MAP.viewPill;
+  }
+
+  // 5. Standard interactive buttons / links
   if (target.closest(INTERACTIVE_SELECTOR)) {
     return MODE_MAP.magnetic;
   }
 
-  // 4. Cards & Four Realms panels fallback cleanly to floating circular badge
-  if (target.closest('[data-spot-card], [data-expo-card]')) {
-    return MODE_MAP.circleView;
-  }
+  // 6. Four Realms panels fallback cleanly to floating circular badge
   if (target.closest('[data-realm-col]')) {
     return MODE_MAP.circleExplore;
   }
@@ -156,11 +173,12 @@ export function EditorialCursor() {
     const isPill = cursorState.mode === 'pill';
     const isCircle = cursorState.mode === 'circle';
     const isMagnetic = cursorState.mode === 'magnetic';
+    const isRecede = cursorState.mode === 'recede';
     const hideDot = isPill || isCircle;
 
     gsap.to(dot, {
-      scale: hideDot ? 0 : isMagnetic ? 0.55 : 1,
-      opacity: hideDot ? 0 : 1,
+      scale: hideDot ? 0 : isRecede ? 0.3 : isMagnetic ? 0.55 : 1,
+      opacity: hideDot ? 0 : isRecede ? 0.14 : isMagnetic ? 0.72 : 0.6,
       duration: 0.2,
       ease: 'power3.out',
       overwrite: 'auto',
@@ -206,10 +224,10 @@ export function EditorialCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed top-0 left-0 z-[999] flex items-center justify-center will-change-transform"
     >
-      {/* Default crisp 8px monochrome dot with difference blend */}
+      {/* Default whisper-subtle 8px monochrome dot with difference blend */}
       <span
         ref={dotRef}
-        className="block h-2 w-2 rounded-full bg-white mix-blend-difference will-change-transform"
+        className="block h-2 w-2 rounded-full bg-white opacity-60 mix-blend-difference will-change-transform"
       />
 
       {/* Interactive magnetic ring */}
@@ -218,10 +236,10 @@ export function EditorialCursor() {
         className="absolute h-5 w-5 rounded-full border border-ink/35 bg-ink/[0.08] opacity-0 will-change-transform dark:border-white/45 dark:bg-white/[0.12]"
       />
 
-      {/* Tactical drag / action pill (`DRAG 360°`, `DRAG`) */}
+      {/* Compact contextual action pill (`VIEW`, `ORBIT 3D`, `DRAG`) */}
       <span
         ref={pillRef}
-        className="absolute flex h-7 items-center justify-center rounded-full border border-white/15 bg-ink px-3 font-mono text-[10px] font-semibold tracking-[0.16em] whitespace-nowrap text-[#FAF9F6] uppercase opacity-0 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] will-change-transform dark:border-black/15 dark:bg-stone-100 dark:text-[#0A0A0B]"
+        className="absolute flex h-6 items-center justify-center rounded-full border border-white/15 bg-ink px-2.5 font-mono text-[10px] font-semibold tracking-[0.16em] whitespace-nowrap text-[#FAF9F6] uppercase opacity-0 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] will-change-transform dark:border-black/15 dark:bg-stone-100 dark:text-[#0A0A0B]"
       >
         {cursorState.mode === 'pill' ? cursorState.label : ''}
       </span>

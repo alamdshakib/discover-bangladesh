@@ -209,23 +209,47 @@ export function getSolarTimes(lat, lng, date = new Date()) {
 }
 
 /**
- * Computes the editorial Bangladesh daylight phase in Asia/Dhaka (`UTC+6`) anchored at Dhaka.
+ * Computes the live Dhaka daylight phase and icon key in `Asia/Dhaka` (pure Intl, zero API calls):
+ * - 05:00–08:59 -> Morning Light (sun)
+ * - 09:00–16:29 -> Daylight in Dhaka (sun)
+ * - 16:30–18:29 -> Golden Hour (sun)
+ * - 18:30–04:59 -> Nightfall in Dhaka (moon)
+ */
+export function getDhakaDaylightInfo(date = new Date()) {
+  const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+  let hours;
+  let minutes;
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Dhaka',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(d);
+    hours = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24;
+    minutes = Number(parts.find((p) => p.type === 'minute')?.value ?? 0) % 60;
+  } catch {
+    const bstDate = new Date(d.getTime() + BST_OFFSET_MINUTES * 60_000);
+    hours = bstDate.getUTCHours();
+    minutes = bstDate.getUTCMinutes();
+  }
+
+  const totalMin = hours * 60 + minutes;
+  if (totalMin >= 300 && totalMin <= 539) {
+    return { phase: 'Morning Light', icon: 'sun' };
+  }
+  if (totalMin >= 540 && totalMin <= 989) {
+    return { phase: 'Daylight in Dhaka', icon: 'sun' };
+  }
+  if (totalMin >= 990 && totalMin <= 1109) {
+    return { phase: 'Golden Hour', icon: 'sun' };
+  }
+  return { phase: 'Nightfall in Dhaka', icon: 'moon' };
+}
+
+/**
+ * Computes the editorial Bangladesh daylight phase label in Asia/Dhaka (`UTC+6`).
  */
 export function getDhakaDaylightPhase(date = new Date()) {
-  const solar = getSolarTimes(23.8103, 90.4125, date);
-  const { nowMin, dawnMin, sunriseMin, morningGoldenEndMin, eveningGoldenStartMin, sunsetMin, duskMin } = solar;
-
-  if (nowMin >= dawnMin && nowMin < sunriseMin + 75) {
-    return 'Morning Mist';
-  }
-  if ((nowMin >= sunriseMin && nowMin <= morningGoldenEndMin) || (nowMin >= eveningGoldenStartMin && nowMin <= sunsetMin)) {
-    return 'Golden Hour';
-  }
-  if (nowMin > morningGoldenEndMin && nowMin < eveningGoldenStartMin) {
-    return 'High Sun';
-  }
-  if (nowMin > sunsetMin && nowMin <= duskMin) {
-    return 'Twilight';
-  }
-  return 'Night Sky';
+  return getDhakaDaylightInfo(date).phase;
 }

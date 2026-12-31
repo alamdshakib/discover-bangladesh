@@ -1732,7 +1732,7 @@ export function BangladeshReliefMap3D({
       </div>
 
       {/* Three.js Canvas Mount */}
-      <div ref={containerRef} data-cursor="DRAG 360°" className="relative z-10 h-full w-full" />
+      <div ref={containerRef} data-cursor="ORBIT 3D" className="relative z-10 h-full w-full" />
 
       {/* Projected 8 Division & Bay of Bengal Micro-Labels (positioned directly in RAF for zero React re-renders) */}
       <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true">

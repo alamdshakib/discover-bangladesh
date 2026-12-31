@@ -25,12 +25,11 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
     <article
       data-expo-card
       data-flip-id={spot.id}
-      data-cursor="VIEW ↗"
       className={`dark-top-rim cv-card-item editorial-focus-item group relative isolate overflow-hidden rounded-xl border border-black/10 bg-ink text-white dark:border-white/10 ${tileClass}`}
     >
       <button
         type="button"
-        data-cursor="VIEW ↗"
+        data-cursor="VIEW"
         onClick={() => onOpen(spot.id)}
         aria-label={`Open ${spot.name}, ${spot.district}`}
         className="relative block h-full w-full text-left"
@@ -93,6 +92,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
         spotId={spot.id}
         spotName={spot.name}
         tone="overlay"
+        data-cursor="magnetic"
         className={`absolute right-2.5 bottom-2.5 z-30 h-8 w-8 rounded-lg transition-opacity duration-200 sm:right-3 sm:bottom-3 ${
           bookmarked ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
         }`}
