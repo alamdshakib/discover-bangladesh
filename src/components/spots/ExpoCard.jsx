@@ -43,7 +43,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
           data-card-shutter
           className="pointer-events-none absolute inset-0 -z-10 block overflow-hidden rounded-2xl"
         >
-          <span data-card-media className="absolute inset-x-0 -top-[10%] -bottom-[10%] block will-change-transform">
+          <span data-card-media className="absolute inset-x-0 -top-[10%] -bottom-[10%] block">
             <span data-card-shutter-img className="block h-full w-full">
               <SmartImage
                 src={getImageSrc(spot.images.cover, 'card')}

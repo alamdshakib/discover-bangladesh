@@ -78,7 +78,7 @@ export const SpotCard = memo(function SpotCard({ spot, span = 6, label, onOpen }
               aria-label={`Open ${spot.name} details`}
               className="absolute inset-0 block h-full w-full cursor-zoom-in"
             >
-              <div data-card-media className="absolute inset-x-0 -top-[10%] -bottom-[10%] will-change-transform">
+              <div data-card-media className="absolute inset-x-0 -top-[10%] -bottom-[10%]">
                 <div data-card-shutter-img className="h-full w-full">
                   <div ref={photoStageRef} className="h-full w-full">
                     <SmartImage
