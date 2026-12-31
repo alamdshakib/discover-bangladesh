@@ -49,7 +49,7 @@ export function Navbar() {
     const armIntro = () => {
       didReveal = false;
       window.clearTimeout(failsafeId);
-      gsap.set(header, { y: -12, opacity: 0, force3D: true });
+      gsap.set(header, { y: -10, opacity: 0, force3D: true });
       failsafeId = window.setTimeout(runGlide, 5400);
       window.removeEventListener('db:intro-reveal', runGlide);
       window.removeEventListener('db:intro-done', runGlide);

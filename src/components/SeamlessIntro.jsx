@@ -2,16 +2,44 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useScrollLock } from '@hooks';
 import { gsap, MEDIA, ScrollTrigger, getLenis } from '@animations';
 
+function waitForActiveHeroVideoReady() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.resolve();
+  }
+  const isDesktop = window.innerWidth >= 768;
+  const video = document.querySelector(
+    isDesktop ? '[data-hero-cinema-video]' : '[data-hero-cinema-video-mobile]'
+  );
+  if (!video || video.readyState >= 2) {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve) => {
+    const done = () => {
+      video.removeEventListener('loadeddata', done);
+      video.removeEventListener('canplay', done);
+      video.removeEventListener('error', done);
+      resolve();
+    };
+    video.addEventListener('loadeddata', done, { once: true });
+    video.addEventListener('canplay', done, { once: true });
+    video.addEventListener('error', done, { once: true });
+  });
+}
+
 /**
- * 3.75-second Zero-Cut 2.39:1 Anamorphic Film Intro (`z-[95]`):
+ * ~3.4s Zero-Cut 2.39:1 Anamorphic Film Intro (`z-[95]`):
  * Transparent overlay mounted directly above the Hero's continuous live `<video>` stage.
- * - Phase 1 (0.00s -> 1.30s): Solid matte-black anamorphic letterbox bars (`15vh` desktop)
- *   frame the living aerial footage as vertical aperture shutters open cleanly from center.
- * - Phase 2 (1.05s -> 2.55s): Pure film title card over live footage (`A VISUAL ARCHIVE` /
- *   `BANGLADESH` breathing `0.18em -> 0.10em` / `বাংলাদেশ`).
- * - Phase 3 (2.55s -> 3.75s): Title lifts and dissolves; matte-black bars retract smoothly
- *   off-screen (`yPercent: -100` / `100`, `expo.inOut`), handing momentum (`-=0.45`) directly
- *   to the Navbar and Hero headline over the exact same uninterrupted video.
+ * - Pre-guard: waits for `document.fonts.ready` + active Hero `<video>` `readyState >= 2`
+ *   (capped at 900ms with automatic Ken Burns poster fallback).
+ * - Phase 1 (0.00s -> 1.15s): Solid matte-black anamorphic letterbox bars (`15vh` desktop)
+ *   frame the living footage as vertical aperture shutters open cleanly from center (`power4.inOut`),
+ *   paired with an optical exposure lift (`opacity: 0.65 -> 1`, `scale: 1.08 -> 1.02`).
+ * - Phase 2 (0.90s -> 2.25s): Film title card (`A VISUAL ARCHIVE` / `BANGLADESH` breathing
+ *   `0.18em -> 0.10em` / `বাংলাদেশ`). Zero counters, progress bars, coordinates, or AI-slop.
+ * - Phase 3 (2.25s -> 3.40s): Clean upward mask exhale on title lines; letterbox bars retract
+ *   smoothly off-screen (`yPercent: -100` / `+100`, `expo.inOut`), handing momentum (`-=0.45`)
+ *   directly into Navbar + Hero over the exact same uninterrupted live video.
  */
 export function SeamlessIntro() {
   const [visible, setVisible] = useState(() => {
@@ -96,7 +124,7 @@ export function SeamlessIntro() {
     });
   }, [fireHandoff]);
 
-  // Presenter Replay (`Shift + I`) without page reload
+  // Presenter Replay (`Shift + I`) cleanly from anywhere on the page
   useEffect(() => {
     const onReplay = () => {
       if (window.matchMedia(MEDIA.reduceMotion).matches) return;
@@ -128,10 +156,10 @@ export function SeamlessIntro() {
     if (!visible) fireHandoff();
   }, [visible, fireHandoff]);
 
-  // Hard 5.8s failsafe guarantees Lenis & body scroll always unlock
+  // Hard 5.4s failsafe guarantees Lenis & body scroll always unlock
   useEffect(() => {
     if (!visible) return undefined;
-    const failsafeId = window.setTimeout(finishIntro, 5800);
+    const failsafeId = window.setTimeout(finishIntro, 5400);
     return () => {
       window.clearTimeout(failsafeId);
       window.requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -152,7 +180,7 @@ export function SeamlessIntro() {
     const barBottom = root.querySelector('[data-intro-bar-bottom]');
     const shutterTop = root.querySelector('[data-intro-aperture-top]');
     const shutterBottom = root.querySelector('[data-intro-aperture-bottom]');
-    const titleWrap = root.querySelector('[data-intro-title-card]');
+    const lines = root.querySelectorAll('[data-intro-line]');
     const scrim = root.querySelector('[data-intro-scrim]');
     const skipBtn = root.querySelector('[data-intro-skip]');
 
@@ -160,10 +188,10 @@ export function SeamlessIntro() {
     fireReveal();
 
     gsap.timeline({ onComplete: finishIntro })
-      .to([titleWrap, scrim, skipBtn], { opacity: 0, duration: 0.18, ease: 'power2.out' }, 0)
-      .to([shutterTop, shutterBottom], { scaleY: 0, duration: 0.25, ease: 'power3.out' }, 0)
-      .to(barTop, { yPercent: -100, duration: 0.35, ease: 'power3.inOut' }, 0)
-      .to(barBottom, { yPercent: 100, duration: 0.35, ease: 'power3.inOut' }, 0);
+      .to([lines, scrim, skipBtn], { opacity: 0, duration: 0.16, ease: 'power2.out' }, 0)
+      .to([shutterTop, shutterBottom], { scaleY: 0, duration: 0.22, ease: 'power3.out' }, 0)
+      .to(barTop, { yPercent: -100, duration: 0.32, ease: 'power3.inOut' }, 0)
+      .to(barBottom, { yPercent: 100, duration: 0.32, ease: 'power3.inOut' }, 0);
   }, [firePart, fireReveal, finishIntro]);
 
   useEffect(() => {
@@ -175,7 +203,7 @@ export function SeamlessIntro() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [visible, handleSkip]);
 
-  // Brief fonts pre-guard (capped at 600ms) so film title renders crisply immediately
+  // Zero-stutter pre-guard: wait for fonts + Hero <video> readyState >= 2 (capped at 900ms)
   useEffect(() => {
     if (!visible) return undefined;
     if (window.matchMedia(MEDIA.reduceMotion).matches) {
@@ -189,11 +217,12 @@ export function SeamlessIntro() {
     const fontsReady = document.fonts?.ready
       ? document.fonts.ready.catch(() => {})
       : Promise.resolve();
+    const videoReady = waitForActiveHeroVideoReady();
     const capPromise = new Promise((resolve) => {
-      timeoutId = window.setTimeout(resolve, 600);
+      timeoutId = window.setTimeout(resolve, 900);
     });
 
-    Promise.race([fontsReady, capPromise]).then(() => {
+    Promise.race([Promise.all([fontsReady, videoReady]), capPromise]).then(() => {
       window.clearTimeout(timeoutId);
       if (cancelled || exitedRef.current) return;
       setReadyToPlay(true);
@@ -231,7 +260,7 @@ export function SeamlessIntro() {
     return () => ctx.revert();
   }, [visible, replayNonce]);
 
-  // Exact 3.75s 2.39:1 Anamorphic Cinema Master Timeline
+  // ~3.4s Calibrated 2.39:1 Anamorphic Cinema Master Timeline
   useLayoutEffect(() => {
     if (!visible || !readyToPlay || !rootRef.current) return undefined;
 
@@ -257,7 +286,6 @@ export function SeamlessIntro() {
       const shutterTop = root.querySelector('[data-intro-aperture-top]');
       const shutterBottom = root.querySelector('[data-intro-aperture-bottom]');
       const scrim = root.querySelector('[data-intro-scrim]');
-      const titleCard = root.querySelector('[data-intro-title-card]');
       const lines = root.querySelectorAll('[data-intro-line]');
       const titleEl = root.querySelector('[data-intro-title]');
       const skipBtn = root.querySelector('[data-intro-skip]');
@@ -265,7 +293,7 @@ export function SeamlessIntro() {
       const tl = gsap.timeline({ onComplete: finishIntro });
       tlRef.current = tl;
 
-      const t0 = replayNonce > 0 ? 0.14 : 0;
+      const t0 = replayNonce > 0 ? 0.12 : 0;
 
       if (replayNonce > 0) {
         tl.call(
@@ -280,69 +308,80 @@ export function SeamlessIntro() {
         );
       }
 
-      /* PHASE 1 — 2.39:1 Anamorphic Cinema Aperture Open (0.00s -> 1.30s) */
+      /* PHASE 1 — 2.39:1 Anamorphic Aperture Open (0.00s -> 1.15s) */
       tl.call(fireAperture, null, t0);
 
       tl.to(
         [shutterTop, shutterBottom],
         {
           scaleY: 0,
-          duration: 0.95,
+          duration: 0.9,
           ease: 'power4.inOut',
           force3D: true,
         },
-        t0 + 0.05
+        t0 + 0.04
       );
 
       tl.to(
         scrim,
         {
           opacity: 1,
-          duration: 0.75,
+          duration: 0.65,
           ease: 'power2.out',
         },
-        t0 + 0.35
+        t0 + 0.3
       );
 
-      /* PHASE 2 — Film Title Card Over Living Footage (1.05s -> 2.55s) */
+      /* PHASE 2 — Film Title Card Over Living Footage (0.90s -> 2.25s) */
       tl.to(
         lines,
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.8,
-          stagger: 0.08,
+          duration: 0.75,
+          stagger: 0.075,
           ease: 'expo.out',
           force3D: true,
         },
-        t0 + 1.05
+        t0 + 0.9
       );
 
       tl.to(
         titleEl,
         {
           letterSpacing: '0.10em',
-          duration: 1.3,
+          duration: 1.25,
           ease: 'power2.out',
         },
-        t0 + 1.1
+        t0 + 0.95
       );
 
-      /* PHASE 3 — Letterbox Retract into Zero-Cut Live Video Hero (2.55s -> 3.75s) */
+      /* PHASE 3 — Upward Mask Exhale & Letterbox Retract (2.25s -> 3.40s) */
       tl.to(
-        [titleCard, scrim, skipBtn],
+        lines,
         {
-          y: -14,
+          yPercent: -105,
           opacity: 0,
-          duration: 0.45,
+          duration: 0.4,
+          stagger: 0.04,
           ease: 'power3.in',
           force3D: true,
         },
-        t0 + 2.55
+        t0 + 2.25
       );
 
-      const retractAt = t0 + 2.75;
-      const retractDuration = 1.0;
+      tl.to(
+        [scrim, skipBtn],
+        {
+          opacity: 0,
+          duration: 0.35,
+          ease: 'power3.in',
+        },
+        t0 + 2.28
+      );
+
+      const retractAt = t0 + 2.45;
+      const retractDuration = 0.95;
 
       tl.call(firePart, null, retractAt);
 
@@ -368,7 +407,7 @@ export function SeamlessIntro() {
         retractAt
       );
 
-      // Momentum handoff ("-=0.45") directly into the live Hero over the continuing video
+      // Momentum handoff ("-=0.45") directly into live Navbar & Hero over continuing video
       tl.call(fireReveal, null, retractAt + retractDuration - 0.45);
     }, rootRef);
 

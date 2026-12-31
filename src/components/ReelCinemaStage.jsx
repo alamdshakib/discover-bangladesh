@@ -140,7 +140,7 @@ const HeroMobileClockTelemetry = memo(function HeroMobileClockTelemetry({ active
  *   pair with the floating circular cursor badge (`↗ Explore Hills`), and Lenis-scroll on click.
  */
 export function ReelCinemaStage() {
-  const { spots, openSpot, openTripFinder, journeySpots } = useShowcase();
+  const { spots, viewMode, setViewMode, openSpot, openTripFinder, journeySpots } = useShowcase();
 
   const rootRef = useRef(null);
   const pinStageRef = useRef(null);
@@ -382,9 +382,20 @@ export function ReelCinemaStage() {
     [scenes.length, safeActiveIdx, activeMode]
   );
 
-  const handleRealmClick = useCallback((chapterId) => {
-    scrollToTarget(`#${chapterId}`, { offset: -88 });
-  }, []);
+  const handleRealmClick = useCallback(
+    (chapterId) => {
+      if (viewMode !== 'editorial') {
+        setViewMode('editorial');
+        window.setTimeout(() => {
+          ScrollTrigger.refresh();
+          scrollToTarget(`#${chapterId}`, { offset: -88 });
+        }, 120);
+        return;
+      }
+      scrollToTarget(`#${chapterId}`, { offset: -88 });
+    },
+    [viewMode, setViewMode]
+  );
 
   // Numeric-proxy horizontal clip-path wipe: inset(0% 0% 0% 100%) -> none
   useLayoutEffect(() => {
@@ -469,8 +480,8 @@ export function ReelCinemaStage() {
       const shouldWaitReveal = isPlaying && !window.__dbIntroRevealed;
 
       if (shouldWaitAperture && introScaleEls.length > 0) {
-        // 1.04 * 1.0577 ≈ 1.10 subtle optical cinema settle during 2.39:1 aperture reveal
-        gsap.set(introScaleEls, { scale: 1.0577, force3D: true });
+        // 1.04 * 1.0385 ≈ 1.08 subtle optical cinema settle + exposure lift during 2.39:1 aperture
+        gsap.set(introScaleEls, { scale: 1.0385, opacity: 0.65, force3D: true });
       }
       if (shouldWaitReveal && (manifestoLines.length > 0 || fades.length > 0)) {
         gsap.set(manifestoLines, { yPercent: 108, opacity: 0, force3D: true });
@@ -482,8 +493,9 @@ export function ReelCinemaStage() {
         if (didAperture || introScaleEls.length === 0) return;
         didAperture = true;
         gsap.to(introScaleEls, {
-          scale: 0.9904,
-          duration: 0.95,
+          scale: 0.9808,
+          opacity: 1,
+          duration: 0.9,
           ease: 'power4.inOut',
           force3D: true,
           overwrite: 'auto',
@@ -496,11 +508,12 @@ export function ReelCinemaStage() {
         didPart = true;
         gsap.to(introScaleEls, {
           scale: 1,
+          opacity: 1,
           duration: 0.95,
           ease: 'expo.inOut',
           force3D: true,
           overwrite: 'auto',
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
         });
       };
 
