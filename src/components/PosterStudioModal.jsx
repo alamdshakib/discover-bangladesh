@@ -350,11 +350,12 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
 
   return createPortal(
     <div
+      data-poster-studio
       data-poster-studio-modal
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[85] flex items-center justify-center p-2.5 sm:p-5 lg:p-8"
+      className="fixed inset-0 z-[103] flex items-center justify-center p-2.5 sm:p-5 lg:p-8"
     >
       {/* [Graphic #18] Deep obsidian optical dimmer (no heavy blur) */}
       <div

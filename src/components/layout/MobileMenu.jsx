@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowUp, ArrowUpRight, BookOpen, LayoutGrid, List, Map, X } from 'lucide-react';
 import { CHAPTERS, SECTION_IDS } from '@data';
 import { useScrollLock, useShowcase } from '@hooks';
@@ -66,10 +67,10 @@ export function MobileMenu({ open, onClose }) {
     }, 120);
   };
 
-  return (
+  const content = (
     <div
       id="mobile-menu"
-      className={`fixed inset-0 z-[60] md:hidden ${open ? '' : 'pointer-events-none'}`}
+      className={`fixed inset-0 z-[100] md:hidden ${open ? '' : 'pointer-events-none'}`}
       aria-hidden={!open}
       inert={!open}
     >
@@ -218,4 +219,7 @@ export function MobileMenu({ open, onClose }) {
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(content, document.body);
 }

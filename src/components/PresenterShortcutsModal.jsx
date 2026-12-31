@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { usePresenterKeys, useScrollLock } from '@hooks';
 
@@ -19,9 +20,9 @@ export function PresenterShortcutsModal() {
 
   useScrollLock(legendOpen);
 
-  if (!legendOpen) return null;
+  if (!legendOpen || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
       data-presenter-legend
       role="dialog"
@@ -30,7 +31,7 @@ export function PresenterShortcutsModal() {
       onClick={(e) => {
         if (e.target === e.currentTarget) closeLegend();
       }}
-      className="fixed inset-0 z-[110] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[105] flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
     >
       <div className="modal-starting-enter w-full max-w-lg overflow-hidden rounded-2xl border border-hairline-editorial bg-canvas text-ink shadow-[0_28px_72px_-20px_rgba(0,0,0,0.45)] dark:bg-[#0D0E10] dark:text-stone-100">
         <div className="flex items-center justify-between border-b border-line px-6 py-4 dark:border-white/[0.1]">
@@ -75,6 +76,7 @@ export function PresenterShortcutsModal() {
           ))}
         </ul>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -389,7 +389,7 @@ function CommandPaletteDialog({ onClose }) {
   return (
     <div
       data-command-palette
-      className="fixed inset-0 z-[108] flex items-start justify-center px-3 pt-14 sm:px-5 sm:pt-[11vh]"
+      className="fixed inset-0 z-[105] flex items-start justify-center px-3 pt-14 sm:px-5 sm:pt-[11vh]"
     >
       <div
         ref={backdropRef}
@@ -582,7 +582,7 @@ function CommandPaletteDialog({ onClose }) {
 }
 
 /**
- * Global `Ctrl + K` / `Cmd + K` Spotlight Command Palette (`z-[90]`).
+ * Global `Ctrl + K` / `Cmd + K` Spotlight Command Palette (`z-[105]`).
  */
 export function CommandPalette() {
   const { commandPaletteOpen, closeCommandPalette } = useShowcase();

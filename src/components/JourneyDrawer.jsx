@@ -122,7 +122,7 @@ function JourneySheet({ open, onOpenChange }) {
   const hasHigherOverlay = () =>
     Boolean(
       document.querySelector(
-        '[data-command-palette], [data-spot-detail], [data-poster-studio], [data-trip-finder], [data-cinema-lightbox]'
+        '[data-command-palette], [data-presenter-legend], [data-spot-detail], [data-poster-studio], [data-trip-finder], [data-cinema-lightbox]'
       )
     );
 
@@ -379,7 +379,7 @@ function JourneySheet({ open, onOpenChange }) {
 
 /**
  * Floating bottom editorial Journey Dock (`My Journey · 3 Stops · 642 km →`, `z-[65]`)
- * + accessible shadcn Sheet Slide-Over Drawer (`z-[75]`).
+ * + accessible shadcn Sheet Slide-Over Drawer (`backdrop: z-[100]`, `panel: z-[101]`).
  */
 export function JourneyDrawer() {
   const { journeySpots, journeyMetrics, journeyDrawerOpen, setJourneyDrawerOpen } = useShowcase();

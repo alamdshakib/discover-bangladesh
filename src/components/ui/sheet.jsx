@@ -15,14 +15,19 @@ export function SheetClose(props) {
 }
 
 export function SheetPortal(props) {
-  return <DialogPrimitive.Portal {...props} />;
+  return (
+    <DialogPrimitive.Portal
+      container={typeof document !== 'undefined' ? document.body : undefined}
+      {...props}
+    />
+  );
 }
 
 export function SheetOverlay({ className, ...props }) {
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        'fixed inset-0 z-[70] bg-black/72 animate-[fade-in_200ms_ease-out]',
+        'fixed inset-0 z-[100] bg-black/72 animate-[fade-in_200ms_ease-out]',
         className
       )}
       {...props}
@@ -51,7 +56,7 @@ export function SheetContent({
       <SheetOverlay />
       <DialogPrimitive.Content
         className={cn(
-          'dark-top-rim sheet-starting-enter fixed z-[75] flex h-full w-full max-w-md flex-col border-hairline-editorial bg-canvas outline-none dark:bg-[#090A0C] dark:ring-1 dark:ring-inset dark:ring-white/10 sm:rounded-l-2xl',
+          'sheet-starting-enter fixed z-[101] flex h-full w-full max-w-md flex-col border-hairline-editorial bg-canvas outline-none dark:bg-[#090A0C] dark:ring-1 dark:ring-inset dark:ring-white/10 sm:rounded-l-2xl',
           sideClasses,
           className
         )}

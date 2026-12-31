@@ -709,7 +709,7 @@ function DetailDialog() {
 
     const onKey = (e) => {
       if (lightboxOpenRef.current || document.querySelector('[data-cinema-lightbox]')) return;
-      if (document.querySelector('[data-command-palette], [data-poster-studio]')) return;
+      if (document.querySelector('[data-command-palette], [data-poster-studio], [data-presenter-legend]')) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
@@ -763,7 +763,7 @@ function DetailDialog() {
   };
 
   return (
-    <div data-spot-detail className="fixed inset-0 z-[100]">
+    <div data-spot-detail className="fixed inset-0 z-[104]">
       {/* [Graphic #18] Deep obsidian optical dimmer (no heavy blur) */}
       <div
         ref={backdropRef}
@@ -817,7 +817,7 @@ function DetailDialog() {
   );
 }
 
-/** NatGeo Magazine Dossier modal (`z-[100]`) paired with `z-[120]` fullscreen lightbox. */
+/** NatGeo Magazine Dossier modal (`z-[104]`) paired with `z-[120]` fullscreen lightbox. */
 export function SpotDetail() {
   const { activeSpot } = useShowcase();
   if (!activeSpot) return null;

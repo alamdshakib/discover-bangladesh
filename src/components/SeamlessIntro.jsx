@@ -37,7 +37,7 @@ function waitForActiveHeroVideoReady() {
 }
 
 /**
- * ~3.4s Zero-Cut 2.39:1 Anamorphic Film Intro (`z-[95]`):
+ * ~3.4s Zero-Cut 2.39:1 Anamorphic Film Intro (`z-[90]`):
  * Transparent overlay mounted directly above the Hero's continuous live `<video>` stage.
  * - Pre-guard: waits for `document.fonts.ready` + active Hero `<video>` `readyState >= 2`
  *   (capped at 900ms with automatic Ken Burns poster fallback).
@@ -445,7 +445,7 @@ export function SeamlessIntro({ onIntroStart, onIntroComplete }) {
       data-seamless-intro
       data-intro-mode="anamorphic-cinema"
       role="presentation"
-      className="pointer-events-auto fixed inset-0 z-[95] isolate overflow-hidden select-none"
+      className="pointer-events-auto fixed inset-0 z-[90] isolate overflow-hidden select-none"
     >
       {/* Subtle radial center scrim over the live Hero video for crisp film title legibility */}
       <div

@@ -154,7 +154,7 @@ export const ChapterRail = memo(function ChapterRail() {
             className="group pointer-events-auto flex items-center gap-2 py-0.5 text-right outline-none"
           >
             <span
-              className={`font-mono text-[10px] font-medium tracking-[0.16em] uppercase tabular-nums transition-opacity duration-200 ${
+              className={`hidden font-mono text-[10px] font-medium tracking-[0.16em] uppercase tabular-nums transition-opacity duration-200 2xl:inline ${
                 isActive
                   ? 'text-ink opacity-100 dark:text-[#F2EFE9]'
                   : 'text-ink-soft opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 dark:text-[#9C978E]'

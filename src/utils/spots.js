@@ -362,6 +362,7 @@ export function resolveTripSlug(token, spots) {
   if (!clean) return null;
   const exact = spots.find((s) => s.id === clean);
   if (exact) return exact.id;
+  if (clean.length < 3) return null;
   const prefixMatches = spots.filter((s) => s.id.startsWith(`${clean}-`) || s.id.startsWith(clean));
   if (prefixMatches.length >= 1) return prefixMatches[0].id;
   return null;

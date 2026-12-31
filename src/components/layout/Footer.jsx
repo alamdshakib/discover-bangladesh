@@ -429,7 +429,7 @@ export function Footer() {
                 <FooterDhakaTelemetry spotCount={spots.length} />
               </div>
             </div>
-            <p className="font-mono text-[10px] tracking-[0.16em] text-[#9C978E] uppercase tabular-nums">
+            <p className="font-mono text-[10px] tracking-[0.12em] whitespace-nowrap text-[#9C978E] uppercase tabular-nums">
               GEO CENTER · 23.6850° N · 90.3563° E
             </p>
           </div>

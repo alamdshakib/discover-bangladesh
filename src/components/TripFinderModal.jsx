@@ -458,7 +458,7 @@ function TripFinderDialog({ onClose }) {
   const currentStep = stepIndex < 3 ? QUIZ_STEPS[stepIndex] : null;
 
   return (
-    <div data-trip-finder className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-5">
+    <div data-trip-finder className="fixed inset-0 z-[102] flex items-end justify-center sm:items-center sm:p-5">
       <div
         ref={backdropRef}
         onClick={requestClose}
@@ -775,7 +775,7 @@ function TripFinderDialog({ onClose }) {
 }
 
 /**
- * 3-Step "Smart Trip Finder" Quiz Modal (`z-[80]`).
+ * 3-Step "Smart Trip Finder" Quiz Modal (`z-[102]`).
  */
 export function TripFinderModal() {
   const { tripFinderOpen, closeTripFinder } = useShowcase();

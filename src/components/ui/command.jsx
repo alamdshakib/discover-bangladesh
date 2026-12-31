@@ -26,12 +26,12 @@ export function CommandDialog({
 }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} {...props}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[90] bg-black/50 backdrop-blur-sm animate-[fade-in_160ms_ease-out]" />
+      <DialogPrimitive.Portal container={typeof document !== 'undefined' ? document.body : undefined}>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[104] bg-black/50 backdrop-blur-sm animate-[fade-in_160ms_ease-out]" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className={cn(
-            'fixed top-[10vh] left-1/2 z-[95] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-2xl border border-line bg-[#FAF9F6] shadow-[0_28px_80px_-24px_rgba(17,17,17,0.45)] outline-none dark:border-white/[0.1] dark:bg-[#111113] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)]',
+            'fixed top-[10vh] left-1/2 z-[105] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-2xl border border-line bg-[#FAF9F6] shadow-[0_28px_80px_-24px_rgba(17,17,17,0.45)] outline-none dark:border-white/[0.1] dark:bg-[#111113] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)]',
             className
           )}
           {...contentProps}

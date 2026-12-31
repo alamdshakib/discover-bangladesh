@@ -382,20 +382,23 @@ html[data-intro-active="true"] [data-hero-foreground-ui] {
     filter 500ms ease-out;
 }
 
-/* [Graphic #6] Dark Mode Overhead Gallery Light (1px top-edge rim) */
-html.dark .dark-top-rim,
-.obsidian-top-rim {
-  position: relative;
-}
-html.dark .dark-top-rim::before,
-.obsidian-top-rim::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  pointer-events: none;
-  z-index: 25;
-  background: linear-gradient(90deg, transparent 0%, rgba(242, 239, 233, 0.16) 50%, transparent 100%);
+/* [Graphic #6] Dark Mode Overhead Gallery Light (1px top-edge rim)
+ * Layered in `@layer components` and excluding `.fixed` so it can NEVER override
+ * Tailwind's `position: fixed` on portaled modals or drawers in Dark Mode. */
+@layer components {
+  :where(html.dark .dark-top-rim, .obsidian-top-rim):not(.fixed) {
+    position: relative;
+  }
+  html.dark .dark-top-rim::before,
+  .obsidian-top-rim::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    pointer-events: none;
+    z-index: 25;
+    background: linear-gradient(90deg, transparent 0%, rgba(242, 239, 233, 0.16) 50%, transparent 100%);
+  }
 }
 
 /* [Graphic #13] Multi-stop exponential bottom scrim */
