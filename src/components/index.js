@@ -36,6 +36,7 @@ export { ArchivalStamp } from './ArchivalStamp.jsx';
 export { BengalPortal } from './BengalPortal.jsx';
 export { GoldenHourArc } from './GoldenHourArc.jsx';
 export { SixSeasonsShowcase } from './SixSeasonsShowcase.jsx';
+export { RiversAndLightGallery } from './RiversAndLightGallery.jsx';
 export { PresenterShortcutsModal } from './PresenterShortcutsModal.jsx';
 export { BrandLogoMark, BrandWordmark } from './BrandLogoMark.jsx';
 export { MagneticWrap } from './MagneticWrap.jsx';

@@ -4,6 +4,7 @@ import {
   FourRealmsShowcase,
   KineticMarquee,
   ReelCinemaStage,
+  RiversAndLightGallery,
   Showcase,
   SixSeasonsShowcase,
   SpotAtlas,
@@ -40,10 +41,13 @@ export function HomePage() {
       <EditorialStatement />
       <SectionDivider index="SEC. 02" label="ARCHIVE COLLECTION" meta="48 COORDINATES · 08 DIVISIONS" />
       <Showcase />
-      <KineticMarquee className="mt-20 sm:mt-28" />
-      <SectionDivider index="SEC. 03" label="SIX SEASONS · ষড়ঋতু" meta="12 MONTHS · 06 RITU" />
+      <div className="mt-20 sm:mt-28">
+        <SectionDivider index="SEC. 03" label="RIVERS & LIGHT" meta="07 PLATES · HORIZONTAL ESSAY" />
+        <RiversAndLightGallery />
+      </div>
+      <SectionDivider index="SEC. 04" label="SIX SEASONS · ষড়ঋতু" meta="12 MONTHS · 06 RITU" />
       <SixSeasonsShowcase />
-      <SectionDivider index="SEC. 04" label="TOPOGRAPHIC ATLAS" meta="23.6850° N · 90.3563° E" />
+      <SectionDivider index="SEC. 05" label="TOPOGRAPHIC ATLAS" meta="23.6850° N · 90.3563° E" />
       <div className="mt-6">
         <SpotAtlas />
       </div>
