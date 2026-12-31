@@ -317,14 +317,14 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
       aria-modal="true"
       aria-labelledby={titleId}
       data-cinema-lightbox
-      className="fixed inset-0 z-[105] flex flex-col justify-between text-white select-none"
+      className="fixed inset-0 z-[120] flex flex-col justify-between text-white select-none"
     >
-      {/* Obsidian Blurred Backdrop */}
+      {/* Crisp Deep Obsidian Backdrop (no heavy blur) */}
       <div
         ref={backdropRef}
         onClick={requestClose}
         aria-hidden="true"
-        className="absolute inset-0 bg-[#05080f]/94 backdrop-blur-[6px]"
+        className="absolute inset-0 bg-[#090A0C]/95"
       />
 
       {/* Top Minimal Obsidian HUD Bar */}
@@ -335,7 +335,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-white/65">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2} aria-hidden="true" />
+              <MapPin className="h-3.5 w-3.5 text-emerald-400" strokeWidth={1.25} aria-hidden="true" />
               <span>
                 {spot.district} · {spot.division}
               </span>
@@ -344,7 +344,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
               ·
             </span>
             <span className="inline-flex items-center gap-1.5 font-mono text-white/75 tabular-nums">
-              <Compass className="h-3.5 w-3.5 text-sky-400" strokeWidth={2} aria-hidden="true" />
+              <Compass className="h-3.5 w-3.5 text-sky-400" strokeWidth={1.25} aria-hidden="true" />
               {formatCoordinates(spot.coordinates)}
             </span>
           </div>
@@ -354,6 +354,11 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
           >
             {spot.name}
           </h2>
+          {spot.tagline && (
+            <p className="hidden truncate font-serif text-sm italic text-[#C8C3B9] sm:block">
+              {spot.tagline}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -373,7 +378,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
             onClick={() => setZoomed((z) => !z)}
             className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 text-xs font-semibold text-white backdrop-blur-md transition hover:border-white/35 hover:bg-white/[0.15] active:scale-95"
           >
-            {zoomed ? <ZoomOut className="h-4 w-4" strokeWidth={2} /> : <ZoomIn className="h-4 w-4" strokeWidth={2} />}
+            {zoomed ? <ZoomOut className="h-4 w-4" strokeWidth={1.25} /> : <ZoomIn className="h-4 w-4" strokeWidth={1.25} />}
             <span className="tabular-nums">{zoomed ? '1.75x' : '1x'}</span>
           </button>
 
@@ -386,7 +391,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
             aria-label="Close cinema lightbox"
             className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-ink shadow-lg transition hover:bg-canvas active:scale-95"
           >
-            <X className="h-4 w-4" strokeWidth={2.2} />
+            <X className="h-4 w-4" strokeWidth={1.25} />
             <span className="hidden sm:inline">Close</span>
           </button>
         </div>
@@ -403,7 +408,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
           aria-label="Previous photo"
           className="absolute left-3 z-20 hidden h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md transition hover:border-white/45 hover:bg-black/75 active:scale-95 sm:flex lg:left-6"
         >
-          <ChevronLeft className="h-6 w-6" strokeWidth={2} />
+          <ChevronLeft className="h-6 w-6" strokeWidth={1.25} />
         </button>
 
         {/* Main Masked Frame */}
@@ -450,7 +455,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
           aria-label="Next photo"
           className="absolute right-3 z-20 hidden h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md transition hover:border-white/45 hover:bg-black/75 active:scale-95 sm:flex lg:right-6"
         >
-          <ChevronRight className="h-6 w-6" strokeWidth={2} />
+          <ChevronRight className="h-6 w-6" strokeWidth={1.25} />
         </button>
       </div>
 
@@ -469,7 +474,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-white/80 transition hover:border-white/35 hover:text-white"
             >
               Wikimedia Commons
-              <ExternalLink className="h-3 w-3" strokeWidth={2} />
+              <ExternalLink className="h-3 w-3" strokeWidth={1.25} />
             </a>
           )}
         </div>
@@ -482,7 +487,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
             aria-label="Previous photo"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] text-white sm:hidden"
           >
-            <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.25} />
           </button>
 
           {images.map((url, i) => (
@@ -509,7 +514,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
             aria-label="Next photo"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] text-white sm:hidden"
           >
-            <ChevronRight className="h-4 w-4" strokeWidth={2} />
+            <ChevronRight className="h-4 w-4" strokeWidth={1.25} />
           </button>
         </div>
 
