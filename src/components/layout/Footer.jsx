@@ -65,6 +65,11 @@ export function Footer() {
       const ridgeBack = scope.querySelector('[data-footer-ridge-back]');
       const ridgeFront = scope.querySelector('[data-footer-ridge-front]');
 
+      // Skip scroll-triggered opacity hiding on desktop (md+) where the footer uses
+      // pure CSS sticky curtain reveal behind <main>, so it is always crisp at opacity: 1.
+      const isStickyDesktop = window.matchMedia('(min-width: 768px)').matches;
+      if (isStickyDesktop) return;
+
       if (card) {
         gsap.fromTo(
           card,
@@ -242,14 +247,14 @@ export function Footer() {
     <footer
       ref={footerRef}
       data-obsidian-gallery="footer"
-      className={`relative z-0 w-full overflow-x-clip border-t border-white/10 bg-[#090A0C] text-[#F2EFE9] ${
-        hasJourneyDock ? 'pb-20 sm:pb-24 lg:pb-6' : 'pb-6 sm:pb-8'
+      className={`relative z-0 w-full overflow-x-clip border-t border-white/10 bg-[#090A0C] text-[#F2EFE9] md:sticky md:bottom-0 ${
+        hasJourneyDock ? 'pb-20 sm:pb-24 lg:pb-6' : 'pb-5 sm:pb-6'
       }`}
     >
       <div
         ref={cardRef}
         data-footer-card
-        className="relative isolate mx-auto max-w-[1600px] overflow-hidden px-4 pt-16 sm:px-8 sm:pt-20 lg:px-12"
+        className="relative isolate mx-auto max-w-[1600px] overflow-hidden px-4 pt-12 sm:px-8 sm:pt-14 lg:px-12"
       >
         {/* 3-Column Museum Exhibition Colophon Grid */}
         <div
@@ -257,7 +262,7 @@ export function Footer() {
           className="relative z-20 grid grid-cols-1 divide-y divide-white/10 border-y border-white/10 lg:grid-cols-12 lg:divide-x lg:divide-y-0"
         >
           {/* Col 1: Archive Note + Actions */}
-          <div data-footer-reveal className="flex flex-col justify-between gap-6 py-7 lg:col-span-5 lg:pr-10">
+          <div data-footer-reveal className="flex flex-col justify-between gap-5 py-5 lg:col-span-5 lg:py-6 lg:pr-10">
             <div>
               <BrandWordmark markSize={24} className="mb-5 text-[#F2EFE9]" />
               <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase">
@@ -318,12 +323,12 @@ export function Footer() {
           <nav
             aria-label="Archive index"
             data-footer-reveal
-            className="flex flex-col py-7 lg:col-span-4 lg:px-10"
+            className="flex flex-col py-5 lg:col-span-4 lg:px-10 lg:py-6"
           >
             <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase">
               DIRECT INDEX
             </p>
-            <ul className="mt-4 divide-y divide-white/[0.07]">
+            <ul className="mt-3 divide-y divide-white/[0.07]">
               {CHAPTERS.map((chapter) => (
                 <li key={chapter.id}>
                   <button
@@ -331,7 +336,7 @@ export function Footer() {
                     data-footer-chapter-link={chapter.id}
                     data-cursor="magnetic"
                     onClick={() => handleChapterJump(chapter)}
-                    className="group flex w-full items-center justify-between py-2.5 text-left text-sm text-[#C8C3B9] transition-colors hover:text-[#F2EFE9]"
+                    className="group flex w-full items-center justify-between py-2 text-left text-sm text-[#C8C3B9] transition-colors hover:text-[#F2EFE9]"
                   >
                     <span className="flex items-baseline gap-3">
                       <span
@@ -355,7 +360,7 @@ export function Footer() {
                   type="button"
                   data-cursor="magnetic"
                   onClick={() => scrollToTarget('#seasons', { offset: -88 })}
-                  className="group flex w-full items-center justify-between py-2.5 text-left text-sm text-[#C8C3B9] transition-colors hover:text-[#F2EFE9]"
+                  className="group flex w-full items-center justify-between py-2 text-left text-sm text-[#C8C3B9] transition-colors hover:text-[#F2EFE9]"
                 >
                   <span className="flex items-baseline gap-3">
                     <span className="font-mono text-[11px] text-[#9C978E] tabular-nums">05</span>
@@ -381,7 +386,7 @@ export function Footer() {
                   type="button"
                   data-cursor="magnetic"
                   onClick={() => scrollToTarget('#atlas', { offset: -88 })}
-                  className="group flex w-full items-center justify-between py-2.5 text-left text-sm text-[#C8C3B9] transition-colors hover:text-[#F2EFE9]"
+                  className="group flex w-full items-center justify-between py-2 text-left text-sm text-[#C8C3B9] transition-colors hover:text-[#F2EFE9]"
                 >
                   <span className="flex items-baseline gap-3">
                     <span className="font-mono text-[11px] text-[#9C978E] tabular-nums">06</span>
@@ -400,7 +405,7 @@ export function Footer() {
           {/* Col 3: Live Dhaka Telemetry */}
           <div
             data-footer-reveal
-            className="flex flex-col justify-between gap-6 py-7 lg:col-span-3 lg:pl-10"
+            className="flex flex-col justify-between gap-5 py-5 lg:col-span-3 lg:py-6 lg:pl-10"
           >
             <div>
               <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#9C978E] uppercase">
@@ -420,7 +425,7 @@ export function Footer() {
         <div
           data-footer-horizon-stage
           aria-hidden="true"
-          className="relative z-10 mt-10 w-full [container-type:inline-size] sm:mt-12"
+          className="relative z-10 mt-6 w-full [container-type:inline-size] sm:mt-8"
         >
           <svg
             data-footer-ridge-back
@@ -439,10 +444,10 @@ export function Footer() {
           <div
             data-footer-mask
             onPointerLeave={() => setHoveredIdx(null)}
-            className="relative z-[10] overflow-visible px-2 pt-7"
+            className="relative z-[10] overflow-visible px-2 pt-3"
           >
             <div
-              className="flex w-full items-end justify-between pb-8 font-display leading-[1.15] font-bold tracking-tight select-none [perspective:800px]"
+              className="flex w-full items-end justify-between pb-4 font-display leading-[1.15] font-bold tracking-tight select-none [perspective:800px]"
               style={{ fontSize: 'clamp(1.5rem, 12.2cqw, 12.2rem)' }}
             >
               {WORDMARK_LETTERS.map((char, index) => {
@@ -496,7 +501,7 @@ export function Footer() {
         />
         <div
           data-footer-reveal
-          className="relative z-20 flex flex-col gap-2 pt-5 text-xs text-zinc-400 will-change-transform sm:flex-row sm:items-center sm:justify-between lg:pr-20"
+          className="relative z-20 flex flex-col gap-2 pt-4 text-xs text-zinc-400 will-change-transform sm:flex-row sm:items-center sm:justify-between lg:pr-20"
         >
           <span>© 2026 {SITE_META.name}</span>
           <nav aria-label="Footer chapters" className="flex flex-wrap items-center gap-x-2 gap-y-1">

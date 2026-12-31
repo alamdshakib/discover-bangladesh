@@ -90,7 +90,7 @@ export default function App() {
         <ChapterRail />
         <BookSpineHead />
         <Navbar />
-        <main className="relative z-0">
+        <main className="relative z-10 bg-canvas transition-colors duration-[900ms] ease-out">
           <HomePage />
         </main>
         <Footer />

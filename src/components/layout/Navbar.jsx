@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Map, Menu, Route } from 'lucide-react';
 import { SITE_META, SECTION_IDS } from '@data';
 import { useShowcase } from '@hooks';
@@ -9,6 +9,152 @@ import { ThemeToggle } from '../ui/ThemeToggle.jsx';
 import { BrandWordmark } from '../BrandLogoMark.jsx';
 import { MagneticWrap } from '../MagneticWrap.jsx';
 import { MobileMenu } from './MobileMenu.jsx';
+
+const NAV_CHAPTERS = [
+  {
+    id: 'chapter-hills',
+    labelEn: '01 HILLS',
+    labelBn: 'মেঘের উপত্যকা',
+    dotColor: '#2D5A3D',
+  },
+  {
+    id: 'chapter-sea',
+    labelEn: '02 SEA',
+    labelBn: 'বঙ্গোপসাগর',
+    dotColor: '#1D5B6E',
+  },
+  {
+    id: 'chapter-forest',
+    labelEn: '03 FOREST',
+    labelBn: 'সুন্দরবন',
+    dotColor: '#1E4D3B',
+  },
+  {
+    id: 'chapter-heritage',
+    labelEn: '04 HERITAGE',
+    labelBn: 'প্রাচীন বাংলা',
+    dotColor: '#A84B31',
+  },
+];
+
+const NAV_CHAPTER_IDX = Object.fromEntries(NAV_CHAPTERS.map((ch, idx) => [ch.id, idx]));
+
+/**
+ * Lightweight IntersectionObserver-driven active-chapter indicator for Navbar.
+ * Zero per-scroll setState spam; transitions via pure CSS vertical slot-roll mask.
+ */
+const NavbarChapterRoll = memo(function NavbarChapterRoll({ pastHero, viewMode }) {
+  const [activeIdx, setActiveIdx] = useState(-1);
+
+  useEffect(() => {
+    let observer = null;
+    const intersecting = new Set();
+
+    const bind = () => {
+      if (observer) observer.disconnect();
+      intersecting.clear();
+
+      const targets = NAV_CHAPTERS.map((ch) => document.getElementById(ch.id)).filter(Boolean);
+      if (targets.length === 0) {
+        setActiveIdx((prev) => (prev === -1 ? prev : -1));
+        return;
+      }
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              intersecting.add(entry.target.id);
+            } else {
+              intersecting.delete(entry.target.id);
+            }
+          }
+
+          if (intersecting.size > 0) {
+            let bestIdx = -1;
+            for (const id of intersecting) {
+              const idx = NAV_CHAPTER_IDX[id];
+              if (idx !== undefined && idx > bestIdx) bestIdx = idx;
+            }
+            if (bestIdx !== -1) {
+              setActiveIdx((prev) => (prev === bestIdx ? prev : bestIdx));
+            }
+            return;
+          }
+
+          // When scrolled back above chapter-hills, clear the indicator cleanly
+          const firstEl = document.getElementById(NAV_CHAPTERS[0].id);
+          if (firstEl && firstEl.getBoundingClientRect().top > window.innerHeight * 0.45) {
+            setActiveIdx((prev) => (prev === -1 ? prev : -1));
+          }
+        },
+        { rootMargin: '-30% 0px -45% 0px', threshold: 0 }
+      );
+
+      for (const el of targets) observer.observe(el);
+    };
+
+    bind();
+    const onViewRendered = () => window.requestAnimationFrame(bind);
+    window.addEventListener('db:view-rendered', onViewRendered);
+    ScrollTrigger.addEventListener('refresh', bind);
+
+    return () => {
+      if (observer) observer.disconnect();
+      window.removeEventListener('db:view-rendered', onViewRendered);
+      ScrollTrigger.removeEventListener('refresh', bind);
+    };
+  }, [viewMode]);
+
+  if (!pastHero || activeIdx < 0) return null;
+
+  const current = NAV_CHAPTERS[activeIdx];
+
+  return (
+    <button
+      type="button"
+      data-nav-chapter-roll
+      data-active-chapter={current.id}
+      data-cursor="magnetic"
+      onClick={() => scrollToTarget(`#${current.id}`, { offset: -148 })}
+      aria-label={`Active chapter: ${current.labelEn} ${current.labelBn}`}
+      className="hidden shrink-0 items-center gap-2.5 border-l border-hairline-editorial pl-3 text-left transition-opacity duration-300 hover:opacity-80 xl:flex"
+    >
+      <span
+        data-nav-chapter-dot
+        aria-hidden="true"
+        className="h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-300"
+        style={{ backgroundColor: current.dotColor }}
+      />
+      <div className="relative h-6 overflow-hidden">
+        <div
+          className="flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+          style={{ transform: `translateY(-${activeIdx * 24}px)` }}
+        >
+          {NAV_CHAPTERS.map((ch) => (
+            <span
+              key={ch.id}
+              className="flex h-6 items-center gap-1.5 leading-[24px] whitespace-nowrap"
+            >
+              <span className="font-mono text-[10px] font-medium tracking-[0.14em] text-ink uppercase tabular-nums dark:text-[#F2EFE9]">
+                {ch.labelEn}
+              </span>
+              <span aria-hidden="true" className="text-[10px] text-ink-soft/60 dark:text-[#9C978E]/60">
+                ·
+              </span>
+              <span
+                className="text-[11px] font-medium tracking-normal text-ink-soft dark:text-[#C8C3B9]"
+                style={{ fontFamily: "'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif" }}
+              >
+                {ch.labelBn}
+              </span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </button>
+  );
+});
 
 export function Navbar() {
   const {
@@ -134,7 +280,9 @@ export function Navbar() {
             </button>
           </MagneticWrap>
 
-          <SearchBar className="mx-auto hidden w-full max-w-[260px] md:block lg:max-w-[320px] xl:max-w-md" />
+          <NavbarChapterRoll pastHero={pastHero} viewMode={viewMode} />
+
+          <SearchBar className="mx-auto hidden w-full min-w-0 max-w-[200px] md:block lg:max-w-[220px] xl:max-w-[260px] 2xl:max-w-sm" />
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
             <ExpoSwitch
