@@ -1003,17 +1003,6 @@ export function ReelCinemaStage({ introComplete = true }) {
             </div>
           </div>
 
-          {/* [Micro-Craft #3] Atmospheric Canvas Melt — dissolves Hero video smoothly into page canvas */}
-          <div
-            data-hero-canvas-melt
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-28 sm:h-36"
-            style={{
-              background:
-                'linear-gradient(to bottom, transparent 0%, transparent 18%, color-mix(in srgb, var(--color-canvas) 38%, transparent) 62%, var(--color-canvas) 100%)',
-            }}
-          />
-
           {/* [Graphic #7] Noise-free studio radial light-pool behind Hero typography */}
           <div
             data-hero-studio-light
@@ -1371,21 +1360,21 @@ export function ReelCinemaStage({ introComplete = true }) {
             </div>
           </div>
 
-          {/* BOTTOM HAIRLINE PROGRESS BAR (theme-aware over Light/Dark atmospheric melt floor) */}
+          {/* BOTTOM HAIRLINE PROGRESS BAR (crisp light-on-dark over Hero video scrim) */}
           <div
             data-reel-scrubber
             data-hero-foreground-ui
             className={`pointer-events-none absolute inset-x-0 z-30 ${hasJourneyDock ? 'bottom-14 sm:bottom-16' : 'bottom-0'} ${fgHiddenClass}`}
           >
             <div data-hero-arrival-fade className="will-change-transform">
-              <div className="mx-auto flex max-w-[1600px] items-baseline justify-between gap-4 px-8 pb-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-ink/75 uppercase tabular-nums dark:text-white/60 sm:px-14">
+              <div className="mx-auto flex max-w-[1600px] items-baseline justify-between gap-4 px-8 pb-1.5 font-mono text-[10px] font-medium tracking-[0.18em] text-white/75 uppercase tabular-nums sm:px-14">
                 <span ref={actLabelRef}>01 MANIFESTO</span>
                 <span ref={pctRef} className="tabular-nums">00%</span>
               </div>
-              <div className="h-[2px] w-full bg-ink/15 dark:bg-white/15">
+              <div className="h-[2px] w-full bg-white/15">
                 <div
                   ref={progressFillRef}
-                  className="h-full w-full origin-left scale-x-0 bg-ink will-change-transform dark:bg-white"
+                  className="h-full w-full origin-left scale-x-0 bg-white will-change-transform"
                 />
               </div>
             </div>
@@ -1475,16 +1464,6 @@ export function ReelCinemaStage({ introComplete = true }) {
               style={{
                 background:
                   'radial-gradient(ellipse 85% 75% at 50% 48%, rgba(10, 10, 11, 0.14) 30%, rgba(10, 10, 11, 0.7) 100%)',
-              }}
-            />
-            {/* [Micro-Craft #3] Subtle bottom melt on mobile hero */}
-            <div
-              data-hero-canvas-melt
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-20"
-              style={{
-                background:
-                  'linear-gradient(to bottom, transparent 0%, rgba(10, 10, 11, 0.5) 58%, #0A0A0B 100%)',
               }}
             />
           </div>
