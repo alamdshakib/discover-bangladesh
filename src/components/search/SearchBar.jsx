@@ -3,7 +3,7 @@ import { useShowcase } from '@hooks';
 
 /**
  * Spotlight Command Palette trigger bar (`Ctrl + K` / `⌘K`).
- * Clicking anywhere on the bar (or pressing `Ctrl+K` / `Cmd+K`) opens `CommandPalette` (`z-[90]`).
+ * Clicking anywhere on the bar (or pressing `Ctrl+K` / `Cmd+K`) opens `CommandPalette` (`z-[105]`).
  */
 export function SearchBar({ inline = false, onNavigate, className = '' }) {
   const { spots, openCommandPalette } = useShowcase();

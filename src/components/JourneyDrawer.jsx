@@ -391,7 +391,7 @@ function JourneySheet({ open, onOpenChange }) {
 
 /**
  * Floating bottom editorial Journey Dock (`My Journey · 3 Stops · 642 km →`, `z-[65]`)
- * + accessible shadcn Sheet Slide-Over Drawer (`backdrop: z-[100]`, `panel: z-[105]`).
+ * + accessible shadcn Sheet Slide-Over Drawer (`backdrop: z-[100]`, `panel: z-[101]`).
  */
 export function JourneyDrawer() {
   const { journeySpots, journeyMetrics, journeyDrawerOpen, setJourneyDrawerOpen } = useShowcase();

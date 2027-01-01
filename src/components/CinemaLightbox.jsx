@@ -526,7 +526,7 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
   );
 }
 
-/** Pro Full-Screen Obsidian Cinema Lightbox (`z-[105]`). */
+/** Pro Full-Screen Obsidian Cinema Lightbox (`z-[120]`). */
 export function CinemaLightbox() {
   const { lightbox, closeLightbox } = useShowcase();
   if (!lightbox?.spot) return null;
