@@ -763,7 +763,7 @@ function DetailDialog() {
   };
 
   return (
-    <div data-spot-detail className="fixed inset-0 z-[104]">
+    <div data-spot-detail className="fixed inset-0 z-[106]">
       {/* [Graphic #18] Deep obsidian optical dimmer (no heavy blur) */}
       <div
         ref={backdropRef}
@@ -817,7 +817,7 @@ function DetailDialog() {
   );
 }
 
-/** NatGeo Magazine Dossier modal (`z-[104]`) paired with `z-[120]` fullscreen lightbox. */
+/** NatGeo Magazine Dossier modal (`z-[106]`) paired with `z-[120]` fullscreen lightbox. */
 export function SpotDetail() {
   const { activeSpot } = useShowcase();
   if (!activeSpot) return null;

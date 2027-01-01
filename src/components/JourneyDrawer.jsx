@@ -11,7 +11,6 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { SAMPLE_GRAND_TOUR_IDS } from '@data';
 import { useScrollLock, useShowcase } from '@hooks';
 import { gsap, MEDIA } from '@animations';
 import { getImageSrc, handleImageFallback } from '@utils';
@@ -216,21 +215,21 @@ function JourneySheet({ open, onOpenChange }) {
               <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-white text-mist dark:border-white/10 dark:bg-[#111113]">
                 <Route className="h-5 w-5" strokeWidth={1.75} />
               </div>
-              <p className="mt-4 font-display text-lg font-semibold text-ink dark:text-stone-100">Your trip is empty</p>
+              <p className="mt-4 font-display text-lg font-semibold text-ink dark:text-stone-100">No stops added yet</p>
               <p className="mt-1 max-w-xs text-xs leading-relaxed text-ink-soft dark:text-zinc-400">
-                Tap the <strong className="font-semibold text-ink dark:text-white">+</strong> bookmark button on any
-                destination card to build a shareable route, or load a curated tour.
+                Tap the <strong className="font-semibold text-ink dark:text-white">+</strong> button on any
+                destination card to build a shareable route, or load a sample itinerary.
               </p>
               <div className="mt-5">
                 <MagneticWrap maxOffset={5}>
                   <button
                     type="button"
                     data-journey-sample-tour
-                    onClick={() => addManyToJourney(SAMPLE_GRAND_TOUR_IDS)}
+                    onClick={() => addManyToJourney(['sajek-valley', 'coxs-bazar'])}
                     className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink px-4 text-xs font-semibold text-[#FAF9F6] transition-colors hover:bg-neutral-800 active:scale-[0.98] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
                   >
                     <Route className="h-3.5 w-3.5" strokeWidth={1.9} />
-                    <span>Load Sample Grand Tour</span>
+                    <span>Load Sample Route (Sajek + Cox&apos;s Bazar)</span>
                   </button>
                 </MagneticWrap>
               </div>
@@ -392,7 +391,7 @@ function JourneySheet({ open, onOpenChange }) {
 
 /**
  * Floating bottom editorial Journey Dock (`My Journey · 3 Stops · 642 km →`, `z-[65]`)
- * + accessible shadcn Sheet Slide-Over Drawer (`backdrop: z-[100]`, `panel: z-[101]`).
+ * + accessible shadcn Sheet Slide-Over Drawer (`backdrop: z-[100]`, `panel: z-[105]`).
  */
 export function JourneyDrawer() {
   const { journeySpots, journeyMetrics, journeyDrawerOpen, setJourneyDrawerOpen } = useShowcase();

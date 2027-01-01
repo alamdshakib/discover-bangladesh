@@ -136,6 +136,14 @@ export function ShowcaseProvider({ children }) {
     });
   }, []);
 
+  const openJourneyDrawer = useCallback(() => {
+    setCommandPaletteOpen(false);
+    setActiveSpotId(null);
+    setTripFinderOpen(false);
+    setPosterStudioState((prev) => ({ ...prev, open: false }));
+    setJourneyDrawerOpen(true);
+  }, []);
+
   const openTripFinder = useCallback(() => {
     setCommandPaletteOpen(false);
     setActiveSpotId(null);
@@ -271,6 +279,7 @@ export function ShowcaseProvider({ children }) {
       routeFocusTick,
       journeyDrawerOpen,
       setJourneyDrawerOpen,
+      openJourneyDrawer,
       visualizeJourneyOnMap,
       tripFinderOpen,
       setTripFinderOpen,
@@ -307,6 +316,7 @@ export function ShowcaseProvider({ children }) {
     routeMode,
     routeFocusTick,
     journeyDrawerOpen,
+    openJourneyDrawer,
     visualizeJourneyOnMap,
     tripFinderOpen,
     openTripFinder,

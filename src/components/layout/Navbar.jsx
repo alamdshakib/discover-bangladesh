@@ -161,7 +161,7 @@ export function Navbar() {
     viewMode,
     setViewMode,
     journeySpots,
-    setJourneyDrawerOpen,
+    openJourneyDrawer,
   } = useShowcase();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -300,7 +300,7 @@ export function Navbar() {
                 type="button"
                 data-nav-journey
                 data-cursor="magnetic"
-                onClick={() => setJourneyDrawerOpen(true)}
+                onClick={openJourneyDrawer}
                 aria-label="Open My Journey & Route Visualizer"
                 title="Route & Elevation Visualizer"
                 className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-ink transition-colors duration-200 hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:bg-white/[0.12]"

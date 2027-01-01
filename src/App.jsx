@@ -17,10 +17,8 @@ import { useLenis, useShowcase } from '@hooks';
 import { HomePage } from '@pages';
 import { MEDIA } from '@animations';
 import { SectionErrorBoundary } from './components/SectionErrorBoundary.jsx';
+import { JourneyDrawer } from './components/JourneyDrawer.jsx';
 
-const JourneyDrawer = lazy(() =>
-  import('./components/JourneyDrawer.jsx').then((m) => ({ default: m.JourneyDrawer }))
-);
 const TripFinderModal = lazy(() =>
   import('./components/TripFinderModal.jsx').then((m) => ({ default: m.TripFinderModal }))
 );
@@ -39,8 +37,6 @@ const CinemaLightbox = lazy(() =>
 
 function AppOverlays() {
   const {
-    journeyDrawerOpen,
-    journeySpots,
     tripFinderOpen,
     commandPaletteOpen,
     activeSpot,
@@ -49,25 +45,25 @@ function AppOverlays() {
   } = useShowcase();
 
   return (
-    <Suspense fallback={null}>
-      {(journeyDrawerOpen || journeySpots.length > 0) && (
-        <SectionErrorBoundary compact title="Journey drawer unavailable">
-          <JourneyDrawer />
-        </SectionErrorBoundary>
-      )}
-      {tripFinderOpen && <TripFinderModal />}
-      {commandPaletteOpen && <CommandPalette />}
-      {Boolean(activeSpot) && <SpotDetail />}
-      {posterStudioOpen && (
-        <SectionErrorBoundary
-          title="Poster Studio unavailable"
-          description="Canvas export hit a temporary issue. Retry to reopen Poster Studio."
-        >
-          <PosterStudioModal />
-        </SectionErrorBoundary>
-      )}
-      {Boolean(lightbox) && <CinemaLightbox />}
-    </Suspense>
+    <>
+      <SectionErrorBoundary compact title="Journey drawer unavailable">
+        <JourneyDrawer />
+      </SectionErrorBoundary>
+      <Suspense fallback={null}>
+        {tripFinderOpen && <TripFinderModal />}
+        {commandPaletteOpen && <CommandPalette />}
+        {Boolean(activeSpot) && <SpotDetail />}
+        {posterStudioOpen && (
+          <SectionErrorBoundary
+            title="Poster Studio unavailable"
+            description="Canvas export hit a temporary issue. Retry to reopen Poster Studio."
+          >
+            <PosterStudioModal />
+          </SectionErrorBoundary>
+        )}
+        {Boolean(lightbox) && <CinemaLightbox />}
+      </Suspense>
+    </>
   );
 }
 
