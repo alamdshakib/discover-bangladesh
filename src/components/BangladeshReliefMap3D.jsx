@@ -47,45 +47,55 @@ const HUBS = {
 
 const PALETTES = {
   dark: {
-    backdrop: 0x09090b,
-    // [Graphic #2] Sculpted delta-to-highland topographic ramp & crisp coastal rim-lighting
-    hemiSky: 0xd4dde8,
-    hemiGround: 0x090a0c,
-    hemiIntensity: 0.9,
+    backdrop: 0x090a0c,
+    // Sculpted matte slate / charcoal-stone terrain with studio lighting matching Light Mode clarity
+    ambientColor: 0x9aa8bc,
+    ambientIntensity: 0.34,
+    hemiSky: 0xa8b8cc,
+    hemiGround: 0x181a1e,
+    hemiIntensity: 1.24,
     keyColor: 0xf8f6f0,
-    keyIntensity: 1.72,
-    rimColor: 0x94b8c8,
-    rimIntensity: 0.78,
-    lowCol: 0x101c22,
-    midCol: 0x152728,
-    hillCol: 0x223b32,
-    peakCol: 0x4a5343,
-    sideColor: 0x0b1014,
-    roughness: 0.84,
-    metalness: 0.08,
-    borderHex: 0xf2efe9,
-    borderOpacity: 0.24,
-    arcColor: 0xf2efe9,
-    arcOpacity: 0.72,
-    journeyArcColor: 0x4c8c64,
-    hubColor: 0xf2efe9,
-    shadowRgba: 'rgba(0, 0, 0, 0.56)',
-    pinStroke: 0x090a0c,
+    keyIntensity: 2.08,
+    rimColor: 0xa4c0d4,
+    rimIntensity: 0.96,
+    backRimColor: 0xb6c8de,
+    backRimIntensity: 0.68,
+    lowCol: 0x232830,
+    midCol: 0x283039,
+    hillCol: 0x3a4e43,
+    peakCol: 0x4f6859,
+    sideColor: 0x1a1f26,
+    roughness: 0.8,
+    metalness: 0.06,
+    wallRoughness: 0.76,
+    wallMetalness: 0.09,
+    borderHex: 0x6b7482,
+    borderOpacity: 0.78,
+    arcColor: 0xeef1f5,
+    arcOpacity: 0.86,
+    journeyArcColor: 0x56a374,
+    hubColor: 0xeef1f5,
+    shadowRgba: 'rgba(21, 24, 31, 0.56)',
+    castShadowOpacity: 0.44,
+    isDarkStage: true,
+    pinStroke: 0x12151a,
     pins: {
-      Hills: 0x4c8c64,
-      Sea: 0x4a98b0,
-      Forest: 0x3f876b,
-      Heritage: 0xd47256,
+      Hills: 0x56a374,
+      Sea: 0x52a8c2,
+      Forest: 0x479c7b,
+      Heritage: 0xe07e60,
     },
     pinHex: {
-      Hills: '#4c8c64',
-      Sea: '#4a98b0',
-      Forest: '#3f876b',
-      Heritage: '#d47256',
+      Hills: '#56a374',
+      Sea: '#52a8c2',
+      Forest: '#479c7b',
+      Heritage: '#e07e60',
     },
   },
   light: {
     backdrop: 0xefeae0,
+    ambientColor: 0xffffff,
+    ambientIntensity: 0,
     hemiSky: 0xffffff,
     hemiGround: 0xd0c9bc,
     hemiIntensity: 1.18,
@@ -93,6 +103,8 @@ const PALETTES = {
     keyIntensity: 1.62,
     rimColor: 0xbac7d4,
     rimIntensity: 0.56,
+    backRimColor: 0xffffff,
+    backRimIntensity: 0,
     lowCol: 0xf7f4ee,
     midCol: 0xe9e4d9,
     hillCol: 0xd0d9cc,
@@ -100,6 +112,8 @@ const PALETTES = {
     sideColor: 0xd2cabd,
     roughness: 0.88,
     metalness: 0.02,
+    wallRoughness: 0.9,
+    wallMetalness: 0.04,
     borderHex: 0x141413,
     borderOpacity: 0.28,
     arcColor: 0x141413,
@@ -107,6 +121,8 @@ const PALETTES = {
     journeyArcColor: 0x2d5a3d,
     hubColor: 0x141413,
     shadowRgba: 'rgba(20, 20, 19, 0.22)',
+    castShadowOpacity: 0,
+    isDarkStage: false,
     pinStroke: 0xf7f4ee,
     pins: {
       Hills: 0x2d5a3d,
@@ -524,18 +540,35 @@ function applyTerrainVertexColors(geometry, palette) {
   colorAttr.needsUpdate = true;
 }
 
-function createGroundShadowTexture(rgbaColor) {
+function createGroundShadowTexture(rgbaColor, isDarkStage = false) {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    const grad = ctx.createRadialGradient(128, 128, 22, 128, 128, 124);
-    grad.addColorStop(0, rgbaColor);
-    grad.addColorStop(0.55, rgbaColor.replace(/[\d.]+\)$/, '0.16)'));
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
+    if (isDarkStage) {
+      // Soft radial studio light-pool (#15181F -> #090A0C) plus subtle center contact shadow
+      const poolGrad = ctx.createRadialGradient(128, 128, 14, 128, 128, 126);
+      poolGrad.addColorStop(0, 'rgba(36, 43, 56, 0.62)');
+      poolGrad.addColorStop(0.45, 'rgba(21, 24, 31, 0.42)');
+      poolGrad.addColorStop(1, 'rgba(9, 10, 12, 0)');
+      ctx.fillStyle = poolGrad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      const contactGrad = ctx.createRadialGradient(128, 128, 16, 128, 128, 86);
+      contactGrad.addColorStop(0, 'rgba(4, 5, 8, 0.52)');
+      contactGrad.addColorStop(0.65, 'rgba(4, 5, 8, 0.18)');
+      contactGrad.addColorStop(1, 'rgba(4, 5, 8, 0)');
+      ctx.fillStyle = contactGrad;
+      ctx.fillRect(0, 0, 256, 256);
+    } else {
+      const grad = ctx.createRadialGradient(128, 128, 22, 128, 128, 124);
+      grad.addColorStop(0, rgbaColor);
+      grad.addColorStop(0.55, rgbaColor.replace(/[\d.]+\)$/, '0.16)'));
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 256);
+    }
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.needsUpdate = true;
@@ -671,9 +704,13 @@ export function BangladeshReliefMap3D({
     wallMat: null,
     borderMat: null,
     shadowPlaneMat: null,
+    castShadowMesh: null,
+    castShadowMat: null,
+    ambientLight: null,
     hemiLight: null,
     keyLight: null,
     rimLight: null,
+    backRimLight: null,
     focusRing: null,
     focusRingMat: null,
     hubMarker: null,
@@ -802,6 +839,7 @@ export function BangladeshReliefMap3D({
     const camera = new THREE.PerspectiveCamera(36, width0 / height0, 0.1, 80);
 
     // Architectural studio lighting so CHT and Sylhet hills cast gentle directional shadows
+    const ambientLight = new THREE.AmbientLight(initPalette.ambientColor, initPalette.ambientIntensity);
     const hemiLight = new THREE.HemisphereLight(
       initPalette.hemiSky,
       initPalette.hemiGround,
@@ -822,7 +860,9 @@ export function BangladeshReliefMap3D({
 
     const rimLight = new THREE.DirectionalLight(initPalette.rimColor, initPalette.rimIntensity);
     rimLight.position.set(8, 5, -7);
-    scene.add(hemiLight, keyLight, rimLight);
+    const backRimLight = new THREE.DirectionalLight(initPalette.backRimColor, initPalette.backRimIntensity);
+    backRimLight.position.set(-7.5, 5.2, -7.8);
+    scene.add(ambientLight, hemiLight, keyLight, rimLight, backRimLight);
 
     // 1. Exact GeoJSON Sculpted Top Relief Surface
     const terrainGeo = buildBangladeshTopSurfaceGeometry();
@@ -842,8 +882,8 @@ export function BangladeshReliefMap3D({
     const { borderGeo, wallGeo } = buildBordersAndSideWalls();
     const wallMat = new THREE.MeshStandardMaterial({
       color: initPalette.sideColor,
-      roughness: 0.9,
-      metalness: 0.04,
+      roughness: initPalette.wallRoughness,
+      metalness: initPalette.wallMetalness,
     });
     const wallMesh = new THREE.Mesh(wallGeo, wallMat);
     wallMesh.castShadow = true;
@@ -857,8 +897,8 @@ export function BangladeshReliefMap3D({
     const borderLines = new THREE.LineSegments(borderGeo, borderMat);
     scene.add(wallMesh, borderLines);
 
-    // 3. Soft radial shadow plinth beneath slab
-    const shadowTex = createGroundShadowTexture(initPalette.shadowRgba);
+    // 3. Soft radial shadow plinth / studio floor glow beneath slab
+    const shadowTex = createGroundShadowTexture(initPalette.shadowRgba, initPalette.isDarkStage);
     const shadowPlaneGeo = new THREE.PlaneGeometry(14.5, 16.5);
     shadowPlaneGeo.rotateX(-Math.PI / 2);
     const shadowPlaneMat = new THREE.MeshBasicMaterial({
@@ -869,6 +909,18 @@ export function BangladeshReliefMap3D({
     const shadowPlane = new THREE.Mesh(shadowPlaneGeo, shadowPlaneMat);
     shadowPlane.position.y = SLAB_BASE_Y - 0.015;
     scene.add(shadowPlane);
+
+    // Real directional shadow-catcher plane beneath the slab (enabled strictly in Dark Mode)
+    const castShadowGeo = new THREE.PlaneGeometry(16, 18);
+    castShadowGeo.rotateX(-Math.PI / 2);
+    const castShadowMat = new THREE.ShadowMaterial({
+      opacity: initPalette.castShadowOpacity,
+    });
+    const castShadowMesh = new THREE.Mesh(castShadowGeo, castShadowMat);
+    castShadowMesh.receiveShadow = true;
+    castShadowMesh.position.y = SLAB_BASE_Y - 0.008;
+    castShadowMesh.visible = initPalette.castShadowOpacity > 0;
+    scene.add(castShadowMesh);
 
     // 4. Focused Pin Ground Ring + Hub Anchor Ring
     const focusRingGeo = new THREE.RingGeometry(0.115, 0.155, 28);
@@ -983,9 +1035,13 @@ export function BangladeshReliefMap3D({
     st.wallMat = wallMat;
     st.borderMat = borderMat;
     st.shadowPlaneMat = shadowPlaneMat;
+    st.castShadowMesh = castShadowMesh;
+    st.castShadowMat = castShadowMat;
+    st.ambientLight = ambientLight;
     st.hemiLight = hemiLight;
     st.keyLight = keyLight;
     st.rimLight = rimLight;
+    st.backRimLight = backRimLight;
     st.focusRing = focusRing;
     st.focusRingMat = focusRingMat;
     st.hubMarker = hubMarker;
@@ -1438,6 +1494,8 @@ export function BangladeshReliefMap3D({
       st.shadowPlaneMat?.map?.dispose();
       shadowPlaneGeo.dispose();
       shadowPlaneMat.dispose();
+      castShadowGeo.dispose();
+      castShadowMat.dispose();
       focusRingGeo.dispose();
       focusRingMat.dispose();
       hubMarkerGeo.dispose();
@@ -1482,10 +1540,19 @@ export function BangladeshReliefMap3D({
       st.terrainMat.metalness = palette.metalness;
       st.terrainMat.needsUpdate = true;
     }
-    if (st.wallMat) st.wallMat.color.setHex(palette.sideColor);
+    if (st.wallMat) {
+      st.wallMat.color.setHex(palette.sideColor);
+      st.wallMat.roughness = palette.wallRoughness;
+      st.wallMat.metalness = palette.wallMetalness;
+      st.wallMat.needsUpdate = true;
+    }
     if (st.borderMat) {
       st.borderMat.color.setHex(palette.borderHex);
       st.borderMat.opacity = palette.borderOpacity;
+    }
+    if (st.ambientLight) {
+      st.ambientLight.color.setHex(palette.ambientColor);
+      st.ambientLight.intensity = palette.ambientIntensity;
     }
     if (st.hemiLight) {
       st.hemiLight.color.setHex(palette.hemiSky);
@@ -1500,11 +1567,19 @@ export function BangladeshReliefMap3D({
       st.rimLight.color.setHex(palette.rimColor);
       st.rimLight.intensity = palette.rimIntensity;
     }
+    if (st.backRimLight) {
+      st.backRimLight.color.setHex(palette.backRimColor);
+      st.backRimLight.intensity = palette.backRimIntensity;
+    }
+    if (st.castShadowMat && st.castShadowMesh) {
+      st.castShadowMat.opacity = palette.castShadowOpacity;
+      st.castShadowMesh.visible = palette.castShadowOpacity > 0;
+    }
     if (st.hubMarkerMat) st.hubMarkerMat.color.setHex(palette.hubColor);
 
     if (st.shadowPlaneMat) {
       const oldTex = st.shadowPlaneMat.map;
-      st.shadowPlaneMat.map = createGroundShadowTexture(palette.shadowRgba);
+      st.shadowPlaneMat.map = createGroundShadowTexture(palette.shadowRgba, palette.isDarkStage);
       st.shadowPlaneMat.needsUpdate = true;
       oldTex?.dispose();
     }
@@ -1763,7 +1838,7 @@ export function BangladeshReliefMap3D({
               labelRefs.current[idx] = el;
             }}
             data-relief-division-label={division.name}
-            className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.14em] text-[#141413]/75 uppercase select-none dark:text-[#F2EFE9]/60 sm:text-[10px]"
+            className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.14em] text-[#141413]/75 uppercase select-none dark:text-[#E4E2DC] dark:[text-shadow:0_1px_4px_rgba(9,10,12,0.85)] sm:text-[10px]"
             style={{ opacity: 0 }}
           >
             {division.name}
@@ -1772,7 +1847,7 @@ export function BangladeshReliefMap3D({
         <span
           ref={bayLabelRef}
           data-relief-bay-label
-          className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.26em] text-[#3A3834]/70 uppercase italic select-none dark:text-[#9C978E]/55 sm:text-[10px]"
+          className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.26em] text-[#3A3834]/70 uppercase italic select-none dark:text-[#B8B4AC]/70 sm:text-[10px]"
           style={{ opacity: 0 }}
         >
           Bay of Bengal
