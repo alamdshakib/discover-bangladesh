@@ -205,7 +205,10 @@ function ensureLiveBangladeshWeather(signal) {
       }
       emitStoreChange();
     })
-    .catch(() => {
+    .catch((err) => {
+      if (err?.name === 'AbortError' || controller?.signal.aborted) {
+        weatherFetchStarted = false;
+      }
       // Graceful offline fallback: calendar season remains active silently
     })
     .finally(() => {

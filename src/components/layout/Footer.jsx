@@ -67,7 +67,15 @@ export function Footer() {
   const arrowPrimaryRef = useRef(null);
   const arrowSecondaryRef = useRef(null);
   const letterNodesRef = useRef([]);
+  const pendingJumpCleanupRef = useRef(null);
   const backBtnRef = useMagnetic({ strengthX: 16, strengthY: 10 });
+
+  useEffect(() => {
+    return () => {
+      pendingJumpCleanupRef.current?.();
+      pendingJumpCleanupRef.current = null;
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const mm = gsap.matchMedia(footerRef);
@@ -246,11 +254,22 @@ export function Footer() {
   };
 
   const handleChapterJump = (chapter) => {
+    pendingJumpCleanupRef.current?.();
+    pendingJumpCleanupRef.current = null;
+
     if (viewMode !== 'editorial') {
+      let rafId = 0;
       const onRendered = (ev) => {
         if (ev?.detail?.mode !== 'editorial') return;
         window.removeEventListener('db:view-rendered', onRendered);
-        window.requestAnimationFrame(() => scrollToTarget(`#${chapter.id}`, { offset: -148 }));
+        rafId = window.requestAnimationFrame(() => {
+          pendingJumpCleanupRef.current = null;
+          scrollToTarget(`#${chapter.id}`, { offset: -148 });
+        });
+      };
+      pendingJumpCleanupRef.current = () => {
+        window.removeEventListener('db:view-rendered', onRendered);
+        if (rafId) window.cancelAnimationFrame(rafId);
       };
       window.addEventListener('db:view-rendered', onRendered);
       setViewMode('editorial');
