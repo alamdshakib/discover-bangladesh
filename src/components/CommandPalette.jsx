@@ -144,15 +144,13 @@ function CommandPaletteDialog({ onClose }) {
 
   useScrollLock(true);
 
-  // Close first so useScrollLock releases Lenis (`resumeScroll()`), then execute scroll/modal callback cleanly
+  // Close first so useScrollLock releases Lenis (`resumeScroll()`), then execute scroll callback cleanly
   const closeThenRun = useCallback(
     (afterClose) => {
       onClose();
-      window.requestAnimationFrame(() => {
-        window.setTimeout(() => {
-          afterClose?.();
-        }, 45);
-      });
+      window.setTimeout(() => {
+        afterClose?.();
+      }, 45);
     },
     [onClose]
   );
@@ -321,7 +319,10 @@ function CommandPaletteDialog({ onClose }) {
       id: `spot-${spot.id}`,
       kind: 'spot',
       spot,
-      onSelect: () => closeThenRun(() => openSpot(spot.id)),
+      onSelect: () => {
+        onClose();
+        openSpot(spot.id);
+      },
     }));
 
     if (hasQuery) {
@@ -335,7 +336,16 @@ function CommandPaletteDialog({ onClose }) {
       { key: 'actions', title: 'Quick actions', items: actionItems },
       { key: 'spots', title: `All destinations (${spotItems.length})`, items: spotItems },
     ];
-  }, [closeThenRun, hasQuery, matchedActions, matchedSpots, openSpot]);
+  }, [hasQuery, matchedActions, matchedSpots, onClose, openSpot]);
+
+  // Controlled selection keeps the top match active whenever custom `shouldFilter={false}` results change
+  const firstItemId = sections[0]?.items[0]?.id ?? '';
+  const visibleItemIds = useMemo(
+    () => new Set(sections.flatMap((s) => s.items.map((item) => item.id))),
+    [sections]
+  );
+  const [selectedValue, setSelectedValue] = useState(firstItemId);
+  const activeValue = visibleItemIds.has(selectedValue) ? selectedValue : firstItemId;
 
   // Entrance animation + auto-focus search input
   useLayoutEffect(() => {
@@ -410,7 +420,13 @@ function CommandPaletteDialog({ onClose }) {
           Spotlight Command Palette
         </span>
 
-        <Command shouldFilter={false} loop className="min-h-0 flex-1">
+        <Command
+          shouldFilter={false}
+          loop
+          value={activeValue}
+          onValueChange={setSelectedValue}
+          className="min-h-0 flex-1"
+        >
           <CommandInput
             ref={inputRef}
             data-cmd-input

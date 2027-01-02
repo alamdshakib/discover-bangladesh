@@ -110,7 +110,7 @@ export const SpotCard = memo(function SpotCard({
   }, [active]);
 
   return (
-    <div data-spot-card-wrap className={`cv-card-item ${SPAN_CLASS[span] ?? SPAN_CLASS[6]}`}>
+    <div data-spot-card-wrap className={`cv-card-item h-full ${SPAN_CLASS[span] ?? SPAN_CLASS[6]}`}>
       <article
         data-spot-card
         className="dark-top-rim editorial-focus-item group relative flex h-full flex-col rounded-xl border border-hairline-editorial bg-card dark:border-white/10 dark:bg-[#111317]"

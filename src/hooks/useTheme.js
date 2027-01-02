@@ -8,6 +8,8 @@ const LIGHT_THEME_COLOR = '#F4EDE2';
 const listeners = new Set();
 let mediaListenerAttached = false;
 let activeTransitionId = 0;
+let activeViewTransition = null;
+let activeTransitionTimer = 0;
 let activeFallbackTl = null;
 let activeFallbackOverlay = null;
 
@@ -131,15 +133,65 @@ export function useTheme() {
         Math.max(y, window.innerHeight - y)
       );
 
+      // When the live 3D WebGL Relief Map canvas is visible in the viewport, commit the theme
+      // directly (CSS transition-colors + reactive Three.js palette handle the smooth crossfade)
+      // instead of running a full-viewport clip-path / ViewTransition snapshot over WebGL.
+      const reliefCanvas = document.querySelector('[data-relief-map-canvas]');
+      const hasVisibleWebGL = Boolean(
+        reliefCanvas &&
+          (() => {
+            const r = reliefCanvas.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+          })()
+      );
+      if (hasVisibleWebGL) {
+        commitTheme(resolved);
+        return;
+      }
+
       // Primary path: Native View Transitions API circular clip-path shockwave
       if (typeof document.startViewTransition === 'function') {
         const root = document.documentElement;
         const myId = ++activeTransitionId;
+        const hadInFlight = Boolean(activeViewTransition);
+        if (activeTransitionTimer) {
+          window.clearTimeout(activeTransitionTimer);
+          activeTransitionTimer = 0;
+        }
+        if (activeViewTransition) {
+          try {
+            activeViewTransition.skipTransition?.();
+          } catch {
+            // Ignore skip errors on already-finished transitions
+          }
+          activeViewTransition = null;
+        }
+        // If user rapidly double-toggled mid-transition, skip cleanly and commit immediately
+        // so Chromium never stalls compositing back-to-back View Transition snapshots over WebGL.
+        if (hadInFlight) {
+          root.classList.remove('theme-transitioning');
+          commitTheme(resolved);
+          return;
+        }
         root.classList.add('theme-transitioning');
         try {
           const transition = document.startViewTransition(() => {
             commitTheme(resolved);
           });
+          activeViewTransition = transition;
+
+          // Failsafe against Chromium View Transition compositor stalls over active WebGL canvases
+          activeTransitionTimer = window.setTimeout(() => {
+            if (activeTransitionId !== myId) return;
+            activeTransitionTimer = 0;
+            try {
+              transition.skipTransition?.();
+            } catch {
+              // Ignore
+            }
+            if (activeViewTransition === transition) activeViewTransition = null;
+            root.classList.remove('theme-transitioning');
+          }, 850);
 
           transition.ready
             .then(() => {
@@ -164,12 +216,22 @@ export function useTheme() {
             .catch(() => {})
             .finally(() => {
               if (activeTransitionId === myId) {
+                if (activeTransitionTimer) {
+                  window.clearTimeout(activeTransitionTimer);
+                  activeTransitionTimer = 0;
+                }
+                if (activeViewTransition === transition) activeViewTransition = null;
                 root.classList.remove('theme-transitioning');
               }
             });
           return;
         } catch {
           if (activeTransitionId === myId) {
+            if (activeTransitionTimer) {
+              window.clearTimeout(activeTransitionTimer);
+              activeTransitionTimer = 0;
+            }
+            activeViewTransition = null;
             root.classList.remove('theme-transitioning');
           }
         }

@@ -691,7 +691,18 @@ function DetailDialog() {
       closeSpot();
       return;
     }
-    const tl = gsap.timeline({ onComplete: closeSpot });
+    let finished = false;
+    let safetyTimer = 0;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (safetyTimer) window.clearTimeout(safetyTimer);
+      closeSpot();
+    };
+    safetyTimer = window.setTimeout(finish, 460);
+
+    gsap.killTweensOf([backdropRef.current, panelRef.current]);
+    const tl = gsap.timeline({ onComplete: finish });
     tl.to(backdropRef.current, { opacity: 0, duration: 0.22 }, 0);
     tl.to(
       panelRef.current,

@@ -682,6 +682,7 @@ export function BangladeshReliefMap3D({
   showJourneyRoute = false,
   journeyMetrics = null,
   routeFocusTick = 0,
+  paused = false,
   onSelectSpot,
   onOpenSpot,
 }) {
@@ -719,6 +720,7 @@ export function BangladeshReliefMap3D({
     hitMeshes: [],
     arcHandle: null,
     inView: true,
+    paused,
     contextLost: false,
     isDark,
     activeCategory,
@@ -848,7 +850,7 @@ export function BangladeshReliefMap3D({
     const keyLight = new THREE.DirectionalLight(initPalette.keyColor, initPalette.keyIntensity);
     keyLight.position.set(-8.5, 11.5, 6.5);
     keyLight.castShadow = true;
-    const shadowRes = (typeof window !== 'undefined' && window.innerWidth >= 1024) ? 2048 : 1024;
+    const shadowRes = 1024;
     keyLight.shadow.mapSize.set(shadowRes, shadowRes);
     keyLight.shadow.camera.near = 2;
     keyLight.shadow.camera.far = 30;
@@ -1265,7 +1267,7 @@ export function BangladeshReliefMap3D({
 
     const renderFrame = (now) => {
       rafId = 0;
-      if (!st.inView || st.contextLost || document.hidden) return;
+      if (!st.inView || st.paused || st.contextLost || document.hidden) return;
       const dt = Math.min(0.05, Math.max(0.001, (now - prevTs) / 1000));
       prevTs = now;
       if (!st.reduceMotion) elapsed += dt;
@@ -1311,15 +1313,22 @@ export function BangladeshReliefMap3D({
 
       renderer.render(scene, camera);
 
-      if (st.inView && !st.contextLost && !document.hidden) {
+      if (st.inView && !st.paused && !st.contextLost && !document.hidden) {
         rafId = window.requestAnimationFrame(renderFrame);
       }
     };
 
     const wakeLoop = () => {
-      if (!rafId && st.inView && !st.contextLost && !document.hidden) {
+      if (!rafId && st.inView && !st.paused && !st.contextLost && !document.hidden) {
         prevTs = performance.now();
         rafId = window.requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
     };
 
@@ -1455,6 +1464,7 @@ export function BangladeshReliefMap3D({
 
     document.addEventListener('visibilitychange', onVisibilityChange);
     st.wakeLoop = wakeLoop;
+    st.stopLoop = stopLoop;
     st.cancelFly = cancelFly;
     st.flyToCamera = flyToCamera;
     st.stopAutoRotate = stopAutoRotate;
@@ -1519,6 +1529,7 @@ export function BangladeshReliefMap3D({
       st.camera = null;
       st.renderer = null;
       st.wakeLoop = null;
+      st.stopLoop = null;
       st.cancelFly = null;
       st.flyToCamera = null;
       st.stopAutoRotate = null;
@@ -1526,6 +1537,17 @@ export function BangladeshReliefMap3D({
       st.hitMeshes = [];
     };
   }, [spots]);
+
+  // Pause 3D WebGL RAF loop while fullscreen modals/lightbox cover the viewport
+  useEffect(() => {
+    const st = stateRef.current;
+    st.paused = paused;
+    if (paused) {
+      st.stopLoop?.();
+    } else {
+      st.wakeLoop?.();
+    }
+  }, [paused]);
 
   // Reactively re-theme terrain vertex colors, materials, pins, and studio lighting when Light/Dark switches
   useEffect(() => {

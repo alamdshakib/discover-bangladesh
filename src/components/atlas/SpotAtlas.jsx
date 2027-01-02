@@ -24,7 +24,20 @@ const chapterByCategory = Object.fromEntries(CHAPTERS.map((c) => [c.category, c]
  */
 export function SpotAtlas() {
   const { isDark } = useTheme();
-  const { spots, openSpot, journeySpots, journeyMetrics, routeMode, setRouteMode, routeFocusTick } = useShowcase();
+  const {
+    spots,
+    openSpot,
+    activeSpot,
+    lightbox,
+    tripFinderOpen,
+    posterStudioOpen,
+    journeySpots,
+    journeyMetrics,
+    routeMode,
+    setRouteMode,
+    routeFocusTick,
+  } = useShowcase();
+  const mapPaused = Boolean(activeSpot || lightbox || tripFinderOpen || posterStudioOpen);
   const [focusId, setFocusId] = useState(spots[0]?.id);
   const [category, setCategory] = useState(null);
 
@@ -443,6 +456,7 @@ export function SpotAtlas() {
                   showJourneyRoute={showJourneyRoute}
                   journeyMetrics={journeyMetrics}
                   routeFocusTick={routeFocusTick}
+                  paused={mapPaused}
                   onSelectSpot={selectSpot}
                   onOpenSpot={openSpot}
                 />

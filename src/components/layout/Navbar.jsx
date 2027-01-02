@@ -94,15 +94,31 @@ const NavbarChapterRoll = memo(function NavbarChapterRoll({ pastHero, viewMode }
       for (const el of targets) observer.observe(el);
     };
 
-    bind();
-    const onViewRendered = () => window.requestAnimationFrame(bind);
+    let disposed = false;
+    let rafId = 0;
+
+    const safeBind = () => {
+      if (disposed) return;
+      bind();
+    };
+
+    safeBind();
+    const onViewRendered = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        safeBind();
+      });
+    };
     window.addEventListener('db:view-rendered', onViewRendered);
-    ScrollTrigger.addEventListener('refresh', bind);
+    ScrollTrigger.addEventListener('refresh', safeBind);
 
     return () => {
+      disposed = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
       if (observer) observer.disconnect();
       window.removeEventListener('db:view-rendered', onViewRendered);
-      ScrollTrigger.removeEventListener('refresh', bind);
+      ScrollTrigger.removeEventListener('refresh', safeBind);
     };
   }, [viewMode]);
 

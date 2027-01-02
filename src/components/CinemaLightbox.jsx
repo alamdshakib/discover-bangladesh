@@ -166,24 +166,39 @@ function CinemaLightboxDialog({ spot, initialIndex, onClose }) {
       return;
     }
 
-    const tl = gsap.timeline({ onComplete: onClose });
-    tl.to([hudTopRef.current, hudBottomRef.current], { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0);
-    tl.to(backdropRef.current, { opacity: 0, duration: 0.24, ease: 'power2.in' }, 0);
+    let finished = false;
+    let safetyTimer = 0;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (safetyTimer) window.clearTimeout(safetyTimer);
+      onClose();
+    };
+    safetyTimer = window.setTimeout(finish, 420);
+
+    gsap.killTweensOf([
+      backdropRef.current,
+      stageShellRef.current,
+      hudTopRef.current,
+      hudBottomRef.current,
+    ]);
+    const tl = gsap.timeline({ onComplete: finish });
+    tl.to([hudTopRef.current, hudBottomRef.current], { opacity: 0, duration: 0.18, ease: 'power2.in' }, 0);
+    tl.to(backdropRef.current, { opacity: 0, duration: 0.22, ease: 'power2.in' }, 0);
     tl.to(
       stageShellRef.current,
       {
-        clipPath: 'circle(14% at 50% 50%)',
-        scale: 0.9,
+        scale: 0.94,
         opacity: 0,
-        duration: 0.32,
+        duration: 0.24,
         ease: 'power3.in',
       },
       0
     );
   }, [onClose]);
 
-  // Keyboard navigation + focus restoration & trap
-  useEffect(() => {
+  // Keyboard navigation + focus restoration & trap (useLayoutEffect ensures Esc works on frame 1)
+  useLayoutEffect(() => {
     const previouslyFocused = document.activeElement;
     closeBtnRef.current?.focus({ preventScroll: true });
 

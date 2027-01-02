@@ -67,12 +67,13 @@ export function ScrollCompassHUD() {
       mountedRef.current = true;
       return;
     }
-    if (!codeRef.current || window.matchMedia(MEDIA.reduceMotion).matches) return;
-    gsap.fromTo(
+    if (!codeRef.current || window.matchMedia(MEDIA.reduceMotion).matches) return undefined;
+    const tween = gsap.fromTo(
       codeRef.current,
       { scale: 0.72, opacity: 0.35 },
       { scale: 1, opacity: 1, duration: 0.36, ease: 'back.out(2)', overwrite: 'auto', clearProps: 'transform,opacity' }
     );
+    return () => tween.kill();
   }, [activeCode]);
 
   useEffect(() => {

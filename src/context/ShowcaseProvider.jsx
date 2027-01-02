@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SECTION_IDS, spotsData } from '@data';
 import { getLenis, resumeScroll, ScrollTrigger } from '@animations';
 import { computeJourneyMetrics, resolveTripSlug } from '@utils';
@@ -196,6 +196,16 @@ export function ShowcaseProvider({ children }) {
     setRouteMode(false);
   }, []);
 
+  const visRafRef = useRef(0);
+  const visTimerRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (visRafRef.current) window.cancelAnimationFrame(visRafRef.current);
+      if (visTimerRef.current) window.clearTimeout(visTimerRef.current);
+    };
+  }, []);
+
   const visualizeJourneyOnMap = useCallback(() => {
     setJourneyDrawerOpen(false);
     setRouteMode(true);
@@ -204,8 +214,19 @@ export function ShowcaseProvider({ children }) {
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
 
-    window.requestAnimationFrame(() => {
-      window.setTimeout(() => {
+    if (visRafRef.current) {
+      window.cancelAnimationFrame(visRafRef.current);
+      visRafRef.current = 0;
+    }
+    if (visTimerRef.current) {
+      window.clearTimeout(visTimerRef.current);
+      visTimerRef.current = 0;
+    }
+
+    visRafRef.current = window.requestAnimationFrame(() => {
+      visRafRef.current = 0;
+      visTimerRef.current = window.setTimeout(() => {
+        visTimerRef.current = 0;
         resumeScroll();
         document.body.style.overflow = '';
         document.body.style.paddingRight = '';

@@ -487,7 +487,7 @@ export function ChapterSection({ chapter, spots, isFiltered = false, spotNumberB
 
         <div
           data-chapter-grid
-          className="editorial-focus-grid mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-6"
+          className="editorial-focus-grid mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:gap-5 md:grid-cols-2 lg:grid-cols-12 lg:items-stretch lg:gap-6"
         >
           {visibleSpots.map((spot, i) => (
             <SpotCard
