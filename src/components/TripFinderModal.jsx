@@ -472,7 +472,7 @@ function TripFinderDialog({ onClose }) {
         aria-modal="true"
         aria-labelledby={titleId}
         data-lenis-prevent
-        className="relative z-10 flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-[#FAF9F6] shadow-[0_32px_90px_-24px_rgba(17,17,17,0.45)] sm:max-w-3xl sm:rounded-2xl dark:border-white/[0.1] dark:bg-[#0A0A0B] dark:shadow-[0_36px_100px_-24px_rgba(0,0,0,0.9)]"
+        className="relative z-10 flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-[#FAF5EC] shadow-[0_32px_90px_-24px_rgba(46,36,26,0.35)] sm:max-w-3xl sm:rounded-2xl dark:border-white/[0.1] dark:bg-[#0A0A0B] dark:shadow-[0_36px_100px_-24px_rgba(0,0,0,0.9)]"
       >
         {/* Top Modal Header & 3-Segment Progress Bar */}
         <div className="shrink-0 border-b border-line/80 px-5 pt-5 pb-4 sm:px-7 sm:pt-6 dark:border-white/10">
@@ -485,7 +485,7 @@ function TripFinderDialog({ onClose }) {
                   data-cursor="magnetic"
                   onClick={handleBack}
                   aria-label="Previous step"
-                  className="inline-flex h-8 items-center gap-1 rounded-full border border-line bg-white px-3 text-xs font-semibold text-ink transition hover:border-haze active:scale-95 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
+                  className="inline-flex h-8 items-center gap-1 rounded-full border border-line bg-[#EAE0D0] px-3 text-xs font-semibold text-ink transition hover:border-haze hover:bg-[#E2D6C3] active:scale-95 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
                   <span>Back</span>
@@ -565,7 +565,7 @@ function TripFinderDialog({ onClose }) {
                         } ${
                           selected
                             ? 'border-bd-green/45 bg-emerald-950/[0.04] dark:border-emerald-400/50 dark:bg-emerald-400/[0.08]'
-                            : 'border-line bg-white hover:border-haze dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25'
+                            : 'border-line bg-[#EAE0D0]/65 hover:border-haze hover:bg-[#EAE0D0] dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25'
                         }`}
                       >
                         <div className="flex items-start gap-3.5">
@@ -624,7 +624,7 @@ function TripFinderDialog({ onClose }) {
                       <article
                         key={spot.id}
                         data-trip-result-card={spot.id}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors duration-200 hover:border-haze dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25"
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-[#EAE0D0]/65 transition-colors duration-200 hover:border-haze dark:border-white/[0.09] dark:bg-[#111113] dark:hover:border-white/25"
                       >
                         <div className="relative h-36 w-full overflow-hidden bg-line sm:h-40">
                           <img
@@ -715,7 +715,7 @@ function TripFinderDialog({ onClose }) {
                     {routePlan.map((leg) => (
                       <div
                         key={leg.day}
-                        className="rounded-2xl border border-line/80 bg-white/90 p-3 dark:border-white/10 dark:bg-[#111113]"
+                        className="rounded-2xl border border-line/80 bg-[#EAE0D0]/65 p-3 dark:border-white/10 dark:bg-[#111113]"
                       >
                         <p className="font-mono text-[10px] font-bold tracking-[0.18em] text-bd-green uppercase dark:text-emerald-400">
                           {leg.day}
@@ -733,7 +733,7 @@ function TripFinderDialog({ onClose }) {
                     data-trip-retake
                     data-cursor="magnetic"
                     onClick={handleRetake}
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink transition hover:border-haze active:scale-95 sm:h-11 sm:px-5 sm:text-sm dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:border-white/30"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-[#EAE0D0] px-4 text-xs font-semibold text-ink transition hover:border-haze hover:bg-[#E2D6C3] active:scale-95 sm:h-11 sm:px-5 sm:text-sm dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:border-white/30"
                   >
                     <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.2} />
                     <span>Retake Quiz</span>

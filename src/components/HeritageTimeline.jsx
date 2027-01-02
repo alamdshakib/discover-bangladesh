@@ -162,7 +162,7 @@ export const HeritageTimeline = memo(function HeritageTimeline({ onOpen }) {
                   </div>
 
                   {/* Compact Archival Thumbnail */}
-                  <div className="mt-2.5 aspect-[16/10] w-full overflow-hidden rounded-lg border border-black/10 bg-[#090A0C] dark:border-white/10">
+                  <div className="mt-2.5 aspect-[16/10] w-full overflow-hidden rounded-lg border border-hairline-editorial bg-[#090A0C] dark:border-white/10">
                     <img
                       src={era.imgSrc}
                       alt={`${era.title} (${era.date})`}

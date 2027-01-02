@@ -7,7 +7,7 @@ export function Command({ className, ...props }) {
   return (
     <CommandPrimitive
       className={cn(
-        'flex h-full w-full flex-col overflow-hidden rounded-2xl bg-[#FAF9F6] text-ink dark:bg-[#111113] dark:text-stone-100',
+        'flex h-full w-full flex-col overflow-hidden rounded-2xl bg-[#FAF5EC] text-ink dark:bg-[#111113] dark:text-stone-100',
         className
       )}
       {...props}
@@ -31,7 +31,7 @@ export function CommandDialog({
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className={cn(
-            'fixed top-[10vh] left-1/2 z-[105] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-2xl border border-line bg-[#FAF9F6] shadow-[0_28px_80px_-24px_rgba(17,17,17,0.45)] outline-none dark:border-white/[0.1] dark:bg-[#111113] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)]',
+            'fixed top-[10vh] left-1/2 z-[105] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-2xl border border-line bg-[#FAF5EC] shadow-[0_28px_80px_-24px_rgba(46,36,26,0.35)] outline-none dark:border-white/[0.1] dark:bg-[#111113] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)]',
             className
           )}
           {...contentProps}
@@ -103,7 +103,7 @@ export function CommandItem({ className, ...props }) {
   return (
     <CommandPrimitive.Item
       className={cn(
-        'relative flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors duration-150 outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-ink data-[selected=true]:text-[#FAF9F6] dark:data-[selected=true]:bg-stone-100 dark:data-[selected=true]:text-[#0A0A0B]',
+        'relative flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors duration-150 outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-ink data-[selected=true]:text-[#FAF5EC] dark:data-[selected=true]:bg-stone-100 dark:data-[selected=true]:text-[#0A0A0B]',
         className
       )}
       {...props}
@@ -115,7 +115,7 @@ export function CommandShortcut({ className, ...props }) {
   return (
     <kbd
       className={cn(
-        'ml-auto inline-flex items-center rounded-md border border-line bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-mist dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300',
+        'ml-auto inline-flex items-center rounded-md border border-line bg-[#EAE0D0] px-1.5 py-0.5 font-mono text-[10px] font-medium text-mist dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300',
         className
       )}
       {...props}

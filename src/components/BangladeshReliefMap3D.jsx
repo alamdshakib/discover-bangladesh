@@ -93,7 +93,7 @@ const PALETTES = {
     },
   },
   light: {
-    backdrop: 0xefeae0,
+    backdrop: 0xefe7d9,
     ambientColor: 0xffffff,
     ambientIntensity: 0,
     hemiSky: 0xffffff,
@@ -105,25 +105,25 @@ const PALETTES = {
     rimIntensity: 0.56,
     backRimColor: 0xffffff,
     backRimIntensity: 0,
-    lowCol: 0xf7f4ee,
-    midCol: 0xe9e4d9,
+    lowCol: 0xfaf5ec,
+    midCol: 0xede4d5,
     hillCol: 0xd0d9cc,
     peakCol: 0xb1c1ab,
-    sideColor: 0xd2cabd,
+    sideColor: 0xd6cbb8,
     roughness: 0.88,
     metalness: 0.02,
     wallRoughness: 0.9,
     wallMetalness: 0.04,
-    borderHex: 0x141413,
+    borderHex: 0x241e18,
     borderOpacity: 0.28,
-    arcColor: 0x141413,
+    arcColor: 0x241e18,
     arcOpacity: 0.72,
     journeyArcColor: 0x2d5a3d,
-    hubColor: 0x141413,
-    shadowRgba: 'rgba(20, 20, 19, 0.22)',
+    hubColor: 0x241e18,
+    shadowRgba: 'rgba(46, 36, 26, 0.22)',
     castShadowOpacity: 0,
     isDarkStage: false,
-    pinStroke: 0xf7f4ee,
+    pinStroke: 0xfaf5ec,
     pins: {
       Hills: 0x2d5a3d,
       Sea: 0x1d5b6e,
@@ -1729,19 +1729,19 @@ export function BangladeshReliefMap3D({
     return (
       <div
         data-relief-fallback
-        className="relative flex h-full min-h-[460px] flex-col items-center justify-center rounded-xl border border-black/10 bg-[#EFEAE0] p-5 text-[#141413] dark:border-white/10 dark:bg-[#090A0C] dark:text-[#F2EFE9]"
+        className="relative flex h-full min-h-[460px] flex-col items-center justify-center rounded-xl border border-[rgba(46,36,26,0.12)] bg-[#EFE7D9] p-5 text-[#1E1915] dark:border-white/10 dark:bg-[#090A0C] dark:text-[#F2EFE9]"
       >
         <svg viewBox="0 0 600 700" className="max-h-[460px] w-full" aria-label="Outline map of Bangladesh">
           {fallbackSvgDivisions.map((d) => (
             <path
               key={d.name}
               d={d.d}
-              className="fill-[#E4DDD0] stroke-[#141413]/25 dark:fill-[#171A20] dark:stroke-white/20"
+              className="fill-[#EAE0D0] stroke-[#241E18]/25 dark:fill-[#171A20] dark:stroke-white/20"
               strokeWidth={1.2}
             />
           ))}
         </svg>
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-[#5C5852] dark:text-[#9C978E]">
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-[#61564A] dark:text-[#9C978E]">
           <Mountain className="h-3.5 w-3.5" strokeWidth={1.25} />
           Hardware WebGL disabled — showing GeoJSON silhouette
         </p>
@@ -1756,7 +1756,7 @@ export function BangladeshReliefMap3D({
       data-relief-theme={isDark ? 'dark' : 'light'}
       data-relief-entered="false"
       data-relief-autorotate="true"
-      className="relative h-full w-full overflow-hidden rounded-xl bg-[#EFEAE0] text-[#141413] transition-colors duration-300 dark:bg-[#090A0C] dark:text-[#F2EFE9]"
+      className="relative h-full w-full overflow-hidden rounded-xl bg-[#EFE7D9] text-[#1E1915] transition-colors duration-300 dark:bg-[#090A0C] dark:text-[#F2EFE9]"
     >
       {/* Top HUD Bar: Dhaka / Chattogram Hub Switcher & Zoom Controls */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-center justify-between gap-2 sm:inset-x-4 sm:top-4">
@@ -1764,7 +1764,7 @@ export function BangladeshReliefMap3D({
           role="group"
           aria-label="Select flight arc origin hub"
           data-relief-hub-toggle
-          className="pointer-events-auto inline-flex items-center gap-0.5 rounded-xl border border-black/10 bg-white/95 p-1 transition-colors duration-300 dark:border-white/10 dark:bg-[#111317]/95"
+          className="pointer-events-auto inline-flex items-center gap-0.5 rounded-xl border border-[rgba(46,36,26,0.12)] bg-[#FAF5EC]/95 p-1 transition-colors duration-300 dark:border-white/10 dark:bg-[#111317]/95"
         >
           {Object.values(HUBS).map((hub) => {
             const on = hubId === hub.id;
@@ -1778,8 +1778,8 @@ export function BangladeshReliefMap3D({
                 onClick={() => setHubId(hub.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 active:scale-95 ${
                   on
-                    ? 'bg-[#141413] text-[#F7F4EE] dark:bg-[#F2EFE9] dark:text-[#090A0C]'
-                    : 'text-[#5C5852] hover:text-[#141413] dark:text-[#9C978E] dark:hover:text-[#F2EFE9]'
+                    ? 'bg-[#1E1915] text-[#FAF5EC] dark:bg-[#F2EFE9] dark:text-[#090A0C]'
+                    : 'text-[#61564A] hover:text-[#1E1915] dark:text-[#9C978E] dark:hover:text-[#F2EFE9]'
                 }`}
               >
                 <Navigation className="h-3 w-3" strokeWidth={1.25} />
@@ -1792,14 +1792,14 @@ export function BangladeshReliefMap3D({
         <div
           role="group"
           aria-label="3D Relief map zoom and reset controls"
-          className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-black/10 bg-white/95 p-1 transition-colors duration-300 dark:border-white/10 dark:bg-[#111317]/95"
+          className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-[rgba(46,36,26,0.12)] bg-[#FAF5EC]/95 p-1 transition-colors duration-300 dark:border-white/10 dark:bg-[#111317]/95"
         >
           <button
             type="button"
             data-cursor="magnetic"
             onClick={() => adjustZoom(-2)}
             aria-label="Zoom 3D relief map in"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#141413] transition-colors hover:bg-black/5 active:scale-95 dark:text-[#F2EFE9] dark:hover:bg-white/10 sm:h-8 sm:w-8"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#1E1915] transition-colors hover:bg-[#EAE0D0] active:scale-95 dark:text-[#F2EFE9] dark:hover:bg-white/10 sm:h-8 sm:w-8"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.25} />
           </button>
@@ -1808,7 +1808,7 @@ export function BangladeshReliefMap3D({
             data-cursor="magnetic"
             onClick={() => adjustZoom(2)}
             aria-label="Zoom 3D relief map out"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#141413] transition-colors hover:bg-black/5 active:scale-95 dark:text-[#F2EFE9] dark:hover:bg-white/10 sm:h-8 sm:w-8"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#1E1915] transition-colors hover:bg-[#EAE0D0] active:scale-95 dark:text-[#F2EFE9] dark:hover:bg-white/10 sm:h-8 sm:w-8"
           >
             <Minus className="h-3.5 w-3.5" strokeWidth={1.25} />
           </button>
@@ -1818,7 +1818,7 @@ export function BangladeshReliefMap3D({
             data-cursor="magnetic"
             onClick={resetOrbit}
             aria-label="Reset 3D relief map perspective"
-            className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-[10px] font-medium whitespace-nowrap text-[#141413] transition-colors hover:bg-black/5 active:scale-95 dark:text-[#F2EFE9] dark:hover:bg-white/10 sm:h-8 sm:px-2.5 sm:text-[11px]"
+            className="flex h-7 items-center gap-1.5 rounded-lg px-2 text-[10px] font-medium whitespace-nowrap text-[#1E1915] transition-colors hover:bg-[#EAE0D0] active:scale-95 dark:text-[#F2EFE9] dark:hover:bg-white/10 sm:h-8 sm:px-2.5 sm:text-[11px]"
           >
             <RotateCcw className="h-3 w-3 shrink-0" strokeWidth={1.25} />
             <span className="hidden sm:inline">Reset View</span>
@@ -1838,7 +1838,7 @@ export function BangladeshReliefMap3D({
               labelRefs.current[idx] = el;
             }}
             data-relief-division-label={division.name}
-            className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.14em] text-[#141413]/75 uppercase select-none dark:text-[#E4E2DC] dark:[text-shadow:0_1px_4px_rgba(9,10,12,0.85)] sm:text-[10px]"
+            className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.14em] text-[#241E18]/85 uppercase select-none dark:text-[#E4E2DC] dark:[text-shadow:0_1px_4px_rgba(9,10,12,0.85)] sm:text-[10px]"
             style={{ opacity: 0 }}
           >
             {division.name}
@@ -1847,7 +1847,7 @@ export function BangladeshReliefMap3D({
         <span
           ref={bayLabelRef}
           data-relief-bay-label
-          className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.26em] text-[#3A3834]/70 uppercase italic select-none dark:text-[#B8B4AC]/70 sm:text-[10px]"
+          className="absolute top-0 left-0 text-[9px] font-medium tracking-[0.26em] text-[#61564A]/75 uppercase italic select-none dark:text-[#B8B4AC]/70 sm:text-[10px]"
           style={{ opacity: 0 }}
         >
           Bay of Bengal
@@ -1859,10 +1859,10 @@ export function BangladeshReliefMap3D({
         <div
           data-relief-tooltip
           aria-hidden="true"
-          className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-full rounded-xl border border-black/10 bg-white/95 px-3 py-2 text-left shadow-sm dark:border-white/15 dark:bg-[#111317]/95"
+          className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-full rounded-xl border border-[rgba(46,36,26,0.12)] bg-[#FAF5EC]/95 px-3 py-2 text-left shadow-sm dark:border-white/15 dark:bg-[#111317]/95"
           style={{ left: hoveredSpot.x, top: hoveredSpot.y - 10 }}
         >
-          <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#5C5852] dark:text-[#9C978E]">
+          <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#61564A] dark:text-[#9C978E]">
             <span
               className="h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: activePinHex[hoveredSpot.spot.category] ?? '#2D5A3D' }}
@@ -1871,10 +1871,10 @@ export function BangladeshReliefMap3D({
               {hoveredSpot.spot.category} · {hoveredSpot.spot.division}
             </span>
           </div>
-          <p className="mt-0.5 text-xs font-semibold whitespace-nowrap text-[#141413] dark:text-[#F2EFE9]">
+          <p className="mt-0.5 text-xs font-semibold whitespace-nowrap text-[#1E1915] dark:text-[#F2EFE9]">
             {hoveredSpot.spot.name}
           </p>
-          <p className="font-mono text-[10px] text-[#5C5852] tabular-nums dark:text-[#9C978E]">
+          <p className="font-mono text-[10px] text-[#61564A] tabular-nums dark:text-[#9C978E]">
             {formatCoordinates(hoveredSpot.spot.coordinates)}
           </p>
         </div>
@@ -1884,7 +1884,7 @@ export function BangladeshReliefMap3D({
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 sm:inset-x-4 sm:bottom-4">
         <div
           data-relief-flight-meta
-          className="inline-flex items-center gap-2 rounded-xl border border-black/10 bg-white/95 px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[#141413] tabular-nums transition-colors duration-300 dark:border-white/10 dark:bg-[#111317]/95 dark:text-[#F2EFE9] sm:text-[11px]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[rgba(46,36,26,0.12)] bg-[#FAF5EC]/95 px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.06em] text-[#1E1915] tabular-nums transition-colors duration-300 dark:border-white/10 dark:bg-[#111317]/95 dark:text-[#F2EFE9] sm:text-[11px]"
         >
           <span
             className="h-1.5 w-1.5 rounded-full"
@@ -1902,7 +1902,7 @@ export function BangladeshReliefMap3D({
           )}
         </div>
 
-        <span className="hidden rounded-xl border border-black/10 bg-white/95 px-2.5 py-1.5 text-[10px] font-medium text-[#5C5852] transition-colors duration-300 dark:border-white/10 dark:bg-[#111317]/95 dark:text-[#9C978E] sm:inline-flex">
+        <span className="hidden rounded-xl border border-[rgba(46,36,26,0.12)] bg-[#FAF5EC]/95 px-2.5 py-1.5 text-[10px] font-medium text-[#61564A] transition-colors duration-300 dark:border-white/10 dark:bg-[#111317]/95 dark:text-[#9C978E] sm:inline-flex">
           Drag to Orbit · Click Pin
         </span>
       </div>
@@ -1911,13 +1911,13 @@ export function BangladeshReliefMap3D({
         <div
           role="status"
           data-relief-context-lost
-          className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-xl bg-[#EFEAE0]/95 px-6 text-center dark:bg-[#090A0C]/95"
+          className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-xl bg-[#EFE7D9]/95 px-6 text-center dark:bg-[#090A0C]/95"
         >
-          <Mountain className="h-5 w-5 text-[#5C5852] dark:text-[#9C978E]" strokeWidth={1.7} aria-hidden="true" />
-          <p className="mt-2 font-display text-sm font-semibold text-[#141413] dark:text-[#F2EFE9]">
+          <Mountain className="h-5 w-5 text-[#61564A] dark:text-[#9C978E]" strokeWidth={1.7} aria-hidden="true" />
+          <p className="mt-2 font-display text-sm font-semibold text-[#1E1915] dark:text-[#F2EFE9]">
             Restoring 3D graphics context…
           </p>
-          <p className="mt-1 text-xs text-[#5C5852] dark:text-[#9C978E]">
+          <p className="mt-1 text-xs text-[#61564A] dark:text-[#9C978E]">
             Paused cleanly during GPU reset. Will resume automatically.
           </p>
         </div>

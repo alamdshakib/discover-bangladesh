@@ -18,7 +18,7 @@ export function FilterPills({ label, options, selected, counts, onToggle, leadin
               className={`flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors duration-200 active:scale-95 ${
                 isOn
                   ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-[#0A0A0B]'
-                  : 'border-line bg-white text-ink hover:border-haze dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-white/25'
+                  : 'border-line bg-[#EAE0D0] text-ink hover:border-haze hover:bg-[#E2D6C3] dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:border-white/25'
               }`}
             >
               {isOn && <Check className="h-3.5 w-3.5" strokeWidth={2.6} />}

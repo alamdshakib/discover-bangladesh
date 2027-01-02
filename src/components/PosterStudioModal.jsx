@@ -37,7 +37,7 @@ function StudioToggle({ icon: Icon, label, checked, onChange, testId }) {
       className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
         checked
           ? 'border-emerald-500/40 bg-emerald-500/[0.08] text-ink dark:border-emerald-400/35 dark:bg-emerald-400/[0.09] dark:text-slate-100'
-          : 'border-line bg-white/80 text-ink-soft hover:border-haze dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-white/20'
+          : 'border-line bg-[#EAE0D0]/80 text-ink-soft hover:border-haze hover:bg-[#E2D6C3] dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-white/20'
       }`}
     >
       <span className="inline-flex items-center gap-2 text-xs font-semibold">
@@ -58,7 +58,7 @@ function StudioToggle({ icon: Icon, label, checked, onChange, testId }) {
         }`}
       >
         <span
-          className={`h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform dark:bg-[#090c12] ${
+          className={`h-3.5 w-3.5 rounded-full bg-[#FAF5EC] shadow-sm transition-transform dark:bg-[#090c12] ${
             checked ? 'translate-x-[18px]' : 'translate-x-[3px]'
           }`}
         />
@@ -373,7 +373,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
         {/* Top Studio Bar */}
         <div
           data-poster-stagger
-          className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-4 py-3 dark:border-white/[0.09] dark:bg-[#111113] sm:px-6"
+          className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-[#FAF5EC] px-4 py-3 dark:border-white/[0.09] dark:bg-[#111113] sm:px-6"
         >
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-100">
@@ -401,7 +401,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
               data-poster-close
               onClick={handleAnimatedClose}
               aria-label="Close Bengal Poster Studio"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:border-haze hover:bg-canvas active:scale-95 dark:border-white/12 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:bg-white/12"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-[#EAE0D0] text-ink transition-colors hover:border-haze hover:bg-[#E2D6C3] active:scale-95 dark:border-white/12 dark:bg-white/[0.06] dark:text-slate-100 dark:hover:bg-white/12"
             >
               <X className="h-4 w-4" strokeWidth={1.25} />
             </button>
@@ -482,7 +482,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                     type="button"
                     onClick={() => stepSpot(-1)}
                     aria-label="Previous destination"
-                    className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-haze active:scale-95 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-[#EAE0D0] text-ink transition hover:border-haze hover:bg-[#E2D6C3] active:scale-95 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                   </button>
@@ -490,7 +490,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                     type="button"
                     onClick={() => stepSpot(1)}
                     aria-label="Next destination"
-                    className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-haze active:scale-95 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-[#EAE0D0] text-ink transition hover:border-haze hover:bg-[#E2D6C3] active:scale-95 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200"
                   >
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
@@ -502,7 +502,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                 data-poster-spot-select
                 value={selectedSpot?.id ?? ''}
                 onChange={(e) => handleSelectSpot(e.target.value)}
-                className="mt-2 w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition focus:border-emerald-500 dark:border-white/12 dark:bg-[#111113] dark:text-slate-100"
+                className="mt-2 w-full rounded-2xl border border-line bg-[#EAE0D0] px-3.5 py-2.5 text-sm font-semibold text-ink outline-none transition focus:border-emerald-500 dark:border-white/12 dark:bg-[#111113] dark:text-slate-100"
               >
                 {spots.map((s, idx) => (
                   <option key={s.id} value={s.id}>
@@ -573,7 +573,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                       className={`flex flex-col rounded-2xl border p-2.5 text-left transition active:scale-[0.98] ${
                         active
                           ? 'border-emerald-500 bg-emerald-500/[0.08] shadow-sm dark:border-emerald-400 dark:bg-emerald-400/12'
-                          : 'border-line bg-white hover:border-haze dark:border-white/10 dark:bg-[#111113] dark:hover:border-white/25'
+                          : 'border-line bg-[#EAE0D0]/65 hover:border-haze hover:bg-[#EAE0D0] dark:border-white/10 dark:bg-[#111113] dark:hover:border-white/25'
                       }`}
                     >
                       <span
@@ -595,7 +595,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
             {/* 3. Aspect Ratio Segmented Toggle */}
             <div>
               <p className="text-[11px] font-semibold tracking-[0.18em] text-mist uppercase">Aspect Ratio</p>
-              <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-1 dark:border-white/10 dark:bg-[#111113]">
+              <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-[#EAE0D0] p-1 dark:border-white/10 dark:bg-[#111113]">
                 {Object.values(POSTER_RATIOS).map((spec) => {
                   const active = ratio === spec.id;
                   return (
@@ -682,7 +682,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
                   placeholder="Winter 2026 · Chattogram"
-                  className="mt-1.5 w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-mist/70 outline-none transition focus:border-emerald-500 dark:border-white/12 dark:bg-[#111113] dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="mt-1.5 w-full rounded-2xl border border-line bg-[#EAE0D0] px-3.5 py-2.5 text-sm text-ink placeholder:text-mist/70 outline-none transition focus:border-emerald-500 dark:border-white/12 dark:bg-[#111113] dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
               </div>
             </div>
@@ -697,7 +697,7 @@ function PosterStudioDialog({ initialSpotId, onClose }) {
                 className={`flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold shadow-lg transition active:scale-[0.98] disabled:opacity-60 ${
                   downloaded
                     ? 'bg-emerald-600 text-white shadow-emerald-600/25 dark:bg-emerald-400 dark:text-[#040507]'
-                    : 'bg-ink text-white hover:bg-neutral-800 dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200'
+                    : 'bg-ink text-[#FAF5EC] hover:bg-[#312922] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200'
                 }`}
               >
                 {exporting ? (

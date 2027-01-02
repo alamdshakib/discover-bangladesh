@@ -49,7 +49,7 @@ export function PresenterShortcutsModal() {
             data-presenter-legend-close
             onClick={closeLegend}
             aria-label="Close keyboard shortcuts"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-soft transition-colors hover:bg-neutral-100 hover:text-ink dark:border-white/10 dark:hover:bg-white/[0.08] dark:hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-[#EAE0D0] text-ink-soft transition-colors hover:bg-[#E2D6C3] hover:text-ink dark:border-white/10 dark:bg-transparent dark:hover:bg-white/[0.08] dark:hover:text-white"
           >
             <X className="h-4 w-4" strokeWidth={2} />
           </button>
@@ -66,7 +66,7 @@ export function PresenterShortcutsModal() {
                 {item.keys.map((key) => (
                   <kbd
                     key={key}
-                    className="inline-flex min-w-[26px] items-center justify-center rounded-md border border-line bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-ink tabular-nums dark:border-white/15 dark:bg-white/[0.06] dark:text-stone-100"
+                    className="inline-flex min-w-[26px] items-center justify-center rounded-md border border-line bg-[#EAE0D0] px-2 py-0.5 font-mono text-[11px] font-medium text-ink tabular-nums dark:border-white/15 dark:bg-white/[0.06] dark:text-stone-100"
                   >
                     {key}
                   </kbd>

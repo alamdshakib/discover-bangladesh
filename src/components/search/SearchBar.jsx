@@ -25,7 +25,7 @@ export function SearchBar({ inline = false, onNavigate, className = '' }) {
         data-cursor="magnetic"
         onClick={handleOpenSpotlight}
         aria-label={`Search ${spots.length} destinations or run commands (${isMac ? 'Command K' : 'Control K'})`}
-        className="group flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-line bg-white pr-1.5 pl-3 text-left transition-colors duration-200 hover:border-haze active:scale-[0.99] dark:border-white/[0.1] dark:bg-[#111113] dark:hover:border-white/25"
+        className="group flex h-9 w-full items-center justify-between gap-2 rounded-xl border border-line bg-[#EAE0D0] pr-1.5 pl-3 text-left transition-colors duration-200 hover:border-haze hover:bg-[#E2D6C3] active:scale-[0.99] dark:border-white/[0.1] dark:bg-[#111113] dark:hover:border-white/25"
       >
         <span className="flex min-w-0 items-center gap-2">
           <Search

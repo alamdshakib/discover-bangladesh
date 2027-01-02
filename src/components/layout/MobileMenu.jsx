@@ -115,7 +115,7 @@ export function MobileMenu({ open, onClose }) {
             onClose();
             window.setTimeout(() => openTripFinder(), 100);
           }}
-          className="mt-2.5 flex w-full items-center justify-between rounded-2xl border border-neutral-200/90 bg-white px-4 py-3 text-left transition-colors will-change-transform active:scale-[0.99] dark:border-white/[0.1] dark:bg-[#111113]"
+          className="mt-2.5 flex w-full items-center justify-between rounded-2xl border border-line bg-[#FAF5EC] px-4 py-3 text-left transition-colors will-change-transform active:scale-[0.99] dark:border-white/[0.1] dark:bg-[#111113]"
         >
           <span className="flex items-center gap-2 text-sm font-semibold text-ink dark:text-stone-100">
             <ArrowUpRight className="h-4 w-4 text-ink-soft dark:text-zinc-400" strokeWidth={1.9} />
@@ -128,7 +128,7 @@ export function MobileMenu({ open, onClose }) {
 
         <div
           data-mobile-nav-item
-          className="mt-4 rounded-3xl border border-line bg-white p-3 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#111113]"
+          className="mt-4 rounded-3xl border border-line bg-[#FAF5EC] p-3 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#111113]"
         >
           <p className="px-1 text-xs font-semibold tracking-[0.16em] text-mist uppercase">Collection View</p>
           <div
@@ -161,7 +161,7 @@ export function MobileMenu({ open, onClose }) {
 
         <div
           data-mobile-nav-item
-          className="mt-2.5 flex items-center justify-between rounded-3xl border border-line bg-white p-2 pl-4 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#111113]"
+          className="mt-2.5 flex items-center justify-between rounded-3xl border border-line bg-[#FAF5EC] p-2 pl-4 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#111113]"
         >
           <div>
             <p className="text-sm font-semibold text-ink dark:text-slate-50">Midnight Atlas</p>
@@ -185,7 +185,7 @@ export function MobileMenu({ open, onClose }) {
                   viewMode !== 'editorial' ? undefined : { offset: -148 }
                 )
               }
-              className="flex flex-col items-start rounded-3xl border border-line bg-white p-4 text-left transition-colors duration-300 will-change-transform active:scale-95 dark:border-white/10 dark:bg-[#111113]"
+              className="flex flex-col items-start rounded-3xl border border-line bg-[#FAF5EC] p-4 text-left transition-colors duration-300 will-change-transform active:scale-95 dark:border-white/10 dark:bg-[#111113]"
             >
               <span className="font-display text-xs font-bold text-mist">{chapter.number}</span>
               <span className="mt-1 font-display text-xl font-black tracking-tight text-ink dark:text-slate-50">
@@ -210,7 +210,7 @@ export function MobileMenu({ open, onClose }) {
             type="button"
             data-mobile-nav-item
             onClick={() => navigate(0)}
-            className="flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-white text-sm font-semibold text-ink transition-colors will-change-transform active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-slate-100"
+            className="flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-[#FAF5EC] text-sm font-semibold text-ink transition-colors will-change-transform active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-slate-100"
           >
             <ArrowUp className="h-4 w-4" strokeWidth={2} />
             Back to Top

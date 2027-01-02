@@ -367,7 +367,7 @@ export function Showcase() {
               data-open-trip-finder
               data-cursor="magnetic"
               onClick={openTripFinder}
-              className="group inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-xs font-medium text-ink transition-colors hover:border-haze active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-stone-100 dark:hover:border-white/25"
+              className="group inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-[#EAE0D0] px-3.5 text-xs font-medium text-ink transition-colors hover:border-haze hover:bg-[#E2D6C3] active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-stone-100 dark:hover:border-white/25"
             >
               <span>Find My Trip</span>
               <span aria-hidden="true" className="text-ink-soft transition-transform group-hover:translate-x-0.5 dark:text-zinc-400">
@@ -379,7 +379,7 @@ export function Showcase() {
               ref={countBadgeRef}
               data-showcase-count
               aria-live="polite"
-              className="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-white px-3.5 text-xs font-medium text-ink-soft tabular-nums transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400"
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-[#FAF5EC] px-3.5 text-xs font-medium text-ink-soft tabular-nums transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#111113] dark:text-zinc-400"
             >
               <span
                 className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
@@ -397,7 +397,7 @@ export function Showcase() {
                 type="button"
                 data-cursor="magnetic"
                 onClick={resetAllFilters}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-semibold text-ink transition hover:border-haze active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-slate-100 dark:hover:border-white/25"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-[#EAE0D0] px-3 text-xs font-semibold text-ink transition hover:border-haze hover:bg-[#E2D6C3] active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-slate-100 dark:hover:border-white/25"
               >
                 <RotateCcw className="h-3 w-3" strokeWidth={2.2} />
                 Reset
@@ -444,7 +444,7 @@ export function Showcase() {
                   type="button"
                   data-cursor="magnetic"
                   onClick={resetAllFilters}
-                  className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-[#F7F4EE] transition-colors active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
+                  className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-[#FAF5EC] transition-colors hover:bg-[#312922] active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
                 >
                   <RotateCcw className="h-4 w-4" strokeWidth={2} />
                   Reset filters

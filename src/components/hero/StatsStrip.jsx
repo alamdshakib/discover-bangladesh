@@ -109,7 +109,7 @@ export const StatsStrip = memo(function StatsStrip() {
           <div
             key={stat.key}
             data-stat-card
-            className="flex min-h-[156px] flex-col justify-between p-5 transition-colors duration-300 hover:bg-neutral-100/70 will-change-transform dark:hover:bg-white/[0.025] sm:min-h-[192px] sm:p-7"
+            className="flex min-h-[156px] flex-col justify-between p-5 transition-colors duration-300 hover:bg-[#EAE0D0]/65 will-change-transform dark:hover:bg-white/[0.025] sm:min-h-[192px] sm:p-7"
           >
             <span className="font-mono text-[11px] font-medium tracking-[0.18em] text-ink-soft uppercase dark:text-zinc-400">
               {String(index + 1).padStart(2, '0')} · {stat.label}

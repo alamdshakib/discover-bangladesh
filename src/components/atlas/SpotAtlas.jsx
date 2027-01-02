@@ -212,7 +212,7 @@ export function SpotAtlas() {
       ref={sectionRef}
       aria-labelledby="atlas-title"
       data-atlas-theme={isDark ? 'dark' : 'light'}
-      className="relative z-0 w-full scroll-mt-24 overflow-x-clip border-y border-black/10 bg-[#F7F4EE] py-24 text-[#141413] transition-colors duration-300 dark:border-white/10 dark:bg-[#090A0C] dark:text-[#F2EFE9] lg:py-32"
+      className="relative z-0 w-full scroll-mt-24 overflow-x-clip border-y border-[rgba(46,36,26,0.12)] bg-[#F4EDE2] py-24 text-[#1E1915] transition-colors duration-300 dark:border-white/10 dark:bg-[#090A0C] dark:text-[#F2EFE9] lg:py-32"
     >
       <div
         data-atlas-spotlight
@@ -225,10 +225,10 @@ export function SpotAtlas() {
       />
       <div className="relative z-10 mx-auto grid max-w-[1600px] gap-4 px-4 sm:px-8 lg:grid-cols-[1fr_1.18fr] lg:gap-5 lg:px-12">
         {/* Left theme-aware info & live preview column */}
-        <div className="dark-top-rim flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-black/10 bg-white p-5 transition-colors duration-300 dark:border-white/10 dark:bg-[#111317] sm:p-8 lg:p-10">
+        <div className="dark-top-rim flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-[rgba(46,36,26,0.12)] bg-[#FAF5EC] p-5 transition-colors duration-300 dark:border-white/10 dark:bg-[#111317] sm:p-8 lg:p-10">
           <div className="flex flex-col">
             <div data-atlas-reveal className="flex flex-wrap items-center justify-between gap-2.5 will-change-transform">
-              <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#5C5852] uppercase dark:text-[#9C978E] md:text-[11px]">
+              <p className="font-mono text-[10px] font-medium tracking-[0.22em] text-[#61564A] uppercase dark:text-[#9C978E] md:text-[11px]">
                 3D Topographic Relief Map
               </p>
 
@@ -241,8 +241,8 @@ export function SpotAtlas() {
                   onClick={() => setRouteMode((v) => !v)}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
                     showJourneyRoute
-                      ? 'border-[#2D5A3D] bg-[#2D5A3D] text-[#F7F4EE] dark:border-[#4C8C64] dark:bg-[#4C8C64] dark:text-[#090A0C]'
-                      : 'border-black/10 bg-[#EFEAE0] text-[#141413] hover:border-black/25 dark:border-white/12 dark:bg-[#181B21] dark:text-[#F2EFE9] dark:hover:border-white/30'
+                      ? 'border-[#2D5A3D] bg-[#2D5A3D] text-[#FAF5EC] dark:border-[#4C8C64] dark:bg-[#4C8C64] dark:text-[#090A0C]'
+                      : 'border-[rgba(46,36,26,0.12)] bg-[#EAE0D0] text-[#1E1915] hover:border-[rgba(46,36,26,0.24)] hover:bg-[#E2D6C3] dark:border-white/12 dark:bg-[#181B21] dark:text-[#F2EFE9] dark:hover:border-white/30'
                   }`}
                 >
                   <Route className="h-3 w-3" strokeWidth={1.25} />
@@ -253,7 +253,7 @@ export function SpotAtlas() {
               )}
             </div>
 
-            <div data-atlas-rule aria-hidden="true" className="mt-4 h-px w-full origin-left bg-black/10 dark:bg-white/10" />
+            <div data-atlas-rule aria-hidden="true" className="mt-4 h-px w-full origin-left bg-[rgba(46,36,26,0.12)] dark:bg-white/10" />
 
             <div
               data-atlas-title-mask
@@ -262,16 +262,16 @@ export function SpotAtlas() {
               <h2
                 id="atlas-title"
                 data-atlas-title-inner
-                className="font-display leading-[1.14] font-bold tracking-[-0.025em] text-[#141413] will-change-transform dark:text-[#F2EFE9]"
+                className="font-display leading-[1.14] font-bold tracking-[-0.025em] text-[#1E1915] will-change-transform dark:text-[#F2EFE9]"
                 style={{ fontSize: 'clamp(2.5rem, 5vw, 5rem)' }}
               >
                 Coordinate{' '}
-                <span className="font-serif text-[1.1em] font-normal italic text-[#5C5852] dark:text-[#9C978E]">Atlas</span>
+                <span className="font-serif text-[1.1em] font-normal italic text-[#61564A] dark:text-[#9C978E]">Atlas</span>
               </h2>
             </div>
             <p
               data-atlas-reveal
-              className="mt-3 max-w-md text-sm leading-relaxed text-[#5C5852] will-change-transform dark:text-[#9C978E]"
+              className="mt-3 max-w-md text-sm leading-relaxed text-[#61564A] will-change-transform dark:text-[#9C978E]"
             >
               All 48 destinations plotted on the sculpted terrain of Bangladesh — rising across the Chattogram Hill
               Tracts and Sylhet valleys before tapering south to the delta.
@@ -291,8 +291,8 @@ export function SpotAtlas() {
                 onClick={() => handleSelectCategory(null)}
                 className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
                   category === null
-                    ? 'border-[#141413] bg-[#141413] text-[#F7F4EE] dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#090A0C]'
-                    : 'border-black/10 bg-[#EFEAE0] text-[#141413] hover:border-black/25 dark:border-white/10 dark:bg-[#181B21] dark:text-[#F2EFE9] dark:hover:border-white/25'
+                    ? 'border-[#1E1915] bg-[#1E1915] text-[#FAF5EC] dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#090A0C]'
+                    : 'border-[rgba(46,36,26,0.12)] bg-[#EAE0D0] text-[#1E1915] hover:border-[rgba(46,36,26,0.24)] hover:bg-[#E2D6C3] dark:border-white/10 dark:bg-[#181B21] dark:text-[#F2EFE9] dark:hover:border-white/25'
                 }`}
               >
                 <span>All</span>
@@ -314,8 +314,8 @@ export function SpotAtlas() {
                     onClick={() => handleSelectCategory(on ? null : chapter.category)}
                     className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition-colors duration-200 active:scale-95 ${
                       on
-                        ? 'border-[#141413] bg-[#141413] text-[#F7F4EE] dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#090A0C]'
-                        : 'border-black/10 bg-[#EFEAE0] text-[#141413] hover:border-black/25 dark:border-white/10 dark:bg-[#181B21] dark:text-[#F2EFE9] dark:hover:border-white/25'
+                        ? 'border-[#1E1915] bg-[#1E1915] text-[#FAF5EC] dark:border-[#F2EFE9] dark:bg-[#F2EFE9] dark:text-[#090A0C]'
+                        : 'border-[rgba(46,36,26,0.12)] bg-[#EAE0D0] text-[#1E1915] hover:border-[rgba(46,36,26,0.24)] hover:bg-[#E2D6C3] dark:border-white/10 dark:bg-[#181B21] dark:text-[#F2EFE9] dark:hover:border-white/25'
                     }`}
                   >
                     <span
@@ -339,7 +339,7 @@ export function SpotAtlas() {
               <div
                 ref={previewCardRef}
                 data-atlas-preview
-                className="overflow-hidden rounded-xl border border-black/10 bg-[#EFEAE0] transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#181B21]"
+                className="overflow-hidden rounded-xl border border-[rgba(46,36,26,0.12)] bg-[#FAF5EC] transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#181B21]"
               >
                 <div className="relative">
                   <SmartImage
@@ -363,10 +363,10 @@ export function SpotAtlas() {
                 </div>
                 <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:p-5">
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] font-medium tracking-[0.2em] text-[#5C5852] uppercase dark:text-[#9C978E]">
+                    <p className="font-mono text-[10px] font-medium tracking-[0.2em] text-[#61564A] uppercase dark:text-[#9C978E]">
                       {chapterByCategory[focus.category]?.number} · {focus.category}
                     </p>
-                    <p className="mt-1 truncate font-display text-xl font-bold text-[#141413] dark:text-[#F2EFE9] sm:text-2xl">
+                    <p className="mt-1 truncate font-display text-xl font-bold text-[#1E1915] dark:text-[#F2EFE9] sm:text-2xl">
                       {focus.name}
                     </p>
                   </div>
@@ -380,7 +380,7 @@ export function SpotAtlas() {
                       type="button"
                       data-cursor="magnetic"
                       onClick={() => openSpot(focus.id)}
-                      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#141413] px-4 text-xs font-semibold text-[#F7F4EE] transition-colors duration-200 hover:bg-neutral-800 active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C] dark:hover:bg-white"
+                      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#1E1915] px-4 text-xs font-semibold text-[#FAF5EC] transition-colors duration-200 hover:bg-[#312922] active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C] dark:hover:bg-white"
                     >
                       <span>Open</span>
                       <ArrowUpRight className="h-4 w-4" strokeWidth={1.25} />
@@ -390,24 +390,24 @@ export function SpotAtlas() {
                 {/* [Graphic #17] Swiss 3-column hairline telemetry strip */}
                 <div
                   data-atlas-spec-strip
-                  className="grid grid-cols-3 divide-x divide-black/10 border-t border-black/10 bg-white/75 px-4 py-2.5 font-mono tabular-nums dark:divide-white/10 dark:border-white/10 dark:bg-[#111317]/70"
+                  className="grid grid-cols-3 divide-x divide-[rgba(46,36,26,0.12)] border-t border-[rgba(46,36,26,0.12)] bg-[#EAE0D0]/65 px-4 py-2.5 font-mono tabular-nums dark:divide-white/10 dark:border-white/10 dark:bg-[#111317]/70"
                 >
                   <div className="min-w-0 pr-2.5">
-                    <p className="text-[9.5px] tracking-[0.16em] text-[#5C5852] uppercase dark:text-[#9C978E]">Division</p>
-                    <p className="mt-0.5 truncate text-[11px] font-medium text-[#141413] dark:text-[#F2EFE9]">{focus.division}</p>
+                    <p className="text-[9.5px] tracking-[0.16em] text-[#61564A] uppercase dark:text-[#9C978E]">Division</p>
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-[#1E1915] dark:text-[#F2EFE9]">{focus.division}</p>
                   </div>
                   <div className="min-w-0 px-2.5">
-                    <p className="flex items-center gap-1 text-[9.5px] tracking-[0.16em] text-[#5C5852] uppercase dark:text-[#9C978E]">
+                    <p className="flex items-center gap-1 text-[9.5px] tracking-[0.16em] text-[#61564A] uppercase dark:text-[#9C978E]">
                       <Crosshair className="h-2.5 w-2.5 shrink-0" strokeWidth={1.25} />
                       <span>Coords</span>
                     </p>
-                    <p ref={coordTextRef} className="mt-0.5 truncate text-[11px] font-medium text-[#141413] dark:text-[#F2EFE9]">
+                    <p ref={coordTextRef} className="mt-0.5 truncate text-[11px] font-medium text-[#1E1915] dark:text-[#F2EFE9]">
                       {formatCoordinates(focus.coordinates)}
                     </p>
                   </div>
                   <div className="min-w-0 pl-2.5">
-                    <p className="text-[9.5px] tracking-[0.16em] text-[#5C5852] uppercase dark:text-[#9C978E]">District</p>
-                    <p className="mt-0.5 truncate text-[11px] font-medium text-[#141413] dark:text-[#F2EFE9]">{focus.district}</p>
+                    <p className="text-[9.5px] tracking-[0.16em] text-[#61564A] uppercase dark:text-[#9C978E]">District</p>
+                    <p className="mt-0.5 truncate text-[11px] font-medium text-[#1E1915] dark:text-[#F2EFE9]">{focus.district}</p>
                   </div>
                 </div>
               </div>
@@ -418,10 +418,10 @@ export function SpotAtlas() {
         {/* Right unified 3D Topographic Relief Map of Bangladesh (theme-aware Light & Dark) */}
         <div className="relative min-w-0 lg:h-full">
           {/* [Micro-Craft #8] Print-press corner crop marks framing the 3D relief map */}
-          <CropMarks className="text-[#141413] dark:text-[#F2EFE9]" />
+          <CropMarks className="text-[#1E1915] dark:text-[#F2EFE9]" />
           <div
             data-atlas-map-stage
-            className="dark-top-rim relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-black/10 bg-[#EFEAE0] p-2 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#090A0C] sm:h-[580px] sm:p-3 lg:h-full lg:min-h-[680px]"
+            className="dark-top-rim relative h-[480px] min-w-0 overflow-hidden rounded-2xl border border-[rgba(46,36,26,0.12)] bg-[#EFE7D9] p-2 transition-colors duration-300 will-change-transform dark:border-white/10 dark:bg-[#090A0C] sm:h-[580px] sm:p-3 lg:h-full lg:min-h-[680px]"
           >
             <SectionErrorBoundary
               title="3D Relief Map unavailable"
@@ -429,7 +429,7 @@ export function SpotAtlas() {
             >
               <Suspense
                 fallback={
-                  <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#EFEAE0] font-mono text-xs text-[#5C5852] dark:bg-[#090A0C] dark:text-[#9C978E]">
+                  <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#EFE7D9] font-mono text-xs text-[#61564A] dark:bg-[#090A0C] dark:text-[#9C978E]">
                     Sculpting 3D relief map…
                   </div>
                 }

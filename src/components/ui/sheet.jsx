@@ -66,7 +66,7 @@ export function SheetContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             aria-label="Close sheet"
-            className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-canvas dark:border-white/10 dark:bg-[#111113] dark:text-stone-100"
+            className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-[#EAE0D0] text-ink transition-colors hover:bg-[#E2D6C3] dark:border-white/10 dark:bg-[#111113] dark:text-stone-100"
           >
             <X className="h-4 w-4" strokeWidth={1.25} />
           </DialogPrimitive.Close>

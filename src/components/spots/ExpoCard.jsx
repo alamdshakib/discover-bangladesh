@@ -25,7 +25,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
     <article
       data-expo-card
       data-flip-id={spot.id}
-      className={`dark-top-rim cv-card-item editorial-focus-item group relative isolate overflow-hidden rounded-xl border border-black/10 bg-ink text-white dark:border-white/10 ${tileClass}`}
+      className={`dark-top-rim cv-card-item editorial-focus-item group relative isolate overflow-hidden rounded-xl border border-hairline-editorial bg-ink text-white dark:border-white/10 ${tileClass}`}
     >
       <button
         type="button"
@@ -57,7 +57,7 @@ export const ExpoCard = memo(function ExpoCard({ spot, tileClass, onOpen }) {
         {/* Quiet ↗ affordance on hover */}
         <span
           ref={actionIconRef}
-          className="absolute top-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-lg bg-[#F7F4EE] text-[#141413] opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:top-3 sm:right-3"
+          className="absolute top-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF5EC] text-[#1E1915] opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:top-3 sm:right-3"
         >
           <ArrowUpRight
             className="h-4 w-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

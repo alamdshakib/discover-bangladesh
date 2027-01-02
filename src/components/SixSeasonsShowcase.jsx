@@ -542,7 +542,7 @@ export function SixSeasonsShowcase() {
       ref={sectionRef}
       data-six-seasons
       aria-labelledby="six-seasons-heading"
-      className="relative w-full overflow-x-clip border-y border-hairline-editorial bg-[#EFEAE0] py-24 text-ink transition-colors duration-300 dark:bg-[#111317] dark:text-[#F2EFE9] lg:py-32"
+      className="relative w-full overflow-x-clip border-y border-hairline-editorial bg-[#F4EDE2] py-24 text-ink transition-colors duration-300 dark:bg-[#111317] dark:text-[#F2EFE9] lg:py-32"
     >
       <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
         {/* Swiss Asymmetric Editorial Header */}
@@ -613,8 +613,8 @@ export function SixSeasonsShowcase() {
                 onClick={() => selectSeason(idx)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'border-ink bg-ink text-[#FAF9F6] dark:border-stone-100 dark:bg-stone-100 dark:text-[#0A0A0B]'
-                    : 'border-line bg-white text-ink-soft hover:border-haze hover:text-ink dark:border-white/[0.1] dark:bg-[#111113] dark:text-zinc-300'
+                    ? 'border-ink bg-ink text-[#FAF5EC] dark:border-stone-100 dark:bg-stone-100 dark:text-[#0A0A0B]'
+                    : 'border-line bg-[#FAF5EC] text-ink-soft hover:border-haze hover:bg-[#EAE0D0] hover:text-ink dark:border-white/[0.1] dark:bg-[#111113] dark:text-zinc-300'
                 }`}
               >
                 <span className="font-mono text-[10px] opacity-70 tabular-nums">{season.number}</span>
@@ -667,8 +667,8 @@ export function SixSeasonsShowcase() {
                     onFocus={() => selectSeason(idx)}
                     className={`editorial-focus-item group flex w-full items-center justify-between gap-4 rounded-lg border-b border-line py-4 pr-3 pl-5 text-left transition-colors duration-200 dark:border-white/[0.09] ${
                       isActive
-                        ? 'bg-neutral-100/75 text-ink dark:bg-white/[0.04] dark:text-stone-50'
-                        : 'text-ink-soft hover:bg-neutral-100/40 hover:text-ink dark:text-zinc-400 dark:hover:bg-white/[0.02] dark:hover:text-stone-200'
+                        ? 'bg-[#EAE0D0]/85 text-ink dark:bg-white/[0.04] dark:text-stone-50'
+                        : 'text-ink-soft hover:bg-[#EAE0D0]/45 hover:text-ink dark:text-zinc-400 dark:hover:bg-white/[0.02] dark:hover:text-stone-200'
                     }`}
                   >
                     <span className="flex min-w-0 items-baseline gap-3.5">
@@ -775,7 +775,7 @@ export function SixSeasonsShowcase() {
                 <div
                   data-season-diptych
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-4 bottom-4 z-30 hidden aspect-[4/3] w-28 overflow-hidden rounded-xl border-4 border-[#EFEAE0] bg-[#090A0C] dark:border-[#111317] sm:block md:w-36"
+                  className="pointer-events-none absolute right-4 bottom-4 z-30 hidden aspect-[4/3] w-28 overflow-hidden rounded-xl border-4 border-[#F4EDE2] bg-[#090A0C] dark:border-[#111317] sm:block md:w-36"
                 >
                   <img
                     src={getImageSrc(
@@ -820,7 +820,7 @@ export function SixSeasonsShowcase() {
                     data-season-spot-chip={spot.id}
                     data-cursor="magnetic"
                     onClick={() => openSpot(spot.id)}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-neutral-50 active:scale-[0.98] dark:border-white/[0.12] dark:bg-[#111113] dark:text-stone-100 dark:hover:border-white/35 dark:hover:bg-white/[0.06]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-line bg-[#FAF5EC] px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-[#EAE0D0] active:scale-[0.98] dark:border-white/[0.12] dark:bg-[#111113] dark:text-stone-100 dark:hover:border-white/35 dark:hover:bg-white/[0.06]"
                   >
                     <span>{spot.name}</span>
                     <ArrowUpRight className="h-3.5 w-3.5 text-mist dark:text-zinc-400" strokeWidth={1.25} />

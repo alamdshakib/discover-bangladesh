@@ -150,7 +150,7 @@ export const KineticMarquee = memo(function KineticMarquee({
       ref={wrapperRef}
       data-kinetic-marquee
       aria-label="Bangladesh editorial highlights"
-      className={`relative my-10 overflow-hidden border-y border-line/90 bg-white/92 py-3.5 transition-colors duration-300 dark:border-white/10 dark:bg-[#111113]/92 sm:my-14 sm:py-4 ${className}`}
+      className={`relative my-10 overflow-hidden border-y border-line/90 bg-[#FAF5EC]/92 py-3.5 transition-colors duration-300 dark:border-white/10 dark:bg-[#111113]/92 sm:my-14 sm:py-4 ${className}`}
     >
       {/* Left & right atmospheric edge fades */}
       <div

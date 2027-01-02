@@ -27,7 +27,7 @@ export function ExpoSwitch({ value, checked, onChange, className = '' }) {
       role="radiogroup"
       aria-label="Destination view mode"
       data-navbar-view-toggle
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-neutral-200/85 bg-white/85 p-0.5 transition-colors duration-300 dark:border-white/[0.1] dark:bg-white/[0.05] sm:p-1 ${className}`}
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-line bg-[#EAE0D0] p-0.5 transition-colors duration-300 dark:border-white/[0.1] dark:bg-white/[0.05] sm:p-1 ${className}`}
     >
       {VIEW_MODES.map(({ key, label, icon: Icon }) => {
         const selected = currentMode === key;
@@ -44,7 +44,7 @@ export function ExpoSwitch({ value, checked, onChange, className = '' }) {
             onClick={() => handleSelect(key)}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 active:scale-95 sm:px-2.5 lg:px-3 lg:text-xs ${
               selected
-                ? 'bg-ink text-[#FAF9F6] dark:bg-stone-100 dark:text-[#0A0A0B]'
+                ? 'bg-ink text-[#FAF5EC] dark:bg-stone-100 dark:text-[#0A0A0B]'
                 : 'text-ink-soft hover:text-ink dark:text-zinc-400 dark:hover:text-stone-100'
             }`}
           >

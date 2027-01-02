@@ -35,13 +35,13 @@ function SmartImageInner({
   return (
     <div
       data-smart-image-status={status}
-      className={`relative overflow-hidden bg-[#EFEAE0] dark:bg-[#14161B] ${className}`}
+      className={`relative overflow-hidden bg-[#EAE0D0] dark:bg-[#14161B] ${className}`}
     >
       {status === 'error' ? (
         <div
           role="img"
           aria-label={alt}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#EFEAE0] text-ink-soft dark:bg-[#14161B] dark:text-slate-300"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#EAE0D0] text-ink-soft dark:bg-[#14161B] dark:text-slate-300"
         >
           <ImageOff className="h-6 w-6" strokeWidth={1.5} />
           <span className="text-[11px] font-medium tracking-wide uppercase">Photo unavailable</span>

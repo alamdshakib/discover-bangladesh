@@ -404,7 +404,7 @@ function CommandPaletteDialog({ onClose }) {
         aria-modal="true"
         aria-labelledby={labelId}
         data-lenis-prevent
-        className="modal-starting-enter relative z-10 flex max-h-[78svh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-hairline-editorial bg-[#FAF9F6] shadow-[0_28px_80px_-24px_rgba(17,17,17,0.45)] dark:bg-[#111113] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)]"
+        className="modal-starting-enter relative z-10 flex max-h-[78svh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-hairline-editorial bg-[#FAF5EC] shadow-[0_28px_80px_-24px_rgba(46,36,26,0.35)] dark:bg-[#111113] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)]"
       >
         <span id={labelId} className="sr-only">
           Spotlight Command Palette
@@ -437,7 +437,7 @@ function CommandPaletteDialog({ onClose }) {
                   data-cmd-close
                   onClick={requestClose}
                   aria-label="Close Spotlight Command Palette"
-                  className="rounded-md border border-line bg-white px-2 py-1 font-mono text-[10px] font-medium text-mist transition-colors hover:border-haze hover:text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:text-white"
+                  className="rounded-md border border-line bg-[#EAE0D0] px-2 py-1 font-mono text-[10px] font-medium text-mist transition-colors hover:border-haze hover:bg-[#E2D6C3] hover:text-ink dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:hover:text-white"
                 >
                   ESC
                 </button>
@@ -470,7 +470,7 @@ function CommandPaletteDialog({ onClose }) {
                           className="group py-2.5"
                         >
                           <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors group-data-[selected=true]:border-white/20 group-data-[selected=true]:bg-white/15 group-data-[selected=true]:text-inherit dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-200 dark:group-data-[selected=true]:border-black/15 dark:group-data-[selected=true]:bg-black/10">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-[#EAE0D0] text-ink transition-colors group-data-[selected=true]:border-white/20 group-data-[selected=true]:bg-white/15 group-data-[selected=true]:text-inherit dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-200 dark:group-data-[selected=true]:border-black/15 dark:group-data-[selected=true]:bg-black/10">
                               <Icon className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
                             </span>
                             <div className="min-w-0">
@@ -481,7 +481,7 @@ function CommandPaletteDialog({ onClose }) {
 
                           <div className="flex shrink-0 items-center gap-2">
                             {item.badge && (
-                              <span className="rounded-md border border-line bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-mist group-data-[selected=true]:border-current/25 group-data-[selected=true]:bg-transparent group-data-[selected=true]:text-inherit dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300">
+                              <span className="rounded-md border border-line bg-[#EAE0D0] px-2 py-0.5 font-mono text-[10px] font-medium text-mist group-data-[selected=true]:border-current/25 group-data-[selected=true]:bg-transparent group-data-[selected=true]:text-inherit dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300">
                                 {item.badge}
                               </span>
                             )}
@@ -517,7 +517,7 @@ function CommandPaletteDialog({ onClose }) {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <p className="truncate text-sm font-semibold">{spot.name}</p>
-                              <span className="shrink-0 rounded-md border border-line bg-white px-1.5 py-0.5 text-[10px] font-medium text-ink-soft group-data-[selected=true]:border-current/25 group-data-[selected=true]:bg-transparent group-data-[selected=true]:text-inherit dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300">
+                              <span className="shrink-0 rounded-md border border-line bg-[#EAE0D0] px-1.5 py-0.5 text-[10px] font-medium text-ink-soft group-data-[selected=true]:border-current/25 group-data-[selected=true]:bg-transparent group-data-[selected=true]:text-inherit dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300">
                                 {spot.category}
                               </span>
                             </div>
@@ -532,7 +532,7 @@ function CommandPaletteDialog({ onClose }) {
                             <LiveWeatherPill
                               spot={spot}
                               variant="expo"
-                              className="!border-line !bg-white !text-ink group-data-[selected=true]:!border-current/25 group-data-[selected=true]:!bg-transparent group-data-[selected=true]:!text-inherit dark:!border-white/10 dark:!bg-white/[0.08] dark:!text-stone-100"
+                              className="!border-line !bg-[#EAE0D0] !text-ink group-data-[selected=true]:!border-current/25 group-data-[selected=true]:!bg-transparent group-data-[selected=true]:!text-inherit dark:!border-white/10 dark:!bg-white/[0.08] dark:!text-stone-100"
                             />
                           </span>
                           <CornerDownLeft
@@ -550,22 +550,22 @@ function CommandPaletteDialog({ onClose }) {
           </CommandList>
 
           {/* Bottom Keyboard Legend Footer */}
-          <div className="flex shrink-0 items-center justify-between border-t border-line bg-white/70 px-4 py-2.5 text-[11px] text-mist sm:px-5 dark:border-white/[0.08] dark:bg-white/[0.02]">
+          <div className="flex shrink-0 items-center justify-between border-t border-line bg-[#EAE0D0]/55 px-4 py-2.5 text-[11px] text-mist sm:px-5 dark:border-white/[0.08] dark:bg-white/[0.02]">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1">
-                <kbd className="rounded border border-line bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                <kbd className="rounded border border-line bg-[#FAF5EC] px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                   ↑↓
                 </kbd>
                 <span>Navigate</span>
               </span>
               <span className="inline-flex items-center gap-1">
-                <kbd className="rounded border border-line bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                <kbd className="rounded border border-line bg-[#FAF5EC] px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                   ↵
                 </kbd>
                 <span>Select</span>
               </span>
               <span className="hidden items-center gap-1 sm:inline-flex">
-                <kbd className="rounded border border-line bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                <kbd className="rounded border border-line bg-[#FAF5EC] px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                   ESC
                 </kbd>
                 <span>Close</span>

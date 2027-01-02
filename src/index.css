@@ -10,16 +10,16 @@
 }
 
 @theme {
-  /* Bengal Archival Light (Handmade Muslin & Ink) & Dark (Obsidian River-Slate & Ivory) */
-  --color-canvas: #f7f4ee;
-  --color-ink: #141413;
-  --color-ink-soft: #5c5852;
-  --color-mist: #5c5852;
-  --color-haze: rgb(20 20 19 / 0.2);
-  --color-line: rgb(20 20 19 / 0.11);
-  --color-card: #efeae0;
-  /* [Graphic #9] Calibrated Light surface step */
-  --color-surface-step: #e6dfd3;
+  /* Heritage Cream / Archival Parchment Light & Obsidian River-Slate Dark */
+  --color-canvas: #f4ede2;
+  --color-ink: #1e1915;
+  --color-ink-soft: #61564a;
+  --color-mist: #61564a;
+  --color-haze: rgb(46 36 26 / 0.24);
+  --color-line: rgb(46 36 26 / 0.12);
+  --color-card: #faf5ec;
+  /* [Graphic #9] Calibrated Light surface step (Warm Sandstone Cream) */
+  --color-surface-step: #eae0d0;
   --color-midnight: #090a0c;
   --color-midnight-card: #111317;
   --color-midnight-ocean: #090a0c;
@@ -103,24 +103,11 @@ html.theme-transitioning *::after {
     text-rendering: optimizeLegibility;
     /* [Micro-Craft #14] Minimal scrollbar (Firefox) */
     scrollbar-width: thin;
-    scrollbar-color: rgba(20, 20, 19, 0.24) transparent;
+    scrollbar-color: rgba(46, 36, 26, 0.25) transparent;
     transition: background-color 900ms ease, color 300ms ease;
   }
 
-  /* Scroll-Driven Ambient Canvas Mood Tinting (pure CSS, zero lag) */
-  html[data-chapter="hills"] {
-    --color-canvas: #f3f5f0;
-  }
-  html[data-chapter="sea"] {
-    --color-canvas: #f1f5f7;
-  }
-  html[data-chapter="forest"] {
-    --color-canvas: #f1f4f1;
-  }
-  html[data-chapter="heritage"] {
-    --color-canvas: #f7f2ec;
-  }
-
+  /* Scroll-Driven Ambient Canvas Mood Tinting (Dark Mode only; Light Mode stays unified #F4EDE2) */
   html.dark[data-chapter="hills"] {
     --color-canvas: #080c0a;
   }
@@ -171,8 +158,8 @@ html.theme-transitioning *::after {
 
   /* [Micro-Craft #14] Branded text selection */
   ::selection {
-    background-color: #141413;
-    color: #f7f4ee;
+    background-color: #1e1915;
+    color: #faf5ec;
   }
 
   html.dark ::selection {
@@ -191,12 +178,12 @@ html.theme-transitioning *::after {
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: rgba(20, 20, 19, 0.24);
+    background-color: rgba(46, 36, 26, 0.25);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(20, 20, 19, 0.44);
+    background-color: rgba(46, 36, 26, 0.45);
   }
 
   html.dark ::-webkit-scrollbar-thumb {
@@ -213,7 +200,7 @@ html.theme-transitioning *::after {
   }
 
   :focus-visible {
-    outline: 2px solid color-mix(in oklab, #141413 72%, transparent);
+    outline: 2px solid color-mix(in oklab, #1e1915 72%, transparent);
     outline-offset: 2px;
   }
 
@@ -238,7 +225,7 @@ html.theme-transitioning *::after {
 }
 
 @utility glass {
-  background-color: rgb(247 244 238 / 0.94);
+  background-color: rgb(250 245 236 / 0.92);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -266,7 +253,7 @@ html.theme-transitioning *::after {
 
 /* Editorial hairlines across Light & Dark palettes */
 :root {
-  --hairline-editorial: rgba(20, 20, 19, 0.11);
+  --hairline-editorial: rgba(46, 36, 26, 0.12);
 }
 
 html.dark {

@@ -100,7 +100,7 @@ export function GoldenHourArc({ spot, className = '' }) {
       ref={cardRef}
       data-detail-stagger
       data-golden-hour-arc
-      className={`dark-top-rim rounded-2xl border border-line bg-white p-4 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111317] sm:p-5 ${className}`}
+      className={`dark-top-rim rounded-2xl border border-line bg-[#EAE0D0]/65 p-4 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111317] sm:p-5 ${className}`}
     >
       {/* Header Row: Title + Live Golden Hour Status & Phase Pill */}
       <div className="flex flex-wrap items-center justify-between gap-2">

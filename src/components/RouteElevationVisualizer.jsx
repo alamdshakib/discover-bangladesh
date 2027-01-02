@@ -189,7 +189,7 @@ export function RouteElevationVisualizer({ spots, totalKm, onSelectSpot, onVisua
     <div
       ref={containerRef}
       data-route-elevation-visualizer
-      className="mb-4 overflow-hidden rounded-2xl border border-line bg-white dark:border-white/[0.1] dark:bg-[#111113]"
+      className="mb-4 overflow-hidden rounded-2xl border border-line bg-[#EAE0D0]/65 dark:border-white/[0.1] dark:bg-[#111113]"
     >
       {/* 1. Cartographic D3 SVG Route Map (clickable to jump to 3D Relief Map) */}
       <div
@@ -272,14 +272,14 @@ export function RouteElevationVisualizer({ spots, totalKm, onSelectSpot, onVisua
                 cx={wp.x}
                 cy={wp.y}
                 r="7.5"
-                className="fill-ink stroke-[#FAF9F6] dark:fill-stone-100 dark:stroke-[#111113]"
+                className="fill-ink stroke-[#FAF5EC] dark:fill-stone-100 dark:stroke-[#111113]"
                 strokeWidth="1.5"
               />
               <text
                 x={wp.x}
                 y={wp.y + 3}
                 textAnchor="middle"
-                className="fill-[#FAF9F6] font-mono text-[8px] font-bold tabular-nums dark:fill-[#0A0A0B]"
+                className="fill-[#FAF5EC] font-mono text-[8px] font-bold tabular-nums dark:fill-[#0A0A0B]"
               >
                 {String(wp.index).padStart(2, '0')}
               </text>
@@ -344,7 +344,7 @@ export function RouteElevationVisualizer({ spots, totalKm, onSelectSpot, onVisua
                 cx={pt.x}
                 cy={pt.y}
                 r="3.2"
-                className="fill-ink stroke-[#FAF9F6] dark:fill-stone-100 dark:stroke-[#111113]"
+                className="fill-ink stroke-[#FAF5EC] dark:fill-stone-100 dark:stroke-[#111113]"
                 strokeWidth="1.5"
               />
               <text

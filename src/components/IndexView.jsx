@@ -329,7 +329,7 @@ export function IndexView({
                     className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 active:scale-95 ${
                       selected
                         ? 'border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-[#0A0A0B]'
-                        : 'border-line bg-white text-ink-soft hover:border-haze hover:text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/25 dark:hover:text-white'
+                        : 'border-line bg-[#EAE0D0] text-ink-soft hover:border-haze hover:bg-[#E2D6C3] hover:text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/25 dark:hover:text-white'
                     }`}
                   >
                     <span>{cat}</span>
@@ -501,7 +501,7 @@ export function IndexView({
                       />
                       <span
                         aria-hidden="true"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-canvas text-ink transition-colors duration-200 group-hover:border-ink group-hover:bg-ink group-hover:text-[#FAF9F6] dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-200 dark:group-hover:border-stone-100 dark:group-hover:bg-stone-100 dark:group-hover:text-[#0A0A0B]"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-canvas text-ink transition-colors duration-200 group-hover:border-ink group-hover:bg-ink group-hover:text-[#FAF5EC] dark:border-white/10 dark:bg-white/[0.06] dark:text-stone-200 dark:group-hover:border-stone-100 dark:group-hover:bg-stone-100 dark:group-hover:text-[#0A0A0B]"
                       >
                         <ArrowUpRight
                           className="h-4 w-4 transition-transform duration-200 group-hover:rotate-45"

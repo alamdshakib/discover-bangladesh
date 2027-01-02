@@ -113,7 +113,7 @@ export const SpotCard = memo(function SpotCard({
     <div data-spot-card-wrap className={`cv-card-item ${SPAN_CLASS[span] ?? SPAN_CLASS[6]}`}>
       <article
         data-spot-card
-        className="dark-top-rim editorial-focus-item group relative flex h-full flex-col rounded-xl border border-black/10 bg-card dark:border-white/10 dark:bg-[#111317]"
+        className="dark-top-rim editorial-focus-item group relative flex h-full flex-col rounded-xl border border-hairline-editorial bg-card dark:border-white/10 dark:bg-[#111317]"
       >
         {/* [Micro-Craft #1] 100% unobstructed gallery-print photograph with chapter-tailored aspect ratio */}
         <div className={`relative w-full ${mediaAspectClass}`}>
@@ -123,7 +123,7 @@ export const SpotCard = memo(function SpotCard({
           <div
             data-card-shutter
             data-card-shutter-lead={isLead ? 'true' : undefined}
-            className="absolute inset-0 overflow-hidden rounded-t-xl bg-[#EFEAE0] dark:bg-[#14161B]"
+            className="absolute inset-0 overflow-hidden rounded-t-xl bg-[#EAE0D0] dark:bg-[#14161B]"
           >
             <button
               type="button"
@@ -301,7 +301,7 @@ export const SpotCard = memo(function SpotCard({
                   data-cursor="magnetic"
                   onClick={open}
                   aria-label={`Explore ${spot.name}`}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-[#F7F4EE] transition-colors duration-200 hover:opacity-85 active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-[#FAF5EC] transition-colors duration-200 hover:bg-[#312922] active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
                 >
                   <ArrowUpRight
                     className="h-4 w-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

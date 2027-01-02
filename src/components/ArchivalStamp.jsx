@@ -25,7 +25,7 @@ export function ArchivalStamp({ spot, className = '' }) {
   return (
     <div
       data-archival-stamp
-      className={`relative inline-flex flex-col border border-ink/25 bg-white/70 px-3 py-2 text-ink dark:border-white/25 dark:bg-white/[0.03] dark:text-stone-100 ${className}`}
+      className={`relative inline-flex flex-col border border-ink/25 bg-[#FAF5EC]/80 px-3 py-2 text-ink dark:border-white/25 dark:bg-white/[0.03] dark:text-stone-100 ${className}`}
     >
       {/* Inner hairline border */}
       <span

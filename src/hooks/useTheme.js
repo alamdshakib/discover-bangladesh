@@ -3,7 +3,7 @@ import { gsap, MEDIA } from '@animations';
 
 const STORAGE_KEY = 'discover-bd-theme';
 const DARK_THEME_COLOR = '#090A0C';
-const LIGHT_THEME_COLOR = '#F7F4EE';
+const LIGHT_THEME_COLOR = '#F4EDE2';
 
 const listeners = new Set();
 let mediaListenerAttached = false;

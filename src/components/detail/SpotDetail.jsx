@@ -123,7 +123,7 @@ function InfoCard({ icon: Icon, title, children, className = '' }) {
   return (
     <div
       data-detail-stagger
-      className={`dark-top-rim rounded-2xl border border-line bg-white p-4 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111317] sm:p-5 ${className}`}
+      className={`dark-top-rim rounded-2xl border border-line bg-[#EAE0D0]/65 p-4 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111317] sm:p-5 ${className}`}
     >
       <p className="flex items-center gap-2 text-xs font-medium text-ink-soft dark:text-zinc-400">
         <Icon className="h-3.5 w-3.5 text-ink dark:text-stone-200" strokeWidth={1.25} aria-hidden="true" />
@@ -293,7 +293,7 @@ function DossierBody({ spot, allSpots, titleId, onSelectSpot }) {
                 type="button"
                 data-create-poster-btn
                 onClick={() => openPosterStudio(spot.id)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-ink/40 active:scale-95 dark:border-white/12 dark:bg-[#181B21] dark:text-[#F2EFE9] dark:hover:border-white/30"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-[#EAE0D0] px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-ink/40 hover:bg-[#E2D6C3] active:scale-95 dark:border-white/12 dark:bg-[#181B21] dark:text-[#F2EFE9] dark:hover:border-white/30"
               >
                 <ImageIcon className="h-3.5 w-3.5" strokeWidth={1.25} aria-hidden="true" />
                 <span>Create Poster</span>
@@ -367,7 +367,7 @@ function DossierBody({ spot, allSpots, titleId, onSelectSpot }) {
         <div
           data-detail-stagger
           data-peak-season-bar
-          className="dark-top-rim mt-6 rounded-2xl border border-hairline-editorial bg-white p-4 dark:bg-[#111317] sm:p-5"
+          className="dark-top-rim mt-6 rounded-2xl border border-hairline-editorial bg-[#EAE0D0]/55 p-4 dark:bg-[#111317] sm:p-5"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="flex items-center gap-2 text-xs font-medium text-ink-soft dark:text-zinc-400">
@@ -540,7 +540,7 @@ function DossierBody({ spot, allSpots, titleId, onSelectSpot }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="magnetic"
-                className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-xs font-semibold text-[#F7F4EE] transition-colors hover:opacity-90 active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
+                className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-xs font-semibold text-[#FAF5EC] transition-colors hover:bg-[#312922] active:scale-95 dark:bg-[#F2EFE9] dark:text-[#090A0C]"
               >
                 Open in Google Maps
                 <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.25} />
@@ -778,7 +778,7 @@ function DetailDialog() {
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="dark-top-rim modal-starting-enter pointer-events-auto relative flex h-[94svh] w-full flex-col overflow-hidden rounded-t-2xl bg-[#FAF9F6] will-change-transform dark:border-t dark:border-white/[0.1] dark:bg-[#090A0C] dark:ring-1 dark:ring-inset dark:ring-white/10 lg:h-[min(90vh,900px)] lg:max-w-5xl lg:rounded-2xl lg:border lg:border-hairline-editorial"
+          className="dark-top-rim modal-starting-enter pointer-events-auto relative flex h-[94svh] w-full flex-col overflow-hidden rounded-t-2xl bg-[#FAF5EC] will-change-transform dark:border-t dark:border-white/[0.1] dark:bg-[#090A0C] dark:ring-1 dark:ring-inset dark:ring-white/10 lg:h-[min(90vh,900px)] lg:max-w-5xl lg:rounded-2xl lg:border lg:border-hairline-editorial"
         >
           <div
             onPointerDown={onDragStart}

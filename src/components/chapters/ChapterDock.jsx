@@ -113,7 +113,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
           aria-label="Chapter index"
           className={`glass pointer-events-auto max-w-full rounded-full border p-1.5 transition-[transform,background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
             pinned
-              ? 'scale-[0.97] border-white/90 bg-white/88 backdrop-blur-md dark:border-white/20 dark:bg-[#111113]/92'
+              ? 'scale-[0.97] border-line bg-[#FAF5EC]/92 backdrop-blur-md dark:border-white/20 dark:bg-[#111113]/92'
               : 'scale-100 border-white/70 shadow-[0_18px_40px_-22px_rgba(15,23,42,0.45)] dark:border-white/10 dark:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.8)]'
           }`}
           style={
@@ -209,7 +209,7 @@ export function ChapterDock({ chapters, counts, activeId, viewMode = 'editorial'
               type="button"
               data-cursor="magnetic"
               onClick={onTop}
-              className="relative z-10 flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-canvas active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15"
+              className="relative z-10 flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-line bg-[#EAE0D0] px-3 py-2 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-[#E2D6C3] active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15"
             >
               <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.25} />
               Top

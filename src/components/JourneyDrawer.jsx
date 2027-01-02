@@ -156,7 +156,7 @@ function JourneySheet({ open, onOpenChange }) {
             closingToMapRef.current = false;
           }
         }}
-        className="w-full max-w-md border-l border-line bg-[#FAF9F6] p-0 dark:border-white/[0.09] dark:bg-[#0A0A0B] sm:max-w-[500px]"
+        className="w-full max-w-md border-l border-line bg-[#FAF5EC] p-0 dark:border-white/[0.09] dark:bg-[#0A0A0B] sm:max-w-[500px]"
       >
         {/* Sheet Header */}
         <SheetHeader
@@ -185,7 +185,7 @@ function JourneySheet({ open, onOpenChange }) {
                 data-cursor="magnetic"
                 onClick={clearJourney}
                 aria-label="Clear all stops"
-                className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-xs font-medium text-ink-soft transition-colors hover:border-bd-red/40 hover:text-bd-red active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-[#EAE0D0] px-2.5 text-xs font-medium text-ink-soft transition-colors hover:border-bd-red/40 hover:bg-[#E2D6C3] hover:text-bd-red active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-300"
               >
                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.85} />
                 Clear
@@ -197,7 +197,7 @@ function JourneySheet({ open, onOpenChange }) {
               data-cursor="magnetic"
               onClick={() => onOpenChange(false)}
               aria-label="Close My Journey drawer"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-canvas active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-stone-100"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-[#EAE0D0] text-ink transition-colors hover:bg-[#E2D6C3] active:scale-95 dark:border-white/10 dark:bg-[#111113] dark:text-stone-100"
             >
               <X className="h-4 w-4" strokeWidth={2} />
             </button>
@@ -212,7 +212,7 @@ function JourneySheet({ open, onOpenChange }) {
         >
           {stopCount === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-white text-mist dark:border-white/10 dark:bg-[#111113]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-[#EAE0D0] text-mist dark:border-white/10 dark:bg-[#111113]">
                 <Route className="h-5 w-5" strokeWidth={1.75} />
               </div>
               <p className="mt-4 font-display text-lg font-semibold text-ink dark:text-stone-100">No stops added yet</p>
@@ -226,7 +226,7 @@ function JourneySheet({ open, onOpenChange }) {
                     type="button"
                     data-journey-sample-tour
                     onClick={() => addManyToJourney(['sajek-valley', 'coxs-bazar'])}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink px-4 text-xs font-semibold text-[#FAF9F6] transition-colors hover:bg-neutral-800 active:scale-[0.98] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
+                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-ink px-4 text-xs font-semibold text-[#FAF5EC] transition-colors hover:bg-[#312922] active:scale-[0.98] dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
                   >
                     <Route className="h-3.5 w-3.5" strokeWidth={1.9} />
                     <span>Load Sample Route (Sajek + Cox&apos;s Bazar)</span>
@@ -255,9 +255,9 @@ function JourneySheet({ open, onOpenChange }) {
                   <Fragment key={spot.id}>
                     <li
                       data-journey-stop-item={spot.id}
-                      className="flex items-center gap-3 rounded-xl border border-line bg-white p-2.5 pr-3 transition-colors dark:border-white/[0.09] dark:bg-[#111113]"
+                      className="flex items-center gap-3 rounded-xl border border-line bg-[#EAE0D0]/65 p-2.5 pr-3 transition-colors dark:border-white/[0.09] dark:bg-[#111113]"
                     >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ink font-mono text-xs font-semibold text-[#FAF9F6] tabular-nums dark:bg-stone-100 dark:text-[#0A0A0B]">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-ink font-mono text-xs font-semibold text-[#FAF5EC] tabular-nums dark:bg-stone-100 dark:text-[#0A0A0B]">
                         {idx + 1}
                       </span>
 
@@ -323,7 +323,7 @@ function JourneySheet({ open, onOpenChange }) {
                         <span className="h-5 w-px bg-line dark:bg-white/15" aria-hidden="true" />
                         <span
                           data-journey-leg-km={idx}
-                          className="inline-flex items-center gap-1 rounded-md border border-line bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-bd-green tabular-nums dark:border-white/10 dark:bg-[#111113] dark:text-emerald-400"
+                          className="inline-flex items-center gap-1 rounded-md border border-line bg-[#FAF5EC] px-2 py-0.5 font-mono text-[11px] font-medium text-bd-green tabular-nums dark:border-white/10 dark:bg-[#111113] dark:text-emerald-400"
                         >
                           <Route className="h-3 w-3" strokeWidth={1.85} aria-hidden="true" />
                           {legKm} km
@@ -342,7 +342,7 @@ function JourneySheet({ open, onOpenChange }) {
         {stopCount > 0 && (
           <SheetFooter
             data-journey-stagger
-            className="border-t border-line bg-white p-5 dark:border-white/[0.09] dark:bg-[#111113] sm:px-6"
+            className="border-t border-line bg-[#EAE0D0]/55 p-5 dark:border-white/[0.09] dark:bg-[#111113] sm:px-6"
           >
             <button
               ref={copyBtnRef}
@@ -376,7 +376,7 @@ function JourneySheet({ open, onOpenChange }) {
                 data-cursor="magnetic"
                 disabled={stopCount < 2}
                 onClick={handleVisualizeOnMap}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-neutral-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-[#FAF5EC] transition-colors hover:bg-[#312922] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-stone-100 dark:text-[#0A0A0B] dark:hover:bg-stone-200"
               >
                 <MapIcon className="h-4 w-4" strokeWidth={1.9} />
                 {stopCount < 2 ? 'Add 1 more stop for map route' : 'Visualize route on map'}
@@ -408,7 +408,7 @@ export function JourneyDrawer() {
             data-journey-dock
             data-cursor="magnetic"
             onClick={() => setJourneyDrawerOpen(true)}
-            className="glass pointer-events-auto inline-flex max-w-[calc(100vw-2rem)] animate-[rise-in_320ms_cubic-bezier(0.22,1,0.36,1)_both] items-center gap-2.5 rounded-xl border border-neutral-200/90 py-2.5 pr-4 pl-3.5 text-xs font-medium text-ink shadow-[0_14px_34px_-14px_rgba(17,17,17,0.22)] transition-colors duration-200 hover:border-neutral-300 active:scale-95 dark:border-white/[0.12] dark:bg-[#111113]/92 dark:text-stone-100 dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85)] sm:gap-3 sm:py-2.5 sm:pr-4.5 sm:pl-4 sm:text-sm"
+            className="glass pointer-events-auto inline-flex max-w-[calc(100vw-2rem)] animate-[rise-in_320ms_cubic-bezier(0.22,1,0.36,1)_both] items-center gap-2.5 rounded-xl border border-line py-2.5 pr-4 pl-3.5 text-xs font-medium text-ink shadow-[0_14px_34px_-14px_rgba(46,36,26,0.22)] transition-colors duration-200 hover:border-haze active:scale-95 dark:border-white/[0.12] dark:bg-[#111113]/92 dark:text-stone-100 dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85)] sm:gap-3 sm:py-2.5 sm:pr-4.5 sm:pl-4 sm:text-sm"
           >
             <span className="h-2 w-2 shrink-0 rounded-full bg-bd-green dark:bg-emerald-400" aria-hidden="true" />
 
