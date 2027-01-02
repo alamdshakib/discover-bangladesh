@@ -40,3 +40,4 @@ export { HeritageTimeline } from './HeritageTimeline.jsx';
 export { PresenterShortcutsModal } from './PresenterShortcutsModal.jsx';
 export { BrandLogoMark, BrandWordmark } from './BrandLogoMark.jsx';
 export { MagneticWrap } from './MagneticWrap.jsx';
+export { SeasonalAtmosphere, AtmosphereControlPill } from './SeasonalAtmosphere.jsx';

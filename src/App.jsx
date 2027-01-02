@@ -11,6 +11,7 @@ import {
   PresenterShortcutsModal,
   ScrollCompassHUD,
   SeamlessIntro,
+  SeasonalAtmosphere,
 } from '@components';
 import { ShowcaseProvider } from '@context/ShowcaseProvider.jsx';
 import { useLenis, useShowcase } from '@hooks';
@@ -92,6 +93,7 @@ export default function App() {
         <GlobalMotion />
         <EditorialCursor />
         <ChapterAtmosphere />
+        <SeasonalAtmosphere introComplete={introComplete} />
         <ChapterRail />
         <BookSpineHead />
         <Navbar />

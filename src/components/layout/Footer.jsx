@@ -4,6 +4,7 @@ import { CHAPTERS, SITE_META } from '@data';
 import { useDhakaTelemetry, useMagnetic, useShowcase } from '@hooks';
 import { gsap, MEDIA, scrollToTarget } from '@animations';
 import { BrandWordmark } from '../BrandLogoMark.jsx';
+import { AtmosphereControlPill } from '../SeasonalAtmosphere.jsx';
 
 const WORDMARK_LETTERS = 'BANGLADESH'.split('');
 
@@ -34,8 +35,11 @@ const FooterDhakaTelemetry = memo(function FooterDhakaTelemetry({ spotCount }) {
             <span>{dhakaTelemetry.daylightPhase}</span>
           </span>
         </dd>
-        <dd className="mt-0.5 text-[10px] tracking-[0.14em] text-[#9C978E] uppercase">
-          {dhakaTelemetry.utcLabel}
+        <dd className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <span className="text-[10px] tracking-[0.14em] text-[#9C978E] uppercase">
+            {dhakaTelemetry.utcLabel}
+          </span>
+          <AtmosphereControlPill />
         </dd>
       </div>
       <div className="border-t border-white/[0.07] pt-3">
